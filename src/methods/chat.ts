@@ -203,9 +203,9 @@ export function createChatCompletion(
 export type CreateChatCompletionStreamError = ErrorResponse;
 
 export type CreateChatCompletionStreamParams = {
-  [K in keyof CreateChatCompletionRequest as K extends "stream"
-    ? never
-    : K]: CreateChatCompletionRequest[K];
+  [
+    K in keyof CreateChatCompletionRequest as K extends "stream" ? never : K
+  ]: CreateChatCompletionRequest[K];
 } & { stream?: never };
 
 /**
@@ -739,9 +739,9 @@ export class ChatNamespace {
    */
   createCompletionStream(
     body: {
-      [K in keyof CreateChatCompletionRequest as K extends "stream"
-        ? never
-        : K]: CreateChatCompletionRequest[K];
+      [
+        K in keyof CreateChatCompletionRequest as K extends "stream" ? never : K
+      ]: CreateChatCompletionRequest[K];
     } & { stream?: never },
     requestOptions?: StreamRequestOptions,
   ): ReturnType<typeof createChatCompletionStream> {
