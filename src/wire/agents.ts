@@ -8,6 +8,13 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     files: { wire: "files", type: "HostedEnvironmentFileResource" },
     skills: { wire: "skills", type: "HostedSkillResource" },
   },
+  TokenUsageResource: {
+    inputTokens: { wire: "input_tokens" },
+    inputTokensDetails: { wire: "input_tokens_details", type: "InputTokensDetailsResource2" },
+    outputTokens: { wire: "output_tokens" },
+    outputTokensDetails: { wire: "output_tokens_details", type: "OutputTokensDetailsResource2" },
+    totalTokens: { wire: "total_tokens" },
+  },
   EncryptedContentResource: {
     ["type"]: { wire: "type", is: "encrypted_content" },
     encryptedContent: { wire: "encrypted_content" },
@@ -49,17 +56,29 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     senderAgentId: { wire: "sender_agent_id" },
     recipientAgentId: { wire: "recipient_agent_id" },
   },
-  TokenUsageResource: {
-    inputTokens: { wire: "input_tokens" },
-    inputTokensDetails: { wire: "input_tokens_details", type: "InputTokensDetailsResource2" },
-    outputTokens: { wire: "output_tokens" },
-    outputTokensDetails: { wire: "output_tokens_details", type: "OutputTokensDetailsResource2" },
-    totalTokens: { wire: "total_tokens" },
+  BetaSessionAgentParam: {
+    experimental: { wire: "experimental", type: "ExperimentalConfigOverridesParam" },
+    serviceTier: { wire: "service_tier" },
+    multiAgent: {
+      wire: "multi_agent",
+      type: ["MultiAgentConfigCurrentParam", "MultiAgentConfigResource"],
+    },
+    tools: { wire: "tools", type: "AgentToolConfigParam" },
+    defaultEnvironment: { wire: "default_environment", type: "AgentEnvironmentParam" },
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
   },
-  AssistantMessageItemResource: {
-    ["type"]: { wire: "type", is: "message" },
-    turnId: { wire: "turn_id" },
-    role: { wire: "role", is: "assistant" },
+  "listAgentAutomations response": {
+    data: { wire: "data", type: "AutomationResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  "listAgentAutomationInvocations response": {
+    data: { wire: "data", type: "AutomationInvocationResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
   },
   "listAgentSessionSubagents response": {
     data: { wire: "data", type: "SubagentResource" },
@@ -82,33 +101,40 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "web_search_call" },
     turnId: { wire: "turn_id" },
   },
+  AssistantMessageItemResource: {
+    ["type"]: { wire: "type", is: "message" },
+    turnId: { wire: "turn_id" },
+    role: { wire: "role", is: "assistant" },
+  },
   MultiAgentConfigResource: {
     maxConcurrentSubagents: { wire: "max_concurrent_subagents" },
   },
   MultiAgentConfigCurrentParam: {
     maxConcurrentSubagents: { wire: "max_concurrent_subagents" },
   },
-  SubagentResource: {
-    sessionId: { wire: "session_id" },
-    parentAgentId: { wire: "parent_agent_id" },
-    openedAt: { wire: "opened_at" },
-    closedAt: { wire: "closed_at" },
+  NetworkPolicyResource: {
+    allowedDomains: { wire: "allowed_domains" },
   },
   NetworkPolicyParam: {
     allowedDomains: { wire: "allowed_domains" },
     blockedDomains: { wire: "blocked_domains" },
   },
-  NetworkPolicyResource: {
-    allowedDomains: { wire: "allowed_domains" },
-  },
-  TurnResource: {
-    sessionId: { wire: "session_id" },
-    agentId: { wire: "agent_id" },
-    subagentId: { wire: "subagent_id" },
-    createdAt: { wire: "created_at" },
-    startedAt: { wire: "started_at" },
-    completedAt: { wire: "completed_at" },
+  SubagentResource: {
     usage: { wire: "usage", type: "TokenUsageResource" },
+    sessionId: { wire: "session_id" },
+    instructions: { wire: "instructions", type: "AgentContentResource" },
+    parentAgentId: { wire: "parent_agent_id" },
+    openedAt: { wire: "opened_at" },
+    closedAt: { wire: "closed_at" },
+  },
+  ExperimentalConfigResource: {
+    timeAwareness: { wire: "time_awareness" },
+  },
+  ExperimentalConfigOverridesParam: {
+    timeAwareness: { wire: "time_awareness" },
+  },
+  ExperimentalConfigParam: {
+    timeAwareness: { wire: "time_awareness" },
   },
   MessageContentResourceInputImage: {
     ["type"]: { wire: "type", is: "input_image" },
@@ -120,6 +146,27 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     content: { wire: "content", type: "MessageContentResource" },
   },
   MessageContentResource: "MessageContentResourceInputImage",
+  TurnResource: {
+    promptCacheOptions: { wire: "prompt_cache_options" },
+    sessionId: { wire: "session_id" },
+    agentId: { wire: "agent_id" },
+    subagentId: { wire: "subagent_id" },
+    createdAt: { wire: "created_at" },
+    startedAt: { wire: "started_at" },
+    completedAt: { wire: "completed_at" },
+    usage: { wire: "usage", type: "TokenUsageResource" },
+  },
+  HistoryStoreResource: {
+    createdAt: { wire: "created_at" },
+  },
+  HistoryStoreList: {
+    data: { wire: "data", type: "HistoryStoreResource" },
+    hasMore: { wire: "has_more" },
+  },
+  HistoryStoreSessionList: {
+    data: { wire: "data", type: "SessionResource" },
+    hasMore: { wire: "has_more" },
+  },
   FunctionCallItemResource: {
     ["type"]: { wire: "type", is: "function_call" },
     turnId: { wire: "turn_id" },
@@ -133,38 +180,6 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
   },
   FunctionCallOutputResource: "InputContentResourceInputImage",
   FunctionCallOutputParam: "InputContentParamInputImage",
-  InputContentResourceInputImage: {
-    ["type"]: { wire: "type", is: "input_image" },
-    imageUrl: { wire: "image_url" },
-  },
-  InputTokensDetailsResource2: {
-    cachedTokens: { wire: "cached_tokens" },
-  },
-  InputContentParamInputImage: {
-    ["type"]: { wire: "type", is: "input_image" },
-    imageUrl: { wire: "image_url" },
-  },
-  InputMessageParam: {
-    content: { wire: "content", type: "InputContentParam" },
-  },
-  InputContentResource: "InputContentResourceInputImage",
-  InputContentParam: "InputContentParamInputImage",
-  UpdateAgentParams: {
-    serviceTier: { wire: "service_tier" },
-    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigCurrentParam" },
-  },
-  UpdateEnvironmentTemplateParams: {
-    setupCommands: { wire: "setup_commands" },
-    network: { wire: "network", type: "NetworkPolicyParam" },
-    capabilityDirectories: { wire: "capability_directories" },
-  },
-  UpdateSessionAgentParam: {
-    serviceTier: { wire: "service_tier" },
-  },
-  UpdateAgentSessionParams: {
-    spendControl: { wire: "spend_control" },
-    agent: { wire: "agent", type: "UpdateSessionAgentParam" },
-  },
   BrowserAuthenticationOptionResource: {
     fieldIds: { wire: "field_ids" },
   },
@@ -183,10 +198,63 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
   },
   BrowserAuthenticationHistoryRequestKindResource:
     "BrowserAuthenticationHistoryRequestKindResourceBrowserAuthentication",
-  McpCallItemResource: {
-    ["type"]: { wire: "type", is: "mcp_call" },
+  OutcomeParams: {
+    input: { wire: "input", type: "OutcomeInput" },
+    maxIterations: { wire: "max_iterations" },
+  },
+  OutcomeEvaluationResource: {
+    sessionId: { wire: "session_id" },
+    outcomeId: { wire: "outcome_id" },
     turnId: { wire: "turn_id" },
-    serverLabel: { wire: "server_label" },
+    usage: { wire: "usage", type: "TokenUsageResource" },
+  },
+  OutcomeEvaluationListResource: {
+    data: { wire: "data", type: "OutcomeEvaluationResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  OutcomeInputResource: "InputContentResourceInputImage",
+  OutcomeInput: "InputContentParamInputImage",
+  InputContentResourceInputImage: {
+    ["type"]: { wire: "type", is: "input_image" },
+    imageUrl: { wire: "image_url" },
+  },
+  InputMessageResource2: {
+    content: { wire: "content", type: "InputContentResource" },
+  },
+  InputContentParamInputImage: {
+    ["type"]: { wire: "type", is: "input_image" },
+    imageUrl: { wire: "image_url" },
+  },
+  InputMessageParam: {
+    content: { wire: "content", type: "InputContentParam" },
+  },
+  InputTokensDetailsResource2: {
+    cachedTokens: { wire: "cached_tokens" },
+  },
+  InputContentResource: "InputContentResourceInputImage",
+  InputContentParam: "InputContentParamInputImage",
+  MemoryStoreResource: {
+    createdAt: { wire: "created_at" },
+  },
+  MemoryStoreList: {
+    data: { wire: "data", type: "MemoryStoreResource" },
+    hasMore: { wire: "has_more" },
+  },
+  MemoryNoteMetadataResource: {
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
+  },
+  MemoryNoteList: {
+    data: { wire: "data", type: "MemoryNoteMetadataResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  MemoryNoteResource: {
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
   },
   McpTransportResourceHttp: {
     ["type"]: { wire: "type", is: "http" },
@@ -204,8 +272,56 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "stdio" },
     envVars: { wire: "env_vars" },
   },
+  McpApprovalRequestResourceMcpToolCall: {
+    serverLabel: { wire: "server_label" },
+  },
+  McpCallItemResource: {
+    ["type"]: { wire: "type", is: "mcp_call" },
+    turnId: { wire: "turn_id" },
+    serverLabel: { wire: "server_label" },
+  },
   McpTransportResource: ["McpTransportResourceHttp", "McpTransportResourceStdio"],
   McpTransportConfigParam: ["McpTransportConfigParamHttp", "McpTransportConfigParamStdio"],
+  McpApprovalRequestResource: "McpApprovalRequestResourceMcpToolCall",
+  UpdateAutomationParams: {
+    target: { wire: "target", type: "AutomationTargetParam" },
+    runAt: { wire: "run_at" },
+  },
+  UpdateNoteParams: {
+    expectedRevision: { wire: "expected_revision" },
+  },
+  UpdateAgentParams: {
+    experimental: { wire: "experimental", type: "ExperimentalConfigOverridesParam" },
+    serviceTier: { wire: "service_tier" },
+    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigCurrentParam" },
+    defaultEnvironment: { wire: "default_environment", type: "AgentEnvironmentParam" },
+    tools: { wire: "tools", type: "PersistedAgentToolConfigParam" },
+  },
+  UpdateEnvironmentTemplateParams: {
+    setupCommands: { wire: "setup_commands" },
+    network: { wire: "network", type: "NetworkPolicyParam" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillParam" },
+    plugins: { wire: "plugins", type: "HostedPluginParam" },
+    files: { wire: "files", type: "HostedEnvironmentFileParam" },
+  },
+  UpdateSessionAgentParam: {
+    tools: { wire: "tools", type: "AgentToolConfigParam" },
+    serviceTier: { wire: "service_tier" },
+  },
+  UpdateAgentSessionParams: {
+    expiresAfter: { wire: "expires_after" },
+    accessPrograms: { wire: "access_programs" },
+    promptCacheOptions: { wire: "prompt_cache_options" },
+    vaultIds: { wire: "vault_ids" },
+    spendControl: { wire: "spend_control" },
+    agent: { wire: "agent", type: "UpdateSessionAgentParam" },
+  },
+  ComputerUseApprovalRequestKindResourceBrowserAuthentication: {
+    ["type"]: { wire: "type", is: "browser_authentication" },
+    credentialOrigin: { wire: "credential_origin" },
+    options: { wire: "options", type: "BrowserAuthenticationOptionResource" },
+  },
   ComputerScreenshotResource: {
     imageUrl: { wire: "image_url" },
   },
@@ -225,11 +341,6 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     requestId: { wire: "request_id" },
     response: { wire: "response", type: "ComputerUseApprovalResponseKindResource" },
   },
-  ComputerUseApprovalRequestKindResourceBrowserAuthentication: {
-    ["type"]: { wire: "type", is: "browser_authentication" },
-    credentialOrigin: { wire: "credential_origin" },
-    options: { wire: "options", type: "BrowserAuthenticationOptionResource" },
-  },
   ComputerUseApprovalResponseParamBrowserAuthenticationSubmitParam: {
     fields: { wire: "fields", type: "BrowserAuthenticationFieldValueParam" },
     selectedOption: { wire: "selected_option" },
@@ -239,114 +350,22 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     fields: { wire: "fields", type: "BrowserAuthenticationFieldValueParam" },
     selectedOption: { wire: "selected_option" },
   },
-  ComputerUseApprovalResponseKindResource:
-    "ComputerUseApprovalResponseKindResourceBrowserAuthenticationSubmitResource",
   ComputerUseApprovalRequestKindResource:
     "ComputerUseApprovalRequestKindResourceBrowserAuthentication",
+  ComputerUseApprovalResponseKindResource:
+    "ComputerUseApprovalResponseKindResourceBrowserAuthenticationSubmitResource",
   ComputerUseApprovalResponseParam: "ComputerUseApprovalResponseParamBrowserAuthentication",
-  CreateEnvironmentParamOpenaiHosted: {
-    setupCommands: { wire: "setup_commands" },
-    network: { wire: "network", type: "NetworkPolicyParam" },
-    capabilityDirectories: { wire: "capability_directories" },
-    environmentTemplateId: { wire: "environment_template_id" },
-  },
-  CreateAgentEnvironmentParams: {
-    environment: { wire: "environment", type: "CreateEnvironmentParam" },
-    vaultIds: { wire: "vault_ids" },
-  },
-  CreateSubagentCallItemResource: {
-    ["type"]: { wire: "type", is: "create_subagent_call" },
-    turnId: { wire: "turn_id" },
-    agentId: { wire: "agent_id" },
-    content: { wire: "content", type: "AgentContentResource" },
-    reasoningEffort: { wire: "reasoning_effort" },
-  },
-  CreateAgentParams: {
-    serviceTier: { wire: "service_tier" },
-    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigCurrentParam" },
-  },
-  CreateEnvironmentTemplateParams: {
-    setupCommands: { wire: "setup_commands" },
-    network: { wire: "network", type: "NetworkPolicyParam" },
-    capabilityDirectories: { wire: "capability_directories" },
-  },
-  CreateAgentSessionParams: {
-    spendControl: { wire: "spend_control" },
-    agent: { wire: "agent", type: "SessionAgentConfigParam" },
-    agentId: { wire: "agent_id" },
-    environment: { wire: "environment", type: "EnvironmentParam" },
-    vaultIds: { wire: "vault_ids" },
-    input: { wire: "input", type: "CreateSessionInputParam" },
-  },
-  CreateSessionEventsParams: {
-    events: { wire: "events", type: "SessionInputParam" },
-  },
-  CreateEnvironmentParam: "CreateEnvironmentParamOpenaiHosted",
-  CreateSessionInputParam: "InputMessageParam",
-  EnvironmentFileResource: {
-    environmentId: { wire: "environment_id" },
-    sizeBytes: { wire: "size_bytes" },
-  },
-  EnvironmentFileListResource: {
-    data: { wire: "data", type: "EnvironmentFileResource" },
-    hasMore: { wire: "has_more" },
-  },
-  EnvironmentTemplateResource: {
-    createdAt: { wire: "created_at" },
-    updatedAt: { wire: "updated_at" },
-    network: { wire: "network", type: "NetworkPolicyResource" },
-    capabilityDirectories: { wire: "capability_directories" },
-    skills: { wire: "skills", type: "HostedTemplateSkillResource" },
-    files: { wire: "files", type: "HostedTemplateFileResource" },
-  },
-  EnvironmentTemplateListResource: {
-    data: { wire: "data", type: "EnvironmentTemplateResource" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  EnvironmentResourceOpenaiHosted: {
-    ["type"]: { wire: "type", is: "openai_hosted" },
-    containerSize: { wire: "container_size" },
-    network: { wire: "network", type: "NetworkPolicyResource" },
-    capabilityDirectories: { wire: "capability_directories" },
-    skills: { wire: "skills", type: "HostedSkillResource" },
-    files: { wire: "files", type: "HostedEnvironmentFileResource" },
-  },
-  EnvironmentResourceSelfHosted: {
-    ["type"]: { wire: "type", is: "self_hosted" },
-    remoteUrl: { wire: "remote_url" },
-    workspaceDirectory: { wire: "workspace_directory" },
-    capabilityDirectories: { wire: "capability_directories" },
-  },
-  EnvironmentParamOpenaiHosted: {
-    ["type"]: { wire: "type", is: "openai_hosted" },
-    setupCommands: { wire: "setup_commands" },
-    network: { wire: "network", type: "NetworkPolicyParam" },
-    capabilityDirectories: { wire: "capability_directories" },
-    environmentId: { wire: "environment_id" },
-    environmentTemplateId: { wire: "environment_template_id" },
-    containerSize: { wire: "container_size" },
-  },
-  EnvironmentParamSelfHosted: {
-    ["type"]: { wire: "type", is: "self_hosted" },
-    capabilityDirectories: { wire: "capability_directories" },
-    workspaceDirectory: { wire: "workspace_directory" },
-  },
-  EnvironmentResource: ["EnvironmentResourceOpenaiHosted", "EnvironmentResourceSelfHosted"],
-  EnvironmentParam: ["EnvironmentParamOpenaiHosted", "EnvironmentParamSelfHosted"],
-  HostedEnvironmentFileResourceFileId: {
-    ["type"]: { wire: "type", is: "file_id" },
-    fileId: { wire: "file_id" },
-    sizeBytes: { wire: "size_bytes" },
-  },
-  HostedEnvironmentFileResourceInline: {
-    ["type"]: { wire: "type", is: "inline" },
-    sizeBytes: { wire: "size_bytes" },
-  },
-  HostedSkillResourceSkillReference: {
+  HostedTemplateSkillResourceSkillReference: {
     ["type"]: { wire: "type", is: "skill_reference" },
     skillId: { wire: "skill_id" },
+  },
+  HostedTemplateFileResourceFileId: {
+    ["type"]: { wire: "type", is: "file_id" },
+    fileId: { wire: "file_id" },
+  },
+  HostedTemplateFileResourceInline: {
+    ["type"]: { wire: "type", is: "inline" },
+    sizeBytes: { wire: "size_bytes" },
   },
   HostedSkillParamSkillReference: {
     ["type"]: { wire: "type", is: "skill_reference" },
@@ -363,109 +382,157 @@ export const wireAgents: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "file_id" },
     fileId: { wire: "file_id" },
   },
-  HostedTemplateSkillResourceSkillReference: {
-    ["type"]: { wire: "type", is: "skill_reference" },
-    skillId: { wire: "skill_id" },
-  },
-  HostedTemplateFileResourceFileId: {
+  HostedEnvironmentFileResourceFileId: {
     ["type"]: { wire: "type", is: "file_id" },
     fileId: { wire: "file_id" },
+    sizeBytes: { wire: "size_bytes" },
   },
-  HostedTemplateFileResourceInline: {
+  HostedEnvironmentFileResourceInline: {
     ["type"]: { wire: "type", is: "inline" },
     sizeBytes: { wire: "size_bytes" },
   },
-  HostedEnvironmentFileResource: [
-    "HostedEnvironmentFileResourceFileId",
-    "HostedEnvironmentFileResourceInline",
-  ],
-  HostedSkillResource: "HostedSkillResourceSkillReference",
-  HostedSkillParam: ["HostedSkillParamSkillReference", "HostedSkillParamInline"],
-  HostedPluginParam: "HostedPluginParamInline",
-  HostedEnvironmentFileParam: "HostedEnvironmentFileParamFileId",
+  HostedSkillResourceSkillReference: {
+    ["type"]: { wire: "type", is: "skill_reference" },
+    skillId: { wire: "skill_id" },
+  },
   HostedTemplateSkillResource: "HostedTemplateSkillResourceSkillReference",
   HostedTemplateFileResource: [
     "HostedTemplateFileResourceFileId",
     "HostedTemplateFileResourceInline",
   ],
-  PersistedAgentToolResourceFunction: {
-    ["type"]: { wire: "type", is: "function" },
-    deferLoading: { wire: "defer_loading" },
-  },
-  PersistedMcpTransportResourceHttp: {
-    ["type"]: { wire: "type", is: "http" },
-    serverUrl: { wire: "server_url" },
-  },
-  PersistedMcpTransportResourceStdio: {
-    ["type"]: { wire: "type", is: "stdio" },
-    envVars: { wire: "env_vars" },
-  },
-  PersistedAgentToolResourceMcp: {
-    ["type"]: { wire: "type", is: "mcp" },
-    serverLabel: { wire: "server_label" },
-    credentialId: { wire: "credential_id" },
-    transport: { wire: "transport", type: "PersistedMcpTransportResource" },
-    requestMetadata: { wire: "request_metadata" },
-    allowedTools: { wire: "allowed_tools" },
-    connectionOrigin: { wire: "connection_origin" },
-  },
-  PersistedAgentToolResourceWebSearch: {
-    ["type"]: { wire: "type", is: "web_search" },
-    contextSize: { wire: "context_size" },
-    allowedDomains: { wire: "allowed_domains" },
-  },
-  PersistedAgentToolResourceComputerUse: {
-    ["type"]: { wire: "type", is: "computer_use" },
-    includeScreenshots: { wire: "include_screenshots" },
-  },
-  PersistedAgentToolConfigParamFunction: {
-    ["type"]: { wire: "type", is: "function" },
-    deferLoading: { wire: "defer_loading" },
-  },
-  PersistedMcpTransportConfigParamHttp: {
-    ["type"]: { wire: "type", is: "http" },
-    serverUrl: { wire: "server_url" },
-  },
-  PersistedMcpTransportConfigParamStdio: {
-    ["type"]: { wire: "type", is: "stdio" },
-    envVars: { wire: "env_vars" },
-  },
-  PersistedAgentToolConfigParamMcp: {
-    ["type"]: { wire: "type", is: "mcp" },
-    serverLabel: { wire: "server_label" },
-    credentialId: { wire: "credential_id" },
-    transport: { wire: "transport", type: "PersistedMcpTransportConfigParam" },
-    requestMetadata: { wire: "request_metadata" },
-    allowedTools: { wire: "allowed_tools" },
-    connectionOrigin: { wire: "connection_origin" },
-  },
-  PersistedAgentToolConfigParamWebSearch: {
-    ["type"]: { wire: "type", is: "web_search" },
-    contextSize: { wire: "context_size" },
-    allowedDomains: { wire: "allowed_domains" },
-  },
-  PersistedAgentToolConfigParamComputerUse: {
-    ["type"]: { wire: "type", is: "computer_use" },
-    includeScreenshots: { wire: "include_screenshots" },
-  },
-  PersistedMcpTransportResource: [
-    "PersistedMcpTransportResourceHttp",
-    "PersistedMcpTransportResourceStdio",
+  HostedSkillParam: ["HostedSkillParamSkillReference", "HostedSkillParamInline"],
+  HostedPluginParam: "HostedPluginParamInline",
+  HostedEnvironmentFileParam: "HostedEnvironmentFileParamFileId",
+  HostedEnvironmentFileResource: [
+    "HostedEnvironmentFileResourceFileId",
+    "HostedEnvironmentFileResourceInline",
   ],
-  PersistedAgentToolResource: [
-    "PersistedAgentToolResourceFunction",
-    "PersistedAgentToolResourceMcp",
-    "PersistedAgentToolResourceWebSearch",
-    "PersistedAgentToolResourceComputerUse",
+  HostedSkillResource: "HostedSkillResourceSkillReference",
+  EnvironmentParamOpenaiHosted: {
+    ["type"]: { wire: "type", is: "openai_hosted" },
+    setupCommands: { wire: "setup_commands" },
+    network: { wire: "network", type: "NetworkPolicyParam" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillParam" },
+    plugins: { wire: "plugins", type: "HostedPluginParam" },
+    files: { wire: "files", type: "HostedEnvironmentFileParam" },
+    environmentId: { wire: "environment_id" },
+    environmentTemplateId: { wire: "environment_template_id" },
+    containerSize: { wire: "container_size" },
+  },
+  EnvironmentParamSelfHosted: {
+    ["type"]: { wire: "type", is: "self_hosted" },
+    capabilityDirectories: { wire: "capability_directories" },
+    workspaceDirectory: { wire: "workspace_directory" },
+  },
+  EnvironmentFileResource: {
+    environmentId: { wire: "environment_id" },
+    sizeBytes: { wire: "size_bytes" },
+  },
+  EnvironmentFileListResource: {
+    data: { wire: "data", type: "EnvironmentFileResource" },
+    hasMore: { wire: "has_more" },
+  },
+  EnvironmentResourceOpenaiHosted: {
+    ["type"]: { wire: "type", is: "openai_hosted" },
+    containerSize: { wire: "container_size" },
+    network: { wire: "network", type: "NetworkPolicyResource" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillResource" },
+    files: { wire: "files", type: "HostedEnvironmentFileResource" },
+  },
+  EnvironmentResourceSelfHosted: {
+    ["type"]: { wire: "type", is: "self_hosted" },
+    remoteUrl: { wire: "remote_url" },
+    workspaceDirectory: { wire: "workspace_directory" },
+    capabilityDirectories: { wire: "capability_directories" },
+  },
+  EnvironmentTemplateResource: {
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
+    network: { wire: "network", type: "NetworkPolicyResource" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedTemplateSkillResource" },
+    files: { wire: "files", type: "HostedTemplateFileResource" },
+  },
+  EnvironmentTemplateListResource: {
+    data: { wire: "data", type: "EnvironmentTemplateResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  EnvironmentParam: ["EnvironmentParamOpenaiHosted", "EnvironmentParamSelfHosted"],
+  EnvironmentResource: ["EnvironmentResourceOpenaiHosted", "EnvironmentResourceSelfHosted"],
+  CreateAutomationParamsPeriodic: {
+    ["type"]: { wire: "type", is: "periodic" },
+    target: { wire: "target", type: "AutomationTargetParam" },
+  },
+  CreateAutomationParamsOnce: {
+    ["type"]: { wire: "type", is: "once" },
+    target: { wire: "target", type: "AutomationTargetParam" },
+    runAt: { wire: "run_at" },
+  },
+  CreateEnvironmentParamOpenaiHosted: {
+    setupCommands: { wire: "setup_commands" },
+    network: { wire: "network", type: "NetworkPolicyParam" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillParam" },
+    plugins: { wire: "plugins", type: "HostedPluginParam" },
+    files: { wire: "files", type: "HostedEnvironmentFileParam" },
+    environmentTemplateId: { wire: "environment_template_id" },
+  },
+  CreateAgentEnvironmentParams: {
+    environment: { wire: "environment", type: "CreateEnvironmentParam" },
+    vaultIds: { wire: "vault_ids" },
+  },
+  CreateSubagentCallItemResource: {
+    ["type"]: { wire: "type", is: "create_subagent_call" },
+    turnId: { wire: "turn_id" },
+    agentId: { wire: "agent_id" },
+    content: { wire: "content", type: "AgentContentResource" },
+    reasoningEffort: { wire: "reasoning_effort" },
+  },
+  CreateAgentParams: {
+    defaultEnvironment: { wire: "default_environment", type: "AgentEnvironmentParam" },
+    experimental: { wire: "experimental", type: "ExperimentalConfigParam" },
+    serviceTier: { wire: "service_tier" },
+    tools: { wire: "tools", type: "PersistedAgentToolConfigParam" },
+    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigCurrentParam" },
+  },
+  CreateEnvironmentTemplateParams: {
+    setupCommands: { wire: "setup_commands" },
+    network: { wire: "network", type: "NetworkPolicyParam" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillParam" },
+    plugins: { wire: "plugins", type: "HostedPluginParam" },
+    files: { wire: "files", type: "HostedEnvironmentFileParam" },
+  },
+  CreateAgentSessionParams: {
+    environment: { wire: "environment", type: "EnvironmentParam" },
+    events: { wire: "events", type: "SessionInputParam" },
+    expiresAfter: { wire: "expires_after" },
+    spendControl: { wire: "spend_control" },
+    agent: { wire: "agent", type: "BetaSessionAgentParam" },
+    agentId: { wire: "agent_id" },
+    vaultIds: { wire: "vault_ids" },
+    input: { wire: "input", type: "CreateSessionInputParam" },
+    accessPrograms: { wire: "access_programs" },
+    promptCacheOptions: { wire: "prompt_cache_options" },
+    streamOptions: { wire: "stream_options", type: "SessionStreamOptionsParam" },
+  },
+  CreateSessionEventsParams: {
+    events: { wire: "events", type: "SessionInputParam" },
+  },
+  CreateAutomationParams: ["CreateAutomationParamsPeriodic", "CreateAutomationParamsOnce"],
+  CreateEnvironmentParam: "CreateEnvironmentParamOpenaiHosted",
+  CreateSessionItemParam: [
+    "SessionMessageParamUser",
+    "SessionFunctionParamFunctionCall",
+    "SessionFunctionParamFunctionCallOutput",
   ],
-  PersistedMcpTransportConfigParam: [
-    "PersistedMcpTransportConfigParamHttp",
-    "PersistedMcpTransportConfigParamStdio",
-  ],
-  PersistedAgentToolConfigParam: [
-    "PersistedAgentToolConfigParamFunction",
-    "PersistedAgentToolConfigParamMcp",
-    "PersistedAgentToolConfigParamWebSearch",
-    "PersistedAgentToolConfigParamComputerUse",
+  CreateSessionInputParam: [
+    "SessionMessageParamUser",
+    "SessionFunctionParamFunctionCall",
+    "SessionFunctionParamFunctionCallOutput",
   ],
 };

@@ -5,7 +5,6 @@ import type { InlineCapabilitySourceParam } from "./agents-inline";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   hasUnknownTag,
   nullWhenMissing,
@@ -115,7 +114,6 @@ export interface HostedEnvironmentFileResourceFileId {
 /** Checks a {@link HostedEnvironmentFileResourceFileId} as the API sent it. */
 export const checkHostedEnvironmentFileResourceFileId: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "file_id", "path", "size_bytes"]);
-  checkEnum(value, path, "type", ["file_id"]);
 };
 
 /**
@@ -143,7 +141,6 @@ export interface HostedEnvironmentFileResourceInline {
 /** Checks a {@link HostedEnvironmentFileResourceInline} as the API sent it. */
 export const checkHostedEnvironmentFileResourceInline: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "path", "size_bytes"]);
-  checkEnum(value, path, "type", ["inline"]);
 };
 
 /**
@@ -216,7 +213,6 @@ export interface HostedPluginResourceInline {
 /** Checks a {@link HostedPluginResourceInline} as the API sent it. */
 export const checkHostedPluginResourceInline: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description"]);
-  checkEnum(value, path, "type", ["inline"]);
 };
 
 /**
@@ -255,7 +251,7 @@ export interface HostedSkillParamInline {
 }
 
 /**
- * References a skill uploaded through the Skills API.
+ * References a skill by ID.
  */
 export interface HostedSkillParamSkillReference {
   /**
@@ -263,7 +259,7 @@ export interface HostedSkillParamSkillReference {
    */
   type: "skill_reference";
   /**
-   * The ID of the skill created through `/v1/skills`.
+   * A project skill ID from `/v1/skills`. Beta agent environments also accept OpenAI skills by ID, such as `openai/diagnose-ci-jobs`.
    */
   skillId: string;
   /**
@@ -318,11 +314,10 @@ export interface HostedSkillResourceInline {
 /** Checks a {@link HostedSkillResourceInline} as the API sent it. */
 export const checkHostedSkillResourceInline: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description"]);
-  checkEnum(value, path, "type", ["inline"]);
 };
 
 /**
- * A skill installed from the Skills API.
+ * A skill installed by reference.
  */
 export interface HostedSkillResourceSkillReference {
   /**
@@ -350,7 +345,6 @@ export interface HostedSkillResourceSkillReference {
 /** Checks a {@link HostedSkillResourceSkillReference} as the API sent it. */
 export const checkHostedSkillResourceSkillReference: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "skill_id", "version", "name", "description"]);
-  checkEnum(value, path, "type", ["skill_reference"]);
 };
 
 /**
@@ -399,7 +393,6 @@ export interface HostedTemplateFileResourceFileId {
 /** Checks a {@link HostedTemplateFileResourceFileId} as the API sent it. */
 export const checkHostedTemplateFileResourceFileId: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "file_id", "path"]);
-  checkEnum(value, path, "type", ["file_id"]);
 };
 
 /**
@@ -423,7 +416,6 @@ export interface HostedTemplateFileResourceInline {
 /** Checks a {@link HostedTemplateFileResourceInline} as the API sent it. */
 export const checkHostedTemplateFileResourceInline: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "path", "size_bytes"]);
-  checkEnum(value, path, "type", ["inline"]);
 };
 
 /**
@@ -472,7 +464,6 @@ export interface HostedTemplateSkillResourceInline {
 /** Checks a {@link HostedTemplateSkillResourceInline} as the API sent it. */
 export const checkHostedTemplateSkillResourceInline: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description"]);
-  checkEnum(value, path, "type", ["inline"]);
 };
 
 /**
@@ -497,5 +488,4 @@ export interface HostedTemplateSkillResourceSkillReference {
 export const checkHostedTemplateSkillResourceSkillReference: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "skill_id"]);
   nullWhenMissing(value, ["version"]);
-  checkEnum(value, path, "type", ["skill_reference"]);
 };

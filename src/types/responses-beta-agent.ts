@@ -25,7 +25,6 @@ import type { BetaTextContent } from "./responses-beta-text";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -74,9 +73,6 @@ export const checkBeta_AgentTagParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["agent_name"]);
 };
 
-/**
- * Typed representation of the `BetaAgentMessage` API schema.
- */
 export interface BetaAgentMessage {
   /**
    * The agent that produced this item.
@@ -109,7 +105,6 @@ export interface BetaAgentMessage {
 export const checkBetaAgentMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "author", "recipient", "content"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["agent_message"]);
   checkItems(value, path, "content", checkBetaAgentMessageContentItem);
 };
 
@@ -171,13 +166,7 @@ export const checkBetaAgentMessageContentItem: ResponseCheck = (value, path) => 
  * A message routed between agents.
  */
 export interface BetaAgentMessageItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The item type. Always `agent_message`.
@@ -202,7 +191,6 @@ export interface BetaAgentMessageItemParam {
 export const checkBetaAgentMessageItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "author", "recipient", "content"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["agent_message"]);
   checkItems(value, path, "content", checkBetaAgentMessageItemParamContentItem);
 };
 
@@ -233,9 +221,6 @@ export const checkBetaAgentMessageItemParamContentItem: ResponseCheck = (value, 
   }
 };
 
-/**
- * Typed representation of the `BetaAgentTag` API schema.
- */
 export interface BetaAgentTag {
   /**
    * The canonical name of the agent that produced this item.

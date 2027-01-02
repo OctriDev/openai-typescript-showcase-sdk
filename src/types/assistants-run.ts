@@ -3,4 +3,4 @@
 
 export * from "./assistants-run-shared";
 export * from "./assistants-run-step-details-tool-calls-code-object";
-export * from "./assistants-run-stream-event";
+export * from "./assistants-run-tool-call-object";

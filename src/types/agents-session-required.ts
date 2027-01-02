@@ -3,9 +3,10 @@
 
 import type { ComputerUseApprovalRequestKindResource } from "./agents-computer";
 
+import type { McpApprovalRequestResource } from "./agents-mcp";
+
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -14,6 +15,8 @@ import {
 } from "../response-checks";
 
 import { checkComputerUseApprovalRequestKindResource } from "./agents-computer";
+
+import { checkMcpApprovalRequestResource } from "./agents-mcp";
 
 /**
  * A `SessionRequiredActionResource` of a kind this SDK does not know, kept as received.
@@ -24,6 +27,7 @@ export interface UnknownSessionRequiredActionResource {
 }
 
 export type SessionRequiredActionResource =
+  | SessionRequiredActionResourceMcpApprovalRequest
   | SessionRequiredActionResourceComputerUseApprovalRequest
   | SessionRequiredActionResourceFunctionCall
   | SessionRequiredActionResourceEnvironmentConnection
@@ -33,6 +37,7 @@ export type SessionRequiredActionResource =
 export const checkSessionRequiredActionResource: ResponseCheck = (value, path) => {
   if (
     !hasUnknownTag(value, "type", [
+      "mcp_approval_request",
       "computer_use_approval_request",
       "function_call",
       "environment_connection",
@@ -40,6 +45,7 @@ export const checkSessionRequiredActionResource: ResponseCheck = (value, path) =
   ) {
     if (typeof value === "object") {
       checkFirstFit(value, path, [
+        checkSessionRequiredActionResourceMcpApprovalRequest,
         checkSessionRequiredActionResourceComputerUseApprovalRequest,
         checkSessionRequiredActionResourceFunctionCall,
         checkSessionRequiredActionResourceEnvironmentConnection,
@@ -76,7 +82,6 @@ export const checkSessionRequiredActionResourceComputerUseApprovalRequest: Respo
   path,
 ) => {
   requireFields(value, path, ["type", "turn_id", "request_id", "request"]);
-  checkEnum(value, path, "type", ["computer_use_approval_request"]);
   checkField(value, path, "request", checkComputerUseApprovalRequestKindResource);
 };
 
@@ -100,7 +105,6 @@ export const checkSessionRequiredActionResourceEnvironmentConnection: ResponseCh
   path,
 ) => {
   requireFields(value, path, ["type", "environment_id"]);
-  checkEnum(value, path, "type", ["environment_connection"]);
 };
 
 /**
@@ -133,5 +137,35 @@ export interface SessionRequiredActionResourceFunctionCall {
 export const checkSessionRequiredActionResourceFunctionCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "turn_id", "call_id", "name"]);
   nullWhenMissing(value, ["arguments"]);
-  checkEnum(value, path, "type", ["function_call"]);
+};
+
+/**
+ * Respond to an MCP tool-call approval request.
+ */
+export interface SessionRequiredActionResourceMcpApprovalRequest {
+  /**
+   * The type of the object. Always `mcp_approval_request`.
+   */
+  type: "mcp_approval_request";
+  /**
+   * The turn that requested approval.
+   */
+  turnId: string;
+  /**
+   * The opaque approval ID to echo when responding.
+   */
+  requestId: string;
+  /**
+   * Information for presenting an MCP approval.
+   */
+  request: McpApprovalRequestResource;
+}
+
+/** Checks a {@link SessionRequiredActionResourceMcpApprovalRequest} as the API sent it. */
+export const checkSessionRequiredActionResourceMcpApprovalRequest: ResponseCheck = (
+  value,
+  path,
+) => {
+  requireFields(value, path, ["type", "turn_id", "request_id", "request"]);
+  checkField(value, path, "request", checkMcpApprovalRequestResource);
 };

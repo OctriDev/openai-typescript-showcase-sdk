@@ -74,6 +74,18 @@ export class SdkHttpError extends SdkError {
     super(httpErrorMessage(statusCode, statusText, body, headers));
   }
 
+  /** The seconds to wait before the next call, as the `Retry-After` header says, or null without one. */
+  get retryAfter(): number | null {
+    const value = Object.entries(this.headers).find(
+      ([name]) => name.toLowerCase() === "retry-after",
+    )?.[1];
+    if (!value) return null;
+    const seconds = Number.isNaN(Number(value))
+      ? (Date.parse(value) - Date.now()) / 1000
+      : Number(value);
+    return Number.isNaN(seconds) ? null : Math.max(seconds, 0);
+  }
+
   /** Builds the status-specific subclass, or the base class for other statuses. */
   static forStatus(
     statusCode: number,
@@ -154,18 +166,6 @@ export class SdkUnprocessableEntityError extends SdkHttpError {
 
 export class SdkRateLimitError extends SdkHttpError {
   override name = "SdkRateLimitError";
-
-  /** The seconds to wait before the next call, as the `Retry-After` header says, or null without one. */
-  get retryAfter(): number | null {
-    const value = Object.entries(this.headers).find(
-      ([name]) => name.toLowerCase() === "retry-after",
-    )?.[1];
-    if (!value) return null;
-    const seconds = Number.isNaN(Number(value))
-      ? (Date.parse(value) - Date.now()) / 1000
-      : Number(value);
-    return Number.isNaN(seconds) ? null : Math.max(seconds, 0);
-  }
 }
 
 /** Any 5xx response. */

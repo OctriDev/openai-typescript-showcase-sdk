@@ -57,25 +57,25 @@ function _listUsers(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkUserListResponse),
+              checkResponse(response.data, checkUserListResponse),
               "UserListResponse",
             ) as UserListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists users in the organization. Use `emails` to filter the list by email address and `limit` and
- * `after` to control the page of results. The response includes pagination fields to help you
- * retrieve additional users.
+ * Lists users in the organization. Set `limit` to control the page size, use `after` to continue
+ * from a cursor, or provide `emails` to filter the results. The response includes pagination
+ * identifiers and indicates whether more users are available.
  *
  * Lists all of the users in the organization.
  *
@@ -100,8 +100,8 @@ export async function* listUsers(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -116,10 +116,10 @@ export async function* listUsersPages(
     const _page = await _listUsers(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -131,7 +131,9 @@ export interface RetrieveUserParams {
 }
 
 /**
- * Retrieves a user from the organization by their identifier. Use this operation to view the user's organization role, account details, and associated user metadata.
+ * Retrieves a user in the organization by their identifier. Supply the `user_id` of the user whose
+ * details you need. The response includes the user's organization metadata and associated projects
+ * when included.
  *
  * Retrieves a user by their identifier.
  *
@@ -157,10 +159,13 @@ export function retrieveUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkUser), "User") as User),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkUser), "User") as User,
+        ),
+        response.data,
       ),
   );
 }
@@ -172,9 +177,9 @@ export type ModifyUserParams = UserRoleUpdateRequest & {
 };
 
 /**
- * Updates a user's role or metadata in the organization. Supply the body fields you want to change,
- * such as `role`, `role_id`, `technical_level`, or `developer_persona`. The response contains the
- * updated organization user.
+ * Updates a user's role and related metadata in the organization. Supply the `user_id` of the user
+ * to update and the applicable role or metadata fields in the request body. The response contains
+ * the updated user object.
  *
  * Modifies a user's role in the organization.
  *
@@ -212,10 +217,13 @@ export function modifyUser(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkUser), "User") as User),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkUser), "User") as User,
+        ),
+        response.data,
       ),
   );
 }
@@ -227,7 +235,9 @@ export interface DeleteUserParams {
 }
 
 /**
- * Deletes a user from the organization. Use this operation to remove a user who is no longer part of the organization. The response confirms deletion and includes the user's ID.
+ * Deletes a user from the organization. Supply the `user_id` of the user to remove. The user must
+ * be removable in their current state, and the authenticated user must have permission to delete
+ * them.
  *
  * Deletes a user from the organization.
  *
@@ -254,10 +264,10 @@ export function deleteUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkUserDeleteResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkUserDeleteResponse)),
+        response.data,
       ),
   );
 }
@@ -266,9 +276,9 @@ export class UsersNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists users in the organization. Use `emails` to filter the list by email address and `limit` and
-   * `after` to control the page of results. The response includes pagination fields to help you
-   * retrieve additional users.
+   * Lists users in the organization. Set `limit` to control the page size, use `after` to continue
+   * from a cursor, or provide `emails` to filter the results. The response includes pagination
+   * identifiers and indicates whether more users are available.
    *
    * Lists all of the users in the organization.
    */
@@ -285,7 +295,9 @@ export class UsersNamespace {
     return listUsersPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a user from the organization by their identifier. Use this operation to view the user's organization role, account details, and associated user metadata.
+   * Retrieves a user in the organization by their identifier. Supply the `user_id` of the user whose
+   * details you need. The response includes the user's organization metadata and associated projects
+   * when included.
    *
    * Retrieves a user by their identifier.
    */
@@ -296,9 +308,9 @@ export class UsersNamespace {
     return retrieveUser(this._config, params, requestOptions);
   }
   /**
-   * Updates a user's role or metadata in the organization. Supply the body fields you want to change,
-   * such as `role`, `role_id`, `technical_level`, or `developer_persona`. The response contains the
-   * updated organization user.
+   * Updates a user's role and related metadata in the organization. Supply the `user_id` of the user
+   * to update and the applicable role or metadata fields in the request body. The response contains
+   * the updated user object.
    *
    * Modifies a user's role in the organization.
    */
@@ -306,7 +318,9 @@ export class UsersNamespace {
     return modifyUser(this._config, params, requestOptions);
   }
   /**
-   * Deletes a user from the organization. Use this operation to remove a user who is no longer part of the organization. The response confirms deletion and includes the user's ID.
+   * Deletes a user from the organization. Supply the `user_id` of the user to remove. The user must
+   * be removable in their current state, and the authenticated user must have permission to delete
+   * them.
    *
    * Deletes a user from the organization.
    */

@@ -17,17 +17,8 @@ export type FunctionCallStatusParam = "in_progress" | "completed" | "incomplete"
 
 export type ImageDetailParam = "low" | "high" | "auto" | "original" | (string & {});
 
-/**
- * Typed representation of the `InputTokensDetailsResource` API schema.
- */
 export interface InputTokensDetailsResource {
-  /**
-   * Required `int64`-formatted value serialized in the `cached_tokens` wire field.
-   */
   cachedTokens: number;
-  /**
-   * Required `int64`-formatted value serialized in the `cache_write_tokens` wire field.
-   */
   cacheWriteTokens: number;
 }
 
@@ -38,13 +29,7 @@ export const checkInputTokensDetailsResource: ResponseCheck = (value, path) => {
 
 export type MessagePhaseParam = "commentary" | "final_answer" | (string & {});
 
-/**
- * Typed representation of the `OutputTokensDetailsResource` API schema.
- */
 export interface OutputTokensDetailsResource {
-  /**
-   * Required `int64`-formatted value serialized in the `reasoning_tokens` wire field.
-   */
   reasoningTokens: number;
 }
 
@@ -53,25 +38,10 @@ export const checkOutputTokensDetailsResource: ResponseCheck = (value, path) => 
   requireFields(value, path, ["reasoning_tokens"]);
 };
 
-/**
- * Typed representation of the `PublicDecisionsUsageResponseResource` API schema.
- */
 export interface PublicDecisionsUsageResponseResource {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "page" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
+  object: "page";
   hasMore: boolean;
-  /**
-   * Required `string` value serialized in the `next_page` wire field.
-   */
   nextPage: string | null;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: DecisionsUsageBucket[];
   [key: string]: any;
 }
@@ -83,29 +53,11 @@ export const checkPublicDecisionsUsageResponseResource: ResponseCheck = (value, 
   checkItems(value, path, "data", checkDecisionsUsageBucket);
 };
 
-/**
- * Typed representation of the `ResponseUsageResource` API schema.
- */
 export interface ResponseUsageResource {
-  /**
-   * Required `int64`-formatted value serialized in the `input_tokens` wire field.
-   */
   inputTokens: number;
-  /**
-   * Required object value serialized in the `input_tokens_details` wire field.
-   */
   inputTokensDetails: InputTokensDetailsResource;
-  /**
-   * Required `int64`-formatted value serialized in the `output_tokens` wire field.
-   */
   outputTokens: number;
-  /**
-   * Required object value serialized in the `output_tokens_details` wire field.
-   */
   outputTokensDetails: OutputTokensDetailsResource;
-  /**
-   * Required `int64`-formatted value serialized in the `total_tokens` wire field.
-   */
   totalTokens: number;
 }
 

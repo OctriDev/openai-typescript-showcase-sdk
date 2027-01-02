@@ -6,7 +6,6 @@ import type { InputContentParam, InputContentResource } from "./agents-input";
 import {
   type ResponseCheck,
   checkEach,
-  checkEnum,
   checkField,
   nullWhenMissing,
   requireFields,
@@ -52,7 +51,6 @@ export interface FunctionCallItemResource {
 export const checkFunctionCallItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "turn_id", "call_id", "name", "status"]);
   nullWhenMissing(value, ["arguments"]);
-  checkEnum(value, path, "type", ["function_call"]);
 };
 
 /**
@@ -93,7 +91,6 @@ export interface FunctionCallOutputItemResource {
 export const checkFunctionCallOutputItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "turn_id", "type", "call_id", "status"]);
   nullWhenMissing(value, ["output", "error"]);
-  checkEnum(value, path, "type", ["function_call_output"]);
   checkField(value, path, "output", checkFunctionCallOutputResource);
 };
 

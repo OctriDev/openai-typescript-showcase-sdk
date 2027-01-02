@@ -4,6 +4,10 @@
 import type { WireSchema, WireType } from "../client";
 
 export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
+  ResponseConfigurationUpdateItemParam: {
+    ["type"]: { wire: "type", is: "configuration_update" },
+    tools: { wire: "tools", type: "ConfigurationToolUpdate" },
+  },
   Response: {
     topLogprobs: { wire: "top_logprobs" },
     topP: { wire: "top_p" },
@@ -15,6 +19,7 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
     tools: { wire: "tools", type: "Tool" },
     toolChoice: { wire: "tool_choice", type: "ToolChoiceParam" },
     prompt: { wire: "prompt", type: "Prompt" },
+    image: { wire: "image", type: "ResolvedImageOptions" },
     serviceTier: { wire: "service_tier" },
     object: { wire: "object", is: "response" },
     accessPrograms: { wire: "access_programs" },
@@ -22,8 +27,9 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
     completedAt: { wire: "completed_at" },
     error: { wire: "error", type: "ResponseError" },
     incompleteDetails: { wire: "incomplete_details" },
+    inputTransformations: { wire: "input_transformations" },
     output: { wire: "output", type: "OutputItem" },
-    reasoning: { wire: "reasoning", type: "Reasoning" },
+    reasoning: { wire: "reasoning", type: "ResolvedReasoning" },
     instructions: {
       wire: "instructions",
       type: [
@@ -33,16 +39,20 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
         "FileSearchToolCall",
         "ComputerToolCall",
         "ComputerCallOutputItemParam",
+        "WebSearchToolCall",
         "FunctionToolCall",
         "FunctionCallOutputItemParam",
         "ToolSearchCallItemParam",
         "ToolSearchOutputItemParam",
         "AdditionalToolsItemParam",
+        "ResponseConfigurationUpdateItemParam",
         "ReasoningItem",
+        "CurrentTimeReminderItemParam",
+        "ClockCallItemParam",
+        "ClockCallOutputItemParam",
         "CompactionSummaryItemParam",
         "ImageGenToolCall",
         "CodeInterpreterToolCall",
-        "LocalShellToolCall",
         "FunctionShellCallItemParam",
         "FunctionShellCallOutputItemParam",
         "ApplyPatchToolCallItemParam",
@@ -59,6 +69,7 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
     },
     outputText: { wire: "output_text" },
     usage: { wire: "usage", type: "ResponseUsage" },
+    toolUsage: { wire: "tool_usage", type: "ResponseToolUsage" },
     promptCacheOptions: { wire: "prompt_cache_options", type: "PromptCacheOptions" },
     promptCacheDiagnostics: { wire: "prompt_cache_diagnostics", type: "PromptCacheDiagnostics" },
     moderation: { wire: "moderation", type: "Moderation" },
@@ -401,6 +412,10 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
       fields: {
         cachedTokens: { wire: "cached_tokens" },
         cacheWriteTokens: { wire: "cache_write_tokens" },
+        cacheWriteTokensDetails: {
+          wire: "cache_write_tokens_details",
+          type: "CacheWriteTokensDetails",
+        },
       },
     },
     outputTokens: { wire: "output_tokens" },
@@ -430,6 +445,10 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
   },
   ResponsePromptCacheOptionsParam: {
     comparisonResponseId: { wire: "comparison_response_id" },
+  },
+  ResponseToolUsage: {
+    imageGen: { wire: "image_gen", type: "ImageGenToolUsage" },
+    webSearch: { wire: "web_search", type: "WebSearchUsage" },
   },
   ResponseCompactionCompactingStreamingEvent: {
     ["type"]: { wire: "type", is: "response.compaction.compacting" },
@@ -469,6 +488,13 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
     outputIndex: { wire: "output_index" },
     commandIndex: { wire: "command_index" },
     output: { wire: "output", type: "FunctionShellCallOutputContent" },
+  },
+  ResponsePropertiesRequest: {
+    previousResponseId: { wire: "previous_response_id" },
+    maxToolCalls: { wire: "max_tool_calls" },
+    tools: { wire: "tools", type: "ToolRequest" },
+    toolChoice: { wire: "tool_choice", type: "ToolChoiceParam" },
+    prompt: { wire: "prompt", type: "Prompt" },
   },
   ResponseStreamEvent: [
     "ResponseAudioDeltaEvent",
@@ -530,5 +556,19 @@ export const wireResponsesResponse: Record<string, WireSchema | WireType> = {
     "ResponseQueuedEvent",
     "ResponseCustomToolCallInputDeltaEvent",
     "ResponseCustomToolCallInputDoneEvent",
+  ],
+  ResponseContextTool: [
+    "FunctionTool",
+    "FileSearchTool",
+    "ComputerUsePreviewTool",
+    "WebSearchTool",
+    "MCPTool",
+    "CodeInterpreterTool",
+    "ImageGenTool",
+    "FunctionShellToolParam",
+    "CustomToolParam",
+    "NamespaceToolParam",
+    "WebSearchPreviewTool",
+    "ApplyPatchToolParam",
   ],
 };

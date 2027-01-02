@@ -5,7 +5,6 @@ import type { ModerationResultBody } from "./shared-moderation";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -59,7 +58,6 @@ export interface ChatCompletionModerationError {
 /** Checks a {@link ChatCompletionModerationError} as the API sent it. */
 export const checkChatCompletionModerationError: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "code", "message"]);
-  checkEnum(value, path, "type", ["error"]);
 };
 
 /**
@@ -134,6 +132,5 @@ export interface ChatCompletionModerationResults {
 /** Checks a {@link ChatCompletionModerationResults} as the API sent it. */
 export const checkChatCompletionModerationResults: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "model", "results"]);
-  checkEnum(value, path, "type", ["moderation_results"]);
   checkItems(value, path, "results", checkModerationResultBody);
 };

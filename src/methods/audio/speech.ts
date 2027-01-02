@@ -20,15 +20,23 @@ export type CreateSpeechError = ErrorResponse;
 export type CreateSpeechParams = CreateSpeechRequest;
 
 /**
- * Generates audio from text using a selected text-to-speech model and voice. Provide `model`,
- * `input`, and `voice`, then choose an output format or streaming mode as needed. The response
- * contains audio data or streamed audio events.
+ * Generates audio from input text using a selected voice and speech model. Provide `model`,
+ * `input`, and `voice`, then choose an output format or streaming mode if needed. The listed Speech
+ * API models are scheduled to shut down on January 6, 2027; use the Realtime API for new
+ * integrations.
  *
  * Generates audio from the input text. Returns the audio file content, or a stream of audio events.
+ * The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, `gpt-4o-mini-tts-2025-03-20`, and
+ * `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.
+ * These examples use the existing Speech API; for new integrations, migrate to
+ * `gpt-realtime-2.1-mini` through the [Realtime
+ * API](https://developers.openai.com/api/docs/guides/realtime). See the [deprecation
+ * schedule](https://developers.openai.com/api/docs/deprecations) for migration details.
  *
- * @param model - One of the available [TTS
- *   models](https://developers.openai.com/api/docs/guides/text-to-speech):
- *   `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+ * @param model - All Speech API models are deprecated and scheduled to shut down
+ *   on January 6, 2027. Use `gpt-4o-mini-tts` only for existing integrations. For
+ *   new integrations, use `gpt-realtime-2.1-mini` on the [Realtime
+ *   API](https://developers.openai.com/api/docs/guides/realtime).
  * @param input - The text to generate audio for. The maximum length is 4096
  *   characters.
  * @param voice - The voice to use when generating the audio. Supported built-in
@@ -36,8 +44,9 @@ export type CreateSpeechParams = CreateSpeechRequest;
  *   `sage`, `shimmer`, `verse`, `marin`, and `cedar`. You may also provide a
  *   custom voice object with an `id`, for example `{ "id": "voice_1234" }`.
  *   Previews of the voices are available in the [Text to speech
- *   guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-opti
- *   ons). Custom voices must be created from audio samples.
+ *   guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-options).
+ *   Custom voices must be created from audio samples. Voices created from text
+ *   prompts are supported only in Live.
  * @param instructions - Control the voice of your generated audio with
  *   additional instructions. Does not work with `tts-1` or `tts-1-hd`.
  * @param responseFormat - The format to audio in. Supported formats are `mp3`,
@@ -56,11 +65,11 @@ export function createSpeech(
     async (responseDecoder) => {
       validateLength("input", input, { max: 4096 });
 
-      if (instructions != null) {
+      if (instructions !== undefined) {
         validateLength("instructions", instructions, { max: 4096 });
       }
 
-      if (speed != null) {
+      if (speed !== undefined) {
         validateRange("speed", speed, { min: 0.25, max: 4 });
       }
 
@@ -68,13 +77,7 @@ export function createSpeech(
         method: "POST",
         path: `/audio/speech`,
         operationId: "createSpeech",
-        errors: {
-          "400": "ErrorResponse",
-          "401": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         body: {
@@ -107,15 +110,23 @@ export interface CreateSpeechStreamParams {
 }
 
 /**
- * Generates audio from text using a selected text-to-speech model and voice. Provide `model`,
- * `input`, and `voice`, then choose an output format or streaming mode as needed. The response
- * contains audio data or streamed audio events.
+ * Generates audio from input text using a selected voice and speech model. Provide `model`,
+ * `input`, and `voice`, then choose an output format or streaming mode if needed. The listed Speech
+ * API models are scheduled to shut down on January 6, 2027; use the Realtime API for new
+ * integrations.
  *
  * Generates audio from the input text. Returns the audio file content, or a stream of audio events.
+ * The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, `gpt-4o-mini-tts-2025-03-20`, and
+ * `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.
+ * These examples use the existing Speech API; for new integrations, migrate to
+ * `gpt-realtime-2.1-mini` through the [Realtime
+ * API](https://developers.openai.com/api/docs/guides/realtime). See the [deprecation
+ * schedule](https://developers.openai.com/api/docs/deprecations) for migration details.
  *
- * @param model - One of the available [TTS
- *   models](https://developers.openai.com/api/docs/guides/text-to-speech):
- *   `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+ * @param model - All Speech API models are deprecated and scheduled to shut down
+ *   on January 6, 2027. Use `gpt-4o-mini-tts` only for existing integrations. For
+ *   new integrations, use `gpt-realtime-2.1-mini` on the [Realtime
+ *   API](https://developers.openai.com/api/docs/guides/realtime).
  * @param input - The text to generate audio for. The maximum length is 4096
  *   characters.
  * @param voice - The voice to use when generating the audio. Supported built-in
@@ -123,8 +134,9 @@ export interface CreateSpeechStreamParams {
  *   `sage`, `shimmer`, `verse`, `marin`, and `cedar`. You may also provide a
  *   custom voice object with an `id`, for example `{ "id": "voice_1234" }`.
  *   Previews of the voices are available in the [Text to speech
- *   guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-opti
- *   ons). Custom voices must be created from audio samples.
+ *   guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-options).
+ *   Custom voices must be created from audio samples. Voices created from text
+ *   prompts are supported only in Live.
  * @param instructions - Control the voice of your generated audio with
  *   additional instructions. Does not work with `tts-1` or `tts-1-hd`.
  * @param responseFormat - The format to audio in. Supported formats are `mp3`,
@@ -144,13 +156,7 @@ export async function* createSpeechStream(
     method: "POST",
     path: `/audio/speech`,
     operationId: "createSpeechStream",
-    errors: {
-      "400": "ErrorResponse",
-      "401": "ErrorResponse",
-      "429": "ErrorResponse",
-      "500": "ErrorResponse",
-      "503": "ErrorResponse",
-    },
+    errors: "ErrorResponse",
     ...requestOptions,
     body: {
       model,
@@ -162,6 +168,7 @@ export async function* createSpeechStream(
       stream_format: streamFormat,
     },
     config,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;

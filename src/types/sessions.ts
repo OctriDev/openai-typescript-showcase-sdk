@@ -65,7 +65,7 @@ export interface ExpiresAfterParam {
   /**
    * Base timestamp used to calculate expiration. Currently fixed to `created_at`.
    */
-  anchor: "created_at" | (string & {});
+  anchor: "created_at";
   /**
    * Number of seconds after the anchor when the session expires.
    */

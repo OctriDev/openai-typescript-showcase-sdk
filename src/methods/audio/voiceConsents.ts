@@ -30,10 +30,9 @@ export type CreateVoiceConsentError = ErrorResponse;
 export type CreateVoiceConsentParams = CreateVoiceConsentRequest;
 
 /**
- * Creates a voice consent recording by uploading its audio file with a label and language tag.
- * Provide `name`, `recording`, and `language`, and send the recording as multipart form data in a
- * supported audio format. The response includes the new recording's identifier and creation
- * timestamp.
+ * Creates a voice consent recording by uploading an audio file and its consent phrase details.
+ * Provide `name`, `recording`, and `language` as multipart form data; the recording must be no
+ * larger than 10 MiB and use a supported audio MIME type.
  *
  * Upload a voice consent recording.
  *
@@ -55,7 +54,7 @@ export function createVoiceConsent(
         method: "POST",
         path: `/audio/voice_consents`,
         operationId: "createVoiceConsent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -66,17 +65,17 @@ export function createVoiceConsent(
         contentType: "multipart/form-data",
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVoiceConsentResource),
+              checkResponse(response.data, checkVoiceConsentResource),
               "VoiceConsentResource",
             ) as VoiceConsentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -99,7 +98,7 @@ function _listVoiceConsents(
         method: "GET",
         path: `/audio/voice_consents`,
         operationId: "listVoiceConsents",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -108,25 +107,23 @@ function _listVoiceConsents(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVoiceConsentListResource),
+              checkResponse(response.data, checkVoiceConsentListResource),
               "VoiceConsentListResource",
             ) as VoiceConsentListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists voice consent recordings used to authorize creation of custom voices. Use the `after`
- * cursor to continue from a previous page and `limit` to control the number of records returned.
- * The response includes pagination cursors and indicates whether more records are available.
+ * Lists voice consent recordings used to authorize creation of custom voices. Use `after` to continue from a cursor and `limit` to control the number of recordings returned.
  *
  * Returns a list of voice consent recordings.
  *
@@ -150,8 +147,8 @@ export async function* listVoiceConsents(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -166,10 +163,10 @@ export async function* listVoiceConsentsPages(
     const _page = await _listVoiceConsents(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -181,7 +178,7 @@ export interface GetVoiceConsentParams {
 }
 
 /**
- * Retrieves a voice consent recording by its identifier. Use `consent_id` to select the recording whose metadata you need.
+ * Retrieves a voice consent recording used to authorize creation of a custom voice. Use `consent_id` to identify the recording whose metadata you need.
  *
  * Retrieves a voice consent recording.
  *
@@ -198,22 +195,22 @@ export function getVoiceConsent(
         method: "GET",
         path: `/audio/voice_consents/${encodePathSegment(consentId, "consent_id")}`,
         operationId: "getVoiceConsent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVoiceConsentResource),
+              checkResponse(response.data, checkVoiceConsentResource),
               "VoiceConsentResource",
             ) as VoiceConsentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -225,7 +222,7 @@ export type UpdateVoiceConsentParams = UpdateVoiceConsentRequest & {
 };
 
 /**
- * Updates the metadata for a voice consent recording. Supply the required `name` field to change its label; this operation does not update the recording itself.
+ * Updates the metadata label of a voice consent recording. Supply the new `name` in the request body; the recording itself is not replaced.
  *
  * Updates a voice consent recording (metadata only).
  *
@@ -243,7 +240,7 @@ export function updateVoiceConsent(
         method: "POST",
         path: `/audio/voice_consents/${encodePathSegment(consentId, "consent_id")}`,
         operationId: "updateVoiceConsent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -251,17 +248,17 @@ export function updateVoiceConsent(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVoiceConsentResource),
+              checkResponse(response.data, checkVoiceConsentResource),
               "VoiceConsentResource",
             ) as VoiceConsentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -273,7 +270,8 @@ export interface DeleteVoiceConsentParams {
 }
 
 /**
- * Deletes a voice consent recording. Use `consent_id` to identify the recording to remove.
+ * Deletes a voice consent recording used to authorize creation of a custom voice. Use `consent_id`
+ * to identify the recording to remove. The response confirms whether the recording was deleted.
  *
  * Deletes a voice consent recording.
  *
@@ -290,15 +288,15 @@ export function deleteVoiceConsent(
         method: "DELETE",
         path: `/audio/voice_consents/${encodePathSegment(consentId, "consent_id")}`,
         operationId: "deleteVoiceConsent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkVoiceConsentDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkVoiceConsentDeletedResource)),
+        response.data,
       ),
   );
 }

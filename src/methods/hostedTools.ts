@@ -26,9 +26,9 @@ export interface RetrieveProjectHostedToolPermissionsParams {
 }
 
 /**
- * Retrieves the hosted tool permission settings for a project. Use `project_id` to identify the
- * project whose permissions you want to inspect. The response includes an enabled state for each
- * hosted tool.
+ * Retrieves the hosted tool permission settings for a project. Use the project identifier to
+ * inspect whether each supported hosted tool is enabled. The response includes settings for code
+ * interpreter, file search, image generation, MCP, and web search.
  *
  * Returns hosted tool permissions for a project.
  *
@@ -55,17 +55,17 @@ export function retrieveProjectHostedToolPermissions(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectHostedToolPermissions),
+              checkResponse(response.data, checkProjectHostedToolPermissions),
               "ProjectHostedToolPermissions",
             ) as ProjectHostedToolPermissions,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -77,9 +77,9 @@ export type UpdateProjectHostedToolPermissionsParams = ProjectHostedToolPermissi
 };
 
 /**
- * Updates the hosted tool permissions for a project. Supply settings for the tools you want to
- * change using `file_search`, `web_search`, `image_generation`, `mcp`, or `code_interpreter`. The
- * response returns the project's resulting permission states.
+ * Updates one or more hosted tool permission settings for a project. Include only the tools whose
+ * permissions you want to change, with an `enabled` value for each supplied tool. The response
+ * returns the project’s hosted tool permission settings.
  *
  * Updates hosted tool permissions for a project.
  *
@@ -128,17 +128,17 @@ export function updateProjectHostedToolPermissions(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectHostedToolPermissions),
+              checkResponse(response.data, checkProjectHostedToolPermissions),
               "ProjectHostedToolPermissions",
             ) as ProjectHostedToolPermissions,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -147,9 +147,9 @@ export class HostedToolsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Retrieves the hosted tool permission settings for a project. Use `project_id` to identify the
-   * project whose permissions you want to inspect. The response includes an enabled state for each
-   * hosted tool.
+   * Retrieves the hosted tool permission settings for a project. Use the project identifier to
+   * inspect whether each supported hosted tool is enabled. The response includes settings for code
+   * interpreter, file search, image generation, MCP, and web search.
    *
    * Returns hosted tool permissions for a project.
    */
@@ -160,9 +160,9 @@ export class HostedToolsNamespace {
     return retrieveProjectHostedToolPermissions(this._config, params, requestOptions);
   }
   /**
-   * Updates the hosted tool permissions for a project. Supply settings for the tools you want to
-   * change using `file_search`, `web_search`, `image_generation`, `mcp`, or `code_interpreter`. The
-   * response returns the project's resulting permission states.
+   * Updates one or more hosted tool permission settings for a project. Include only the tools whose
+   * permissions you want to change, with an `enabled` value for each supplied tool. The response
+   * returns the project’s hosted tool permission settings.
    *
    * Updates hosted tool permissions for a project.
    */

@@ -3,4 +3,6 @@
 
 export type SearchContentType = "text" | "image" | (string & {});
 
+export type SearchContentTypes = SearchContentType[];
+
 export type SearchContextSize = "low" | "medium" | "high" | (string & {});

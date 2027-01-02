@@ -3,9 +3,6 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `VoiceConsentDeletedResource` API schema.
- */
 export interface VoiceConsentDeletedResource {
   /**
    * The consent recording identifier.
@@ -13,13 +10,7 @@ export interface VoiceConsentDeletedResource {
    * @example "cons_1234"
    */
   id: string;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "audio.voice_consent" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
+  object: "audio.voice_consent";
   deleted: boolean;
 }
 

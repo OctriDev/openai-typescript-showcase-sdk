@@ -7,6 +7,7 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
   BetaResponseConfigurationUpdateItemParam: {
     agent: { wire: "agent", type: "Beta_AgentTagParam" },
     ["type"]: { wire: "type", is: "configuration_update" },
+    tools: { wire: "tools", type: "BetaConfigurationToolUpdate" },
   },
   BetaResponseItemList: {
     data: { wire: "data", type: "BetaItemResource" },
@@ -17,6 +18,7 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
   BetaResponseConfigurationUpdate: {
     agent: { wire: "agent", type: "BetaAgentTag" },
     ["type"]: { wire: "type", is: "configuration_update" },
+    tools: { wire: "tools", type: "BetaConfigurationToolUpdate" },
   },
   BetaResponseUsage: {
     inputTokens: { wire: "input_tokens" },
@@ -25,6 +27,10 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
       fields: {
         cachedTokens: { wire: "cached_tokens" },
         cacheWriteTokens: { wire: "cache_write_tokens" },
+        cacheWriteTokensDetails: {
+          wire: "cache_write_tokens_details",
+          type: "BetaCacheWriteTokensDetails",
+        },
       },
     },
     outputTokens: { wire: "output_tokens" },
@@ -65,6 +71,7 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
     tools: { wire: "tools", type: "BetaTool" },
     toolChoice: { wire: "tool_choice", type: "BetaToolChoiceParam" },
     prompt: { wire: "prompt", type: "BetaPrompt" },
+    image: { wire: "image", type: "BetaResolvedImageOptions" },
     serviceTier: { wire: "service_tier" },
     object: { wire: "object", is: "response" },
     accessPrograms: { wire: "access_programs" },
@@ -72,8 +79,9 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
     completedAt: { wire: "completed_at" },
     error: { wire: "error", type: "BetaResponseError" },
     incompleteDetails: { wire: "incomplete_details" },
+    inputTransformations: { wire: "input_transformations" },
     output: { wire: "output", type: "BetaOutputItem" },
-    reasoning: { wire: "reasoning", type: "BetaReasoning" },
+    reasoning: { wire: "reasoning", type: "BetaResolvedReasoning" },
     instructions: {
       wire: "instructions",
       type: [
@@ -94,11 +102,12 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
         "BetaAdditionalToolsItemParam",
         "BetaResponseConfigurationUpdateItemParam",
         "BetaReasoningItem",
+        "BetaCurrentTimeReminderItemParam",
+        "BetaClockCallItemParam",
+        "BetaClockCallOutputItemParam",
         "BetaCompactionSummaryItemParam",
         "BetaImageGenToolCall",
         "BetaCodeInterpreterToolCall",
-        "BetaLocalShellToolCall",
-        "BetaLocalShellToolCallOutput",
         "BetaFunctionShellCallItemParam",
         "BetaFunctionShellCallOutputItemParam",
         "BetaApplyPatchToolCallItemParam",
@@ -117,6 +126,7 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
     },
     outputText: { wire: "output_text" },
     usage: { wire: "usage", type: "BetaResponseUsage" },
+    toolUsage: { wire: "tool_usage", type: "BetaResponseToolUsage" },
     promptCacheOptions: { wire: "prompt_cache_options", type: "BetaPromptCacheOptions" },
     promptCacheDiagnostics: {
       wire: "prompt_cache_diagnostics",
@@ -125,6 +135,10 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
     moderation: { wire: "moderation", type: "BetaModeration" },
     parallelToolCalls: { wire: "parallel_tool_calls" },
     maxOutputTokens: { wire: "max_output_tokens" },
+  },
+  BetaResponseToolUsage: {
+    imageGen: { wire: "image_gen", type: "BetaImageGenToolUsage" },
+    webSearch: { wire: "web_search", type: "BetaWebSearchUsage" },
   },
   BetaResponseError: {
     misalignment: { wire: "misalignment", type: "BetaMisalignmentErrorDetailsResource" },
@@ -548,6 +562,27 @@ export const wireResponsesBetaResponse: Record<string, WireSchema | WireType> = 
   BetaResponsePromptCacheOptionsParam: {
     comparisonResponseId: { wire: "comparison_response_id" },
   },
+  BetaResponsePropertiesRequest: {
+    previousResponseId: { wire: "previous_response_id" },
+    maxToolCalls: { wire: "max_tool_calls" },
+    tools: { wire: "tools", type: "BetaToolRequest" },
+    toolChoice: { wire: "tool_choice", type: "BetaToolChoiceParam" },
+    prompt: { wire: "prompt", type: "BetaPrompt" },
+  },
+  BetaResponseContextTool: [
+    "BetaFunctionTool",
+    "BetaFileSearchTool",
+    "BetaComputerUsePreviewTool",
+    "BetaWebSearchTool",
+    "BetaMCPTool",
+    "BetaCodeInterpreterTool",
+    "BetaImageGenTool",
+    "BetaFunctionShellToolParam",
+    "BetaCustomToolParam",
+    "BetaNamespaceToolParam",
+    "BetaWebSearchPreviewTool",
+    "BetaApplyPatchToolParam",
+  ],
   BetaResponsePromptVariables: [
     "*BetaInputTextContent",
     "*BetaInputImageContent",

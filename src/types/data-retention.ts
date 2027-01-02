@@ -10,7 +10,7 @@ export interface OrganizationDataRetention {
   /**
    * The object type, which is always `organization.data_retention`.
    */
-  object: "organization.data_retention" | (string & {});
+  object: "organization.data_retention";
   /**
    * The configured organization data retention type.
    */
@@ -35,7 +35,7 @@ export interface ProjectDataRetention {
   /**
    * The object type, which is always `project.data_retention`.
    */
-  object: "project.data_retention" | (string & {});
+  object: "project.data_retention";
   /**
    * The configured project data retention type.
    */

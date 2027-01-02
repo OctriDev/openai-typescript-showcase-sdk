@@ -9,7 +9,7 @@ import type {
   GcpExternalStorageProviderResponse,
 } from "./shared-annotation";
 
-import type { OciExternalStorageProviderResponse } from "./shared-http-error";
+import type { OciExternalStorageProviderResponse } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
@@ -27,7 +27,7 @@ import {
   checkGcpExternalStorageProviderResponse,
 } from "./shared-annotation";
 
-import { checkOciExternalStorageProviderResponse } from "./shared-http-error";
+import { checkOciExternalStorageProviderResponse } from "./shared-mcp-protocol-error";
 
 /**
  * The actor who performed the audit logged action.
@@ -265,32 +265,52 @@ export type AuditLogEventType =
   | (string & {});
 
 /**
- * Typed representation of the `ListAuditLogsResponse` API schema.
+ * A `AuditLogExternalStorageRegisteredDataProvider` of a kind this SDK does not know, kept as received.
  */
+export interface UnknownAuditLogExternalStorageRegisteredDataProvider {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type AuditLogExternalStorageRegisteredDataProvider =
+  | AwsExternalStorageProviderResponse
+  | AzureExternalStorageProviderResponse
+  | GcpExternalStorageProviderResponse
+  | OciExternalStorageProviderResponse
+  | {
+      type: "custom_endpoint";
+      [key: string]: any;
+    }
+  | UnknownAuditLogExternalStorageRegisteredDataProvider;
+
+/** Checks a {@link AuditLogExternalStorageRegisteredDataProvider} as the API sent it. */
+export const checkAuditLogExternalStorageRegisteredDataProvider: ResponseCheck = (value, path) => {
+  if (!hasUnknownTag(value, "type", ["aws", "azure", "gcp", "oci", "custom_endpoint"])) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        checkAwsExternalStorageProviderResponse,
+        checkAzureExternalStorageProviderResponse,
+        checkGcpExternalStorageProviderResponse,
+        checkOciExternalStorageProviderResponse,
+        (value, path) => {
+          requireFields(value, path, ["type"]);
+        },
+      ]);
+    }
+  }
+};
+
 export interface ListAuditLogsResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: AuditLog[];
   /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   *
    * @example "audit_log-defb456h8dks"
    */
   firstId?: string | null;
   /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   *
    * @example "audit_log-hnbkd8s93s"
    */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -299,33 +319,4 @@ export interface ListAuditLogsResponse {
 export const checkListAuditLogsResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "data", "has_more"]);
   checkItems(value, path, "data", checkAuditLog);
-};
-
-/**
- * A `Provider` of a kind this SDK does not know, kept as received.
- */
-export interface UnknownProvider {
-  ["type"]: string & {};
-  [key: string]: any;
-}
-
-export type Provider =
-  | AwsExternalStorageProviderResponse
-  | AzureExternalStorageProviderResponse
-  | GcpExternalStorageProviderResponse
-  | OciExternalStorageProviderResponse
-  | UnknownProvider;
-
-/** Checks a {@link Provider} as the API sent it. */
-export const checkProvider: ResponseCheck = (value, path) => {
-  if (!hasUnknownTag(value, "type", ["aws", "azure", "gcp", "oci"])) {
-    if (typeof value === "object") {
-      checkFirstFit(value, path, [
-        checkAwsExternalStorageProviderResponse,
-        checkAzureExternalStorageProviderResponse,
-        checkGcpExternalStorageProviderResponse,
-        checkOciExternalStorageProviderResponse,
-      ]);
-    }
-  }
 };

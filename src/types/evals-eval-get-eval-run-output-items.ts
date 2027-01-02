@@ -14,7 +14,7 @@ export interface EvalRunOutputItemList {
   /**
    * The type of this object. It is always set to "list".
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * An array of eval run output item objects.
    */

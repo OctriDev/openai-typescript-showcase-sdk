@@ -3,7 +3,6 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -26,7 +25,6 @@ export interface ActiveStatus {
 /** Checks a {@link ActiveStatus} as the API sent it. */
 export const checkActiveStatus: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["active"]);
 };
 
 /**
@@ -37,9 +35,6 @@ export interface ClosedStatus {
    * Status discriminator that is always `closed`.
    */
   type: "closed";
-  /**
-   * Required `string` value serialized in the `reason` wire field.
-   */
   reason: string | null;
   [key: string]: any;
 }
@@ -48,7 +43,6 @@ export interface ClosedStatus {
 export const checkClosedStatus: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["reason"]);
-  checkEnum(value, path, "type", ["closed"]);
 };
 
 /**
@@ -62,7 +56,7 @@ export interface DeletedThreadResource {
   /**
    * Type discriminator that is always `chatkit.thread.deleted`.
    */
-  object: "chatkit.thread.deleted" | (string & {});
+  object: "chatkit.thread.deleted";
   /**
    * Indicates that the thread has been deleted.
    */
@@ -83,9 +77,6 @@ export interface LockedStatus {
    * Status discriminator that is always `locked`.
    */
   type: "locked";
-  /**
-   * Required `string` value serialized in the `reason` wire field.
-   */
   reason: string | null;
   [key: string]: any;
 }
@@ -94,7 +85,6 @@ export interface LockedStatus {
 export const checkLockedStatus: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["reason"]);
-  checkEnum(value, path, "type", ["locked"]);
 };
 
 /**
@@ -104,18 +94,12 @@ export interface ThreadListResource {
   /**
    * The type of object returned, must be `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * A list of items
    */
   data: ThreadResource[];
-  /**
-   * Required `string` value serialized in the `first_id` wire field.
-   */
   firstId: string | null;
-  /**
-   * Required `string` value serialized in the `last_id` wire field.
-   */
   lastId: string | null;
   /**
    * Whether there are more items available.
@@ -153,14 +137,11 @@ export interface ThreadResource {
   /**
    * Type discriminator that is always `chatkit.thread`.
    */
-  object: "chatkit.thread" | (string & {});
+  object: "chatkit.thread";
   /**
    * Unix timestamp (in seconds) for when the thread was created.
    */
   createdAt: number;
-  /**
-   * Required `string` value serialized in the `title` wire field.
-   */
   title: string | null;
   /**
    * Current status for the thread. Defaults to `active` for newly created threads.

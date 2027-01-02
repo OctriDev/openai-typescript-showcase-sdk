@@ -19,6 +19,13 @@ import type {
   BetaApplyPatchToolCallOutputItemParam,
 } from "./responses-beta-apply";
 
+import type {
+  BetaClockCall,
+  BetaClockCallItemParam,
+  BetaClockCallOutput,
+  BetaClockCallOutputItemParam,
+} from "./responses-beta-clock";
+
 import type { BetaCodeInterpreterToolCall } from "./responses-beta-code";
 
 import type {
@@ -31,6 +38,11 @@ import type {
   BetaComputerToolCall,
   BetaComputerToolCallOutputResource,
 } from "./responses-beta-computer";
+
+import type {
+  BetaCurrentTimeReminder,
+  BetaCurrentTimeReminderItemParam,
+} from "./responses-beta-current";
 
 import type {
   BetaCustomToolCall,
@@ -55,13 +67,11 @@ import type {
   BetaFunctionToolCall,
   BetaFunctionToolCallOutput,
   BetaFunctionToolCallOutputResource,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-tool-call";
 
 import type { BetaImageGenToolCall } from "./responses-beta-image";
 
 import type { BetaInputMessage, BetaInputMessageResource } from "./responses-beta-input";
-
-import type { BetaLocalShellToolCall, BetaLocalShellToolCallOutput } from "./responses-beta-local";
 
 import type {
   BetaMCPApprovalRequest,
@@ -86,7 +96,11 @@ import type { BetaOutputMessage } from "./responses-beta-output";
 
 import type { BetaProgram, BetaProgramOutput } from "./responses-beta-program";
 
-import type { BetaReasoningItem } from "./responses-beta-reasoning";
+import type {
+  BetaReasoningDeadline,
+  BetaReasoningDeadlineItemParam,
+  BetaReasoningItem,
+} from "./responses-beta-reasoning";
 
 import type {
   BetaResponseConfigurationUpdate,
@@ -98,7 +112,15 @@ import type {
   BetaToolSearchCallItemParam,
   BetaToolSearchOutput,
   BetaToolSearchOutputItemParam,
+  BetaToolSearchOutputItemParamRequest,
 } from "./responses-beta-tool";
+
+import type {
+  BetaVideoMetadataCall,
+  BetaVideoMetadataCallOutput,
+  BetaVideoReadCall,
+  BetaVideoReadCallOutput,
+} from "./responses-beta-video";
 
 import type { BetaWebSearchToolCall } from "./responses-beta-web";
 
@@ -128,6 +150,13 @@ import {
   checkBetaApplyPatchToolCallOutputItemParam,
 } from "./responses-beta-apply";
 
+import {
+  checkBetaClockCall,
+  checkBetaClockCallItemParam,
+  checkBetaClockCallOutput,
+  checkBetaClockCallOutputItemParam,
+} from "./responses-beta-clock";
+
 import { checkBetaCodeInterpreterToolCall } from "./responses-beta-code";
 
 import {
@@ -140,6 +169,11 @@ import {
   checkBetaComputerToolCall,
   checkBetaComputerToolCallOutputResource,
 } from "./responses-beta-computer";
+
+import {
+  checkBetaCurrentTimeReminder,
+  checkBetaCurrentTimeReminderItemParam,
+} from "./responses-beta-current";
 
 import {
   checkBetaCustomToolCall,
@@ -162,18 +196,13 @@ import {
   checkBetaFunctionToolCall,
   checkBetaFunctionToolCallOutput,
   checkBetaFunctionToolCallOutputResource,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-tool-call";
 
 import { checkBetaFunctionToolCallResource } from "./responses-beta-function-beta-list-input-items";
 
 import { checkBetaImageGenToolCall } from "./responses-beta-image";
 
 import { checkBetaInputMessage, checkBetaInputMessageResource } from "./responses-beta-input";
-
-import {
-  checkBetaLocalShellToolCall,
-  checkBetaLocalShellToolCallOutput,
-} from "./responses-beta-local";
 
 import {
   checkBetaMCPApprovalRequest,
@@ -198,7 +227,11 @@ import { checkBetaOutputMessage } from "./responses-beta-output";
 
 import { checkBetaProgram, checkBetaProgramOutput } from "./responses-beta-program";
 
-import { checkBetaReasoningItem } from "./responses-beta-reasoning";
+import {
+  checkBetaReasoningDeadline,
+  checkBetaReasoningDeadlineItemParam,
+  checkBetaReasoningItem,
+} from "./responses-beta-reasoning";
 
 import {
   checkBetaResponseConfigurationUpdate,
@@ -211,6 +244,13 @@ import {
   checkBetaToolSearchOutput,
   checkBetaToolSearchOutputItemParam,
 } from "./responses-beta-tool";
+
+import {
+  checkBetaVideoMetadataCall,
+  checkBetaVideoMetadataCallOutput,
+  checkBetaVideoReadCall,
+  checkBetaVideoReadCallOutput,
+} from "./responses-beta-video";
 
 import { checkBetaWebSearchToolCall } from "./responses-beta-web";
 
@@ -239,11 +279,13 @@ export type BetaItem =
   | BetaAdditionalToolsItemParam
   | BetaResponseConfigurationUpdateItemParam
   | BetaReasoningItem
+  | BetaReasoningDeadlineItemParam
+  | BetaCurrentTimeReminderItemParam
+  | BetaClockCallItemParam
+  | BetaClockCallOutputItemParam
   | BetaCompactionSummaryItemParam
   | BetaImageGenToolCall
   | BetaCodeInterpreterToolCall
-  | BetaLocalShellToolCall
-  | BetaLocalShellToolCallOutput
   | BetaFunctionShellCallItemParam
   | BetaFunctionShellCallOutputItemParam
   | BetaApplyPatchToolCallItemParam
@@ -274,11 +316,13 @@ export const checkBetaItem: ResponseCheck = (value, path) => {
       "additional_tools",
       "configuration_update",
       "reasoning",
+      "reasoning_deadline",
+      "current_time_reminder",
+      "clock_call",
+      "clock_call_output",
       "compaction",
       "image_generation_call",
       "code_interpreter_call",
-      "local_shell_call",
-      "local_shell_call_output",
       "shell_call",
       "shell_call_output",
       "apply_patch_call",
@@ -287,7 +331,6 @@ export const checkBetaItem: ResponseCheck = (value, path) => {
       "mcp_approval_request",
       "mcp_approval_response",
       "mcp_call",
-      "custom_tool_call_output",
       "custom_tool_call",
     ])
   ) {
@@ -309,11 +352,13 @@ export const checkBetaItem: ResponseCheck = (value, path) => {
         checkBetaAdditionalToolsItemParam,
         checkBetaResponseConfigurationUpdateItemParam,
         checkBetaReasoningItem,
+        checkBetaReasoningDeadlineItemParam,
+        checkBetaCurrentTimeReminderItemParam,
+        checkBetaClockCallItemParam,
+        checkBetaClockCallOutputItemParam,
         checkBetaCompactionSummaryItemParam,
         checkBetaImageGenToolCall,
         checkBetaCodeInterpreterToolCall,
-        checkBetaLocalShellToolCall,
-        checkBetaLocalShellToolCallOutput,
         checkBetaFunctionShellCallItemParam,
         checkBetaFunctionShellCallOutputItemParam,
         checkBetaApplyPatchToolCallItemParam,
@@ -357,8 +402,6 @@ export type BetaItemField =
   | BetaReasoningItem
   | BetaCompactionBody
   | BetaCodeInterpreterToolCall
-  | BetaLocalShellToolCall
-  | BetaLocalShellToolCallOutput
   | BetaFunctionShellCall
   | BetaFunctionShellCallOutput
   | BetaApplyPatchToolCall
@@ -369,6 +412,7 @@ export type BetaItemField =
   | BetaMCPToolCall
   | BetaCustomToolCall
   | BetaCustomToolCallOutput
+  | BetaResponseConfigurationUpdate
   | UnknownBetaItemField;
 
 /** Checks a {@link BetaItemField} as the API sent it. */
@@ -394,8 +438,6 @@ export const checkBetaItemField: ResponseCheck = (value, path) => {
       "reasoning",
       "compaction",
       "code_interpreter_call",
-      "local_shell_call",
-      "local_shell_call_output",
       "shell_call",
       "shell_call_output",
       "apply_patch_call",
@@ -406,6 +448,7 @@ export const checkBetaItemField: ResponseCheck = (value, path) => {
       "mcp_call",
       "custom_tool_call",
       "custom_tool_call_output",
+      "configuration_update",
     ])
   ) {
     if (typeof value === "object") {
@@ -429,8 +472,6 @@ export const checkBetaItemField: ResponseCheck = (value, path) => {
         checkBetaReasoningItem,
         checkBetaCompactionBody,
         checkBetaCodeInterpreterToolCall,
-        checkBetaLocalShellToolCall,
-        checkBetaLocalShellToolCallOutput,
         checkBetaFunctionShellCall,
         checkBetaFunctionShellCallOutput,
         checkBetaApplyPatchToolCall,
@@ -441,6 +482,7 @@ export const checkBetaItemField: ResponseCheck = (value, path) => {
         checkBetaMCPToolCall,
         checkBetaCustomToolCall,
         checkBetaCustomToolCallOutput,
+        checkBetaResponseConfigurationUpdate,
       ]);
     }
   }
@@ -450,14 +492,8 @@ export const checkBetaItemField: ResponseCheck = (value, path) => {
  * An internal identifier for an item to reference.
  */
 export interface BetaItemReferenceParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional API value serialized in the `type` wire field.
-   */
-  type?: "item_reference" | (string & {}) | null;
+  type?: "item_reference" | null;
   /**
    * The ID of the item to reference.
    */
@@ -470,6 +506,50 @@ export const checkBetaItemReferenceParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
 };
+
+/**
+ * A `BetaItemRequest` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaItemRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaItemRequest =
+  | BetaInputMessage
+  | BetaOutputMessage
+  | BetaFileSearchToolCall
+  | BetaComputerToolCall
+  | BetaComputerCallOutputItemParam
+  | BetaWebSearchToolCall
+  | BetaFunctionToolCall
+  | BetaFunctionCallOutputItemParam
+  | BetaAgentMessageItemParam
+  | BetaMultiAgentCallItemParam
+  | BetaMultiAgentCallOutputItemParam
+  | BetaToolSearchCallItemParam
+  | BetaToolSearchOutputItemParamRequest
+  | BetaAdditionalToolsItemParam
+  | BetaResponseConfigurationUpdateItemParam
+  | BetaReasoningItem
+  | BetaReasoningDeadlineItemParam
+  | BetaCurrentTimeReminderItemParam
+  | BetaClockCallItemParam
+  | BetaClockCallOutputItemParam
+  | BetaCompactionSummaryItemParam
+  | BetaImageGenToolCall
+  | BetaCodeInterpreterToolCall
+  | BetaFunctionShellCallItemParam
+  | BetaFunctionShellCallOutputItemParam
+  | BetaApplyPatchToolCallItemParam
+  | BetaApplyPatchToolCallOutputItemParam
+  | BetaMCPListTools
+  | BetaMCPApprovalRequest
+  | BetaMCPApprovalResponse
+  | BetaMCPToolCall
+  | BetaCustomToolCallOutput
+  | BetaCustomToolCall
+  | UnknownBetaItemRequest;
 
 /**
  * A `BetaItemResource` of a kind this SDK does not know, kept as received.
@@ -496,13 +576,15 @@ export type BetaItemResource =
   | BetaAdditionalTools
   | BetaResponseConfigurationUpdate
   | BetaReasoningItem
+  | BetaReasoningDeadline
+  | BetaCurrentTimeReminder
+  | BetaClockCall
+  | BetaClockCallOutput
   | BetaProgram
   | BetaProgramOutput
   | BetaCompactionBody
   | BetaImageGenToolCall
   | BetaCodeInterpreterToolCall
-  | BetaLocalShellToolCall
-  | BetaLocalShellToolCallOutput
   | BetaFunctionShellCall
   | BetaFunctionShellCallOutput
   | BetaApplyPatchToolCall
@@ -513,6 +595,10 @@ export type BetaItemResource =
   | BetaMCPToolCall
   | BetaCustomToolCallResource
   | BetaCustomToolCallOutputResource
+  | BetaVideoMetadataCall
+  | BetaVideoReadCall
+  | BetaVideoMetadataCallOutput
+  | BetaVideoReadCallOutput
   | UnknownBetaItemResource;
 
 /** Checks a {@link BetaItemResource} as the API sent it. */
@@ -533,13 +619,15 @@ export const checkBetaItemResource: ResponseCheck = (value, path) => {
       "additional_tools",
       "configuration_update",
       "reasoning",
+      "reasoning_deadline",
+      "current_time_reminder",
+      "clock_call",
+      "clock_call_output",
       "program",
       "program_output",
       "compaction",
       "image_generation_call",
       "code_interpreter_call",
-      "local_shell_call",
-      "local_shell_call_output",
       "shell_call",
       "shell_call_output",
       "apply_patch_call",
@@ -550,6 +638,10 @@ export const checkBetaItemResource: ResponseCheck = (value, path) => {
       "mcp_call",
       "custom_tool_call",
       "custom_tool_call_output",
+      "video_metadata_call",
+      "video_read_call",
+      "video_metadata_call_output",
+      "video_read_call_output",
     ])
   ) {
     if (typeof value === "object") {
@@ -570,13 +662,15 @@ export const checkBetaItemResource: ResponseCheck = (value, path) => {
         checkBetaAdditionalTools,
         checkBetaResponseConfigurationUpdate,
         checkBetaReasoningItem,
+        checkBetaReasoningDeadline,
+        checkBetaCurrentTimeReminder,
+        checkBetaClockCall,
+        checkBetaClockCallOutput,
         checkBetaProgram,
         checkBetaProgramOutput,
         checkBetaCompactionBody,
         checkBetaImageGenToolCall,
         checkBetaCodeInterpreterToolCall,
-        checkBetaLocalShellToolCall,
-        checkBetaLocalShellToolCallOutput,
         checkBetaFunctionShellCall,
         checkBetaFunctionShellCallOutput,
         checkBetaApplyPatchToolCall,
@@ -587,6 +681,10 @@ export const checkBetaItemResource: ResponseCheck = (value, path) => {
         checkBetaMCPToolCall,
         checkBetaCustomToolCallResource,
         checkBetaCustomToolCallOutputResource,
+        checkBetaVideoMetadataCall,
+        checkBetaVideoReadCall,
+        checkBetaVideoMetadataCallOutput,
+        checkBetaVideoReadCallOutput,
       ]);
     }
   }

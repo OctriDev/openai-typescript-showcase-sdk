@@ -9,12 +9,11 @@ import type {
   GraderTextSimilarity,
 } from "./shared-grader";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
   acceptAny,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -39,19 +38,19 @@ export interface FineTuneDPOHyperparameters {
   /**
    * The beta value for the DPO method. A higher beta value will increase the weight of the penalty between the policy and reference model.
    */
-  beta?: "auto" | (string & {}) | number;
+  beta?: "auto" | number;
   /**
    * Number of examples in each batch. A larger batch size means that model parameters are updated less frequently, but with lower variance.
    */
-  batchSize?: "auto" | (string & {}) | number;
+  batchSize?: "auto" | number;
   /**
    * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid overfitting.
    */
-  learningRateMultiplier?: "auto" | (string & {}) | number;
+  learningRateMultiplier?: "auto" | number;
   /**
    * The number of epochs to train the model for. An epoch refers to one full cycle through the training dataset.
    */
-  nEpochs?: "auto" | (string & {}) | number;
+  nEpochs?: "auto" | number;
   [key: string]: any;
 }
 
@@ -102,15 +101,15 @@ export interface FineTuneReinforcementHyperparameters {
   /**
    * Number of examples in each batch. A larger batch size means that model parameters are updated less frequently, but with lower variance.
    */
-  batchSize?: "auto" | (string & {}) | number;
+  batchSize?: "auto" | number;
   /**
    * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid overfitting.
    */
-  learningRateMultiplier?: "auto" | (string & {}) | number;
+  learningRateMultiplier?: "auto" | number;
   /**
    * The number of epochs to train the model for. An epoch refers to one full cycle through the training dataset.
    */
-  nEpochs?: "auto" | (string & {}) | number;
+  nEpochs?: "auto" | number;
   /**
    * Level of reasoning effort.
    */
@@ -118,15 +117,15 @@ export interface FineTuneReinforcementHyperparameters {
   /**
    * Multiplier on amount of compute used for exploring search space during training.
    */
-  computeMultiplier?: "auto" | (string & {}) | number;
+  computeMultiplier?: "auto" | number;
   /**
    * The number of training steps between evaluation runs.
    */
-  evalInterval?: "auto" | (string & {}) | number;
+  evalInterval?: "auto" | number;
   /**
    * Number of evaluation samples to generate per training step.
    */
-  evalSamples?: "auto" | (string & {}) | number;
+  evalSamples?: "auto" | number;
   [key: string]: any;
 }
 
@@ -197,15 +196,15 @@ export interface FineTuneSupervisedHyperparameters {
   /**
    * Number of examples in each batch. A larger batch size means that model parameters are updated less frequently, but with lower variance.
    */
-  batchSize?: "auto" | (string & {}) | number;
+  batchSize?: "auto" | number;
   /**
    * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid overfitting.
    */
-  learningRateMultiplier?: "auto" | (string & {}) | number;
+  learningRateMultiplier?: "auto" | number;
   /**
    * The number of epochs to train the model for. An epoch refers to one full cycle through the training dataset.
    */
-  nEpochs?: "auto" | (string & {}) | number;
+  nEpochs?: "auto" | number;
   [key: string]: any;
 }
 
@@ -239,7 +238,7 @@ export interface FineTuningCheckpointPermission {
   /**
    * The object type, which is always "checkpoint.permission".
    */
-  object: "checkpoint.permission" | (string & {});
+  object: "checkpoint.permission";
   [key: string]: any;
 }
 
@@ -249,13 +248,13 @@ export const checkFineTuningCheckpointPermission: ResponseCheck = (value, path) 
 };
 
 /**
- * Typed representation of the `FineTuningIntegration` API schema.
+ * Fine-Tuning Job Integration
  */
 export interface FineTuningIntegration {
   /**
    * The type of the integration being enabled for the fine-tuning job
    */
-  type: "wandb" | (string & {});
+  type: "wandb";
   /**
    * The settings for your integration with Weights and Biases. This payload specifies the project that
    * metrics will be sent to. Optionally, you can set an explicit display name for your run, add tags
@@ -268,13 +267,7 @@ export interface FineTuningIntegration {
      * @example "my-wandb-project"
      */
     project: string;
-    /**
-     * Optional `string` value serialized in the `name` wire field.
-     */
     name?: string | null;
-    /**
-     * Optional `string` value serialized in the `entity` wire field.
-     */
     entity?: string | null;
     /**
      * A list of tags to be attached to the newly created run. These tags are passed through directly to WandB. Some
@@ -306,9 +299,6 @@ export interface FineTuningJob {
    * The Unix timestamp (in seconds) for when the fine-tuning job was created.
    */
   createdAt: number;
-  /**
-   * Required API value serialized in the `error` wire field.
-   */
   error:
     | {
         /**
@@ -319,21 +309,12 @@ export interface FineTuningJob {
          * A human-readable error message.
          */
         message: string;
-        /**
-         * Required `string` value serialized in the `param` wire field.
-         */
         param: string | null;
         [key: string]: any;
       }
     | null
     | { [key: string]: unknown };
-  /**
-   * Required `string` value serialized in the `fine_tuned_model` wire field.
-   */
   fineTunedModel: string | null;
-  /**
-   * Required API value serialized in the `finished_at` wire field.
-   */
   finishedAt: number | null;
   /**
    * The hyperparameters used for the fine-tuning job. This value will only be returned when running `supervised` jobs.
@@ -343,17 +324,17 @@ export interface FineTuningJob {
      * Number of examples in each batch. A larger batch size means that model parameters
      * are updated less frequently, but with lower variance.
      */
-    batchSize?: "auto" | (string & {}) | number | null;
+    batchSize?: "auto" | number | null;
     /**
      * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid
      * overfitting.
      */
-    learningRateMultiplier?: "auto" | (string & {}) | number;
+    learningRateMultiplier?: "auto" | number;
     /**
      * The number of epochs to train the model for. An epoch refers to one full cycle
      * through the training dataset.
      */
-    nEpochs?: "auto" | (string & {}) | number;
+    nEpochs?: "auto" | number;
     [key: string]: any;
   } | null;
   /**
@@ -363,7 +344,7 @@ export interface FineTuningJob {
   /**
    * The object type, which is always "fine_tuning.job".
    */
-  object: "fine_tuning.job" | (string & {});
+  object: "fine_tuning.job";
   /**
    * The organization that owns the fine-tuning job.
    */
@@ -386,17 +367,11 @@ export interface FineTuningJob {
     | "pausing"
     | "paused"
     | (string & {});
-  /**
-   * Required `integer` value serialized in the `trained_tokens` wire field.
-   */
   trainedTokens: number | null;
   /**
    * The file ID used for training. You can retrieve the training data with the [Files API](https://developers.openai.com/api/reference/resources/files/methods/content).
    */
   trainingFile: string;
-  /**
-   * Required `string` value serialized in the `validation_file` wire field.
-   */
   validationFile: string | null;
   /**
    * A list of integrations to enable for this fine-tuning job.
@@ -406,18 +381,12 @@ export interface FineTuningJob {
    * The seed used for the fine-tuning job.
    */
   seed: number | null;
-  /**
-   * Optional API value serialized in the `estimated_finish` wire field.
-   */
   estimatedFinish?: number | null;
-  /**
-   * Optional API value serialized in the `method` wire field.
-   */
   method?: FineTuneMethod | null;
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -473,9 +442,6 @@ export interface GraderMulti {
    * The name of the grader.
    */
   name: string;
-  /**
-   * Required object value serialized in the `graders` wire field.
-   */
   graders: {
     [key: string]:
       | GraderStringCheck
@@ -494,7 +460,6 @@ export interface GraderMulti {
 /** Checks a {@link GraderMulti} as the API sent it. */
 export const checkGraderMulti: ResponseCheck = (value, path) => {
   requireFields(value, path, ["name", "type", "graders", "calculate_output"]);
-  checkEnum(value, path, "type", ["multi"]);
   checkField(value, path, "graders", (value, path) => {
     checkOtherFields(value, path, (value, path) => {
       if (
@@ -520,29 +485,11 @@ export const checkGraderMulti: ResponseCheck = (value, path) => {
   });
 };
 
-/**
- * Typed representation of the `ListFineTuningCheckpointPermissionResponse` API schema.
- */
 export interface ListFineTuningCheckpointPermissionResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: FineTuningCheckpointPermission[];
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   */
+  object: "list";
   firstId?: string | null;
-  /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }

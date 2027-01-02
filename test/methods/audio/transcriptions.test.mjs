@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -22,6 +23,18 @@ import {
   createTranscription,
   createTranscriptionStream,
 } from "../../../dist/methods/audio/transcriptions.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "chunking_strategy",
+  "known_speaker_names",
+  "known_speaker_references",
+  "prefix_padding_ms",
+  "response_format",
+  "silence_duration_ms",
+  "timestamp_granularities",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -50,7 +63,10 @@ const CALL = {
         include: bag.__body?.["include"],
         timestampGranularities: bag.__body?.["timestamp_granularities"],
         stream: bag.__body?.["stream"],
-        chunkingStrategy: bag.__body?.["chunking_strategy"],
+        chunkingStrategy: inSdkNames(
+          bag.__body?.["chunking_strategy"],
+          "CreateTranscriptionRequestChunkingStrategy",
+        ),
         knownSpeakerNames: bag.__body?.["known_speaker_names"],
         knownSpeakerReferences: bag.__body?.["known_speaker_references"],
       }),
@@ -72,7 +88,10 @@ const CALL = {
         temperature: bag.__body?.["temperature"],
         include: bag.__body?.["include"],
         timestampGranularities: bag.__body?.["timestamp_granularities"],
-        chunkingStrategy: bag.__body?.["chunking_strategy"],
+        chunkingStrategy: inSdkNames(
+          bag.__body?.["chunking_strategy"],
+          "CreateTranscriptionRequestChunkingStrategy",
+        ),
         knownSpeakerNames: bag.__body?.["known_speaker_names"],
         knownSpeakerReferences: bag.__body?.["known_speaker_references"],
       }),
@@ -81,7 +100,9 @@ const CALL = {
 
 test("audio/transcriptions methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -187,7 +208,7 @@ test("audio/transcriptions methods reach the mock server and decode its response
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -198,7 +219,7 @@ test("audio/transcriptions methods reach the mock server and decode its response
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

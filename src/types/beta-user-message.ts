@@ -9,17 +9,8 @@ import type {
   BetaInputTextContentParam,
 } from "./responses-beta-input";
 
-/**
- * Typed representation of the `BetaUserMessageItemParam` API schema.
- */
 export interface BetaUserMessageItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The item type. Always `message`.
@@ -28,14 +19,11 @@ export interface BetaUserMessageItemParam {
   /**
    * The message role. Always `user`.
    */
-  role: "user" | (string & {});
+  role: "user";
   /**
    * The message content, as an array of content parts.
    */
   content: BetaUserMessageItemParamContentItem[] | string;
-  /**
-   * Optional `string` value serialized in the `status` wire field.
-   */
   status?: string | null;
   [key: string]: any;
 }

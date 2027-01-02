@@ -51,7 +51,7 @@ const CALL = {
     route: "createProject",
     endpoint: "POST /organization/projects",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "archived_at", "external_key_id"],
+    renamedKeys: ["created_at", "archived_at", "external_key_id", "access_programs"],
     invoke: (bag) =>
       createProject(config, {
         name: bag.__body?.["name"],
@@ -64,16 +64,17 @@ const CALL = {
     route: "retrieveProject",
     endpoint: "GET /organization/projects/{project_id}",
     mediaType: null,
-    renamedKeys: ["created_at", "archived_at", "external_key_id"],
+    renamedKeys: ["created_at", "archived_at", "external_key_id", "access_programs"],
     invoke: (bag) => retrieveProject(config, { projectId: bag["project_id"] }),
   },
   modifyProject: {
     route: "modifyProject",
     endpoint: "POST /organization/projects/{project_id}",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "archived_at", "external_key_id"],
+    renamedKeys: ["created_at", "archived_at", "external_key_id", "access_programs"],
     invoke: (bag) =>
       modifyProject(config, {
+        accessPrograms: bag.__body?.["access_programs"],
         name: bag.__body?.["name"],
         externalKeyId: bag.__body?.["external_key_id"],
         geography: bag.__body?.["geography"],
@@ -84,7 +85,9 @@ const CALL = {
 
 test("projects/projects methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -190,7 +193,7 @@ test("projects/projects methods reach the mock server and decode its responses",
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -201,7 +204,7 @@ test("projects/projects methods reach the mock server and decode its responses",
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

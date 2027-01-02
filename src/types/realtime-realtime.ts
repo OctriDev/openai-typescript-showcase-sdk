@@ -56,7 +56,7 @@ export const checkRealtimeAudioFormats: ResponseCheck = (value, path) => {
 };
 
 /**
- * Typed representation of the `RealtimeFunctionTool` API schema.
+ * Function tool
  */
 export interface RealtimeFunctionTool {
   /**
@@ -80,26 +80,12 @@ export interface RealtimeFunctionTool {
   [key: string]: any;
 }
 
-/** Checks a {@link RealtimeFunctionTool} as the API sent it. */
-export const checkRealtimeFunctionTool: ResponseCheck = (value, path) => {
-  checkEnum(value, path, "type", ["function"]);
-};
-
 /**
- * Typed representation of the `RealtimeMCPHTTPError` API schema.
+ * Realtime MCP HTTP error
  */
 export interface RealtimeMCPHTTPError {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "http_error";
-  /**
-   * Required `integer` value serialized in the `code` wire field.
-   */
   code: number;
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
   message: string;
   [key: string]: any;
 }
@@ -128,23 +114,16 @@ export interface RealtimeMCPListTools {
 }
 
 /**
- * Typed representation of the `RealtimeMCPProtocolError` API schema.
+ * Realtime MCP protocol error
  */
 export interface RealtimeMCPProtocolError {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "protocol_error";
-  /**
-   * Required `integer` value serialized in the `code` wire field.
-   */
   code: number;
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
   message: string;
   [key: string]: any;
 }
+
+export type RealtimeNoiseReductionStrength = number;
 
 export type RealtimeTruncation =
   | "auto"
@@ -154,7 +133,7 @@ export type RealtimeTruncation =
       /**
        * Use retention ratio truncation.
        */
-      type: "retention_ratio" | (string & {});
+      type: "retention_ratio";
       /**
        * Fraction of post-instruction conversation tokens to retain (`0.0` - `1.0`) when the
        * conversation exceeds the input token limit. Setting this to `0.8` means that messages will be
@@ -229,9 +208,6 @@ export type RealtimeTurnDetection =
        * If both `create_response` and `interrupt_response` are set to `false`, the model will never respond automatically but VAD events will still be emitted.
        */
       interruptResponse?: boolean;
-      /**
-       * Optional API value serialized in the `idle_timeout_ms` wire field.
-       */
       idleTimeoutMs?: number | null;
       [key: string]: any;
     }

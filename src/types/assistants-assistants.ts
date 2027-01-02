@@ -31,7 +31,6 @@ export interface UnknownAssistantsApiResponseFormatOption {
 
 export type AssistantsApiResponseFormatOption =
   | "auto"
-  | (string & {})
   | ResponseFormatText
   | ResponseFormatJsonObject
   | ResponseFormatJsonSchema
@@ -70,9 +69,6 @@ export interface AssistantsNamedToolChoice {
    * The type of the tool. If type is `function`, the function name must be set
    */
   type: "function" | "code_interpreter" | "file_search" | (string & {});
-  /**
-   * Optional object value serialized in the `function` wire field.
-   */
   function?: {
     /**
      * The name of the function to call.

@@ -9,16 +9,16 @@ import { checkResponsePromptVariables } from "./shared-response";
 
 /**
  * Reference to a prompt template and its variables.
- * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+ *
+ * This field is deprecated in favor of
+ * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+ * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
  */
 export type Prompt = {
   /**
    * The unique identifier of the prompt template to use.
    */
   id: string;
-  /**
-   * Optional `string` value serialized in the `version` wire field.
-   */
   version?: string | null;
   /**
    * Optional map of values to substitute in for variables in your
@@ -36,13 +36,18 @@ export const checkPrompt: ResponseCheck = (value, path) => {
 };
 
 /**
- * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+ * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+ * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
  */
 export interface PromptCacheBreakpointConfig {
   /**
    * The breakpoint mode. Always `explicit`.
    */
-  mode: "explicit" | (string & {});
+  mode: "explicit";
+  /**
+   * The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+   */
+  ttl?: "30m" | "12h" | (string & {});
   [key: string]: any;
 }
 
@@ -52,13 +57,18 @@ export const checkPromptCacheBreakpointConfig: ResponseCheck = (value, path) => 
 };
 
 /**
- * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+ * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+ * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
  */
 export interface PromptCacheBreakpointParam {
   /**
    * The breakpoint mode. Always `explicit`.
    */
-  mode: "explicit" | (string & {});
+  mode: "explicit";
+  /**
+   * The minimum lifetime of this cache breakpoint. Defaults to the request TTL.
+   */
+  ttl?: "30m" | "12h" | (string & {});
   [key: string]: any;
 }
 
@@ -75,7 +85,7 @@ export type PromptCacheModeEnum = "implicit" | "explicit" | (string & {});
  * blocks with `prompt_cache_breakpoint`. Each request can write up to four breakpoints. For cache
  * matching, OpenAI considers up to the latest 80 breakpoints in the conversation, without a
  * content-block lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
- * `ttl` defaults to `30m`, which is currently the only supported value. See the [prompt caching
+ * `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the [prompt caching
  * guide](https://developers.openai.com/api/docs/guides/prompt-caching) for current details.
  */
 export interface PromptCacheOptionsParam {

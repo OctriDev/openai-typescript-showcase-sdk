@@ -2,14 +2,19 @@
 // This file is machine-generated from your OpenAPI spec.
 
 import {
+  Complexity,
   CreateImageEditRequest,
   CreateImageRequest,
   CreateImageVariationRequest,
   EditImageBodyJsonParam,
+  FrameCount,
+  FrameDurationMs,
   ImageEditStreamEvent,
   ImageGenStreamEvent,
+  ImagesApiOutputFormat,
   ImagesResponse,
   PartialImages,
+  Svg,
   checkImageEditStreamEvent,
   checkImageGenStreamEvent,
   checkImagesResponse,
@@ -25,6 +30,7 @@ import type {
 } from "../client";
 import {
   fromWire,
+  holdsFile,
   multipartJson,
   sdkDecode,
   sdkPromise,
@@ -43,16 +49,17 @@ export interface CreateImageEditParams {
 }
 
 /**
- * Creates an edited image from one or more source images and a text prompt. Send multipart form
- * data with uploaded image files, or JSON with image references; use `mask` to limit edits to
- * designated areas. You can choose the output format, size, and quality, and optionally stream
- * partial image results.
+ * Creates an edited or extended image from source images and a prompt using a GPT Image model.
+ * Supply `prompt` and provide `images`, or continue a stored edit with `previous_request_id`; you
+ * can send the request as JSON or multipart form data. Use `output_format`, `mask`, or `markup` to
+ * control the result and the edit area.
  *
  * Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
  *
- * @param body - Sent as `application/json` otherwise.
- * @param contentType - Media type the body is sent as, overriding the one its
- *   value implies.
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export function createImageEdit(
   config: ClientConfig,
@@ -61,105 +68,41 @@ export function createImageEdit(
 ): SdkPromise<SdkResource<ImagesResponse>> {
   return sdkPromise(
     async () => {
-      const bodyContentType = contentType ?? "application/json";
+      const bodyContentType =
+        contentType ??
+        (holdsFile(...Object.values(body)) ? "multipart/form-data" : "application/json");
+      const bodyForm: Record<string, unknown> = {
+        ...(toWire(body as CreateImageEditRequest, "CreateImageEditRequest") as object),
+      };
 
       return sdkRequest<ImagesResponse>({
         method: "POST",
         path: `/images/edits`,
         operationId: "createImageEdit",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "410": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body:
           bodyContentType === "application/json"
             ? toWire(body as EditImageBodyJsonParam, "EditImageBodyJsonParam")
             : bodyContentType === "multipart/form-data"
-              ? {
-                  ...(toWire(body as CreateImageEditRequest, "CreateImageEditRequest") as object),
-                  background: multipartJson(
-                    (
-                      body as {
-                        background?: unknown;
-                        outputFormat?: unknown;
-                        inputFidelity?: unknown;
-                        partialImages?: unknown;
-                        quality?: unknown;
-                      }
-                    ).background,
-                    "application/json",
-                  ),
-                  output_format: multipartJson(
-                    (
-                      body as {
-                        background?: unknown;
-                        outputFormat?: unknown;
-                        inputFidelity?: unknown;
-                        partialImages?: unknown;
-                        quality?: unknown;
-                      }
-                    ).outputFormat,
-                    "application/json",
-                  ),
-                  input_fidelity: multipartJson(
-                    (
-                      body as {
-                        background?: unknown;
-                        outputFormat?: unknown;
-                        inputFidelity?: unknown;
-                        partialImages?: unknown;
-                        quality?: unknown;
-                      }
-                    ).inputFidelity,
-                    "application/json",
-                  ),
-                  partial_images: multipartJson(
-                    (
-                      body as {
-                        background?: unknown;
-                        outputFormat?: unknown;
-                        inputFidelity?: unknown;
-                        partialImages?: unknown;
-                        quality?: unknown;
-                      }
-                    ).partialImages,
-                    "application/json",
-                  ),
-                  quality: multipartJson(
-                    (
-                      body as {
-                        background?: unknown;
-                        outputFormat?: unknown;
-                        inputFidelity?: unknown;
-                        partialImages?: unknown;
-                        quality?: unknown;
-                      }
-                    ).quality,
-                    "application/json",
-                  ),
-                }
+              ? { ...bodyForm, svg: multipartJson(bodyForm.svg, "application/json") }
               : body,
         contentType: bodyContentType,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkImagesResponse),
+              checkResponse(response.data, checkImagesResponse),
               "ImagesResponse",
             ) as ImagesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -172,16 +115,17 @@ export interface CreateImageEditStreamParams {
 }
 
 /**
- * Creates an edited image from one or more source images and a text prompt. Send multipart form
- * data with uploaded image files, or JSON with image references; use `mask` to limit edits to
- * designated areas. You can choose the output format, size, and quality, and optionally stream
- * partial image results.
+ * Creates an edited or extended image from source images and a prompt using a GPT Image model.
+ * Supply `prompt` and provide `images`, or continue a stored edit with `previous_request_id`; you
+ * can send the request as JSON or multipart form data. Use `output_format`, `mask`, or `markup` to
+ * control the result and the edit area.
  *
  * Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
  *
- * @param body - Sent as `application/json` otherwise.
- * @param contentType - Media type the body is sent as, overriding the one its
- *   value implies.
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export async function* createImageEditStream(
   config: ClientConfig,
@@ -189,19 +133,16 @@ export async function* createImageEditStream(
   requestOptions?: StreamRequestOptions,
 ): AsyncIterable<ImageEditStreamEvent> {
   const { body, contentType } = params;
-  const bodyContentType = contentType ?? "application/json";
+  const bodyContentType =
+    contentType ?? (holdsFile(...Object.values(body)) ? "multipart/form-data" : "application/json");
+  const bodyForm: Record<string, unknown> = {
+    ...(toWire(body as CreateImageEditRequest, "CreateImageEditRequest") as object),
+  };
   for await (const _ev of sdkStream<ImageEditStreamEvent>({
     method: "POST",
     path: `/images/edits`,
     operationId: "createImageEditStream",
-    errors: {
-      "400": "ErrorResponse",
-      "403": "ErrorResponse",
-      "410": "ErrorResponse",
-      "429": "ErrorResponse",
-      "500": "ErrorResponse",
-      "503": "ErrorResponse",
-    },
+    errors: "ErrorResponse",
     ...requestOptions,
     body:
       bodyContentType === "application/json"
@@ -211,74 +152,13 @@ export async function* createImageEditStream(
           }
         : bodyContentType === "multipart/form-data"
           ? {
-              ...({
-                ...(toWire(body as CreateImageEditRequest, "CreateImageEditRequest") as object),
-                background: multipartJson(
-                  (
-                    body as {
-                      background?: unknown;
-                      outputFormat?: unknown;
-                      inputFidelity?: unknown;
-                      partialImages?: unknown;
-                      quality?: unknown;
-                    }
-                  ).background,
-                  "application/json",
-                ),
-                output_format: multipartJson(
-                  (
-                    body as {
-                      background?: unknown;
-                      outputFormat?: unknown;
-                      inputFidelity?: unknown;
-                      partialImages?: unknown;
-                      quality?: unknown;
-                    }
-                  ).outputFormat,
-                  "application/json",
-                ),
-                input_fidelity: multipartJson(
-                  (
-                    body as {
-                      background?: unknown;
-                      outputFormat?: unknown;
-                      inputFidelity?: unknown;
-                      partialImages?: unknown;
-                      quality?: unknown;
-                    }
-                  ).inputFidelity,
-                  "application/json",
-                ),
-                partial_images: multipartJson(
-                  (
-                    body as {
-                      background?: unknown;
-                      outputFormat?: unknown;
-                      inputFidelity?: unknown;
-                      partialImages?: unknown;
-                      quality?: unknown;
-                    }
-                  ).partialImages,
-                  "application/json",
-                ),
-                quality: multipartJson(
-                  (
-                    body as {
-                      background?: unknown;
-                      outputFormat?: unknown;
-                      inputFidelity?: unknown;
-                      partialImages?: unknown;
-                      quality?: unknown;
-                    }
-                  ).quality,
-                  "application/json",
-                ),
-              } as object),
+              ...({ ...bodyForm, svg: multipartJson(bodyForm.svg, "application/json") } as object),
               stream: true,
             }
           : body,
     contentType: bodyContentType,
     config,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -300,32 +180,44 @@ export type CreateImageParams = CreateImageRequest & {
 };
 
 /**
- * Creates one or more images from a text prompt using the specified image model. Provide `model`
- * and `prompt`; `n` defaults to 1, and you can enable streaming with `stream`. Use `size`,
- * `quality`, and `output_format` to control the generated images.
+ * Creates an image from a text prompt using a GPT Image model. Supply `model` and `prompt`, then
+ * use options such as `size`, `quality`, and `output_format` to shape the generated image. Set
+ * `partial_images` to receive partial results in a streaming response.
  *
  * Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
  *
  * @param prompt - A text description of the desired image(s). The maximum length
  *   is 32000 characters.
- * @param model - The GPT image model to use for image generation. Specify a
- *   model explicitly. Supported models include `gpt-image-1`, `gpt-image-1-mini`,
- *   `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
- *   `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
- *   `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, and
- *   `chatgpt-image-latest`.
+ * @param model - Use `gpt-image-2.6-flare` for quick iterations or
+ *   `gpt-image-2.6-sunburst` for fine detail. Specify the model explicitly.
+ * @param frameCount - Number of frames for GIF output. Accepts integers from 2
+ *   through 16. Defaults to 9 when omitted. Only supported with output_format=gif.
+ *   The requested size must satisfy the selected model's GIF size limits. GIF
+ *   output does not support streaming, partial images, masks, or custom output
+ *   compression. Requires access to the GIF preview for the selected model.
+ * @param frameDurationMs - Requested delay per GIF frame, in milliseconds.
+ *   Defaults to 200 when omitted. GIF output rounds to the nearest 10 ms and caps
+ *   the encoded delay at 655,350 ms per frame. Only supported with
+ *   output_format=gif.
+ * @param complexity - Computation spent planning the image, independently of
+ *   rendering quality. Uses the image model's configured default when omitted. For
+ *   SVG output, controls the reference image, independently of the SVG author's
+ *   reasoning.
+ * @param svg - Selects the model and reasoning effort used to author SVG output.
+ *   Requires output_format=svg and access to SVG model selection. When model
+ *   selection is enabled, supply svg.model. When model selection is disabled, omit
+ *   this object. The top-level model selects the image model that creates the
+ *   reference image. SVG generation requires n=1 and does not support streaming,
+ *   partial images, prompt_rewriter, or output_compression.
  * @param n - The number of images to generate. Must be between 1 and 10.
- * @param quality - The quality of the image that will be generated. - `auto`
- *   (default value) will automatically select the best quality for the given
- *   model. - `high`, `medium` and `low` are supported for the GPT image models. -
- *   `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
- *   `2026-09-08` snapshots, also support `xhigh` and `max`.
+ * @param quality - Output quality defaults to `auto`. Choose `low`, `medium`, or
+ *   `high`. GPT Image 2.6 and 2.5 Sunburst and Flare also support `xhigh` and
+ *   `max`.
  * @param responseFormat - Legacy response format parameter for retired image
  *   models. Unsupported for GPT image models, which always return base64-encoded
  *   images.
  * @param outputFormat - The format in which the generated images are returned.
- *   This parameter is only supported for the GPT image models. Must be one of
- *   `png`, `jpeg`, or `webp`.
+ *   This parameter is only supported for the GPT image models.
  * @param outputCompression - The compression level (0-100%) for the generated
  *   images. This parameter is only supported for the GPT image models with the
  *   `webp` or `jpeg` output formats, and defaults to 100.
@@ -333,31 +225,20 @@ export type CreateImageParams = CreateImageRequest & {
  *   the [Image generation
  *   guide](https://developers.openai.com/api/docs/guides/image-generation) for
  *   more information. This parameter is only supported for the GPT image models.
- * @param partialImages - Optional API value serialized in the `partial_images`
- *   wire field.
- * @param size - The size of the generated images. For `gpt-image-2`,
- *   `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
- *   `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
- *   `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
- *   `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
- *   divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
- *   Resolutions above `2560x1440` are experimental, and the maximum supported
- *   resolution is `3840x2160`. The requested size must also satisfy the model's
- *   current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`,
- *   and `1024x1536` are supported by the GPT image models; `auto` is supported for
- *   models that allow automatic sizing.
+ * @param size - Use `auto` (default) or a standard size such as `1024x1024`,
+ *   `1536x1024` or `1024x1536`. Sunburst and Flare also support custom
+ *   `WIDTHxHEIGHT` sizes such as `1536x864`. The deprecated `gpt-image-2` and
+ *   `gpt-image-2-2026-04-21` models support custom sizes until their scheduled
+ *   shutdown on February 10, 2027. Both edges must be multiples of 16 and at most
+ *   3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to
+ *   8,294,400 pixels in total. For GPT Image 2.5, resolutions above `2560x1440`
+ *   are experimental.
  * @param moderation - Control the content-moderation level for images generated
  *   by the GPT image models. Must be either `low` for less restrictive filtering
  *   or `auto` (default value).
- * @param background - Set the background of the generated image(s). This
- *   parameter is only supported for the GPT image models. Must be one of
- *   `transparent`, `opaque`, or `auto` (default value). When `auto` is used, the
- *   model will automatically determine the best background for the image.
- *   `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
- *   `2026-09-08` snapshots, support `opaque` and `transparent` backgrounds.
- *   Transparent backgrounds are available for supported GPT Image models. For
- *   `gpt-image-2` and `gpt-image-2-2026-04-21`, this support is in preview. When
- *   using `transparent`, set the output format to `png` or `webp`.
+ * @param background - Choose `auto` (default), `opaque` or `transparent`. For
+ *   transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst
+ *   or Flare and set `output_format` to `png` or `webp`.
  * @param style - Legacy style parameter for retired image models. Unsupported
  *   for GPT image models; describe the desired style in the prompt instead.
  * @param safetyIdentifier - A stable identifier for an end user in your
@@ -365,19 +246,21 @@ export type CreateImageParams = CreateImageRequest & {
  *   or email address to avoid sending identifying information. A non-empty value
  *   takes precedence over the deprecated `user` parameter. If omitted, null, or
  *   empty, the API uses `user` when available. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
  * @param user - Deprecated: use `safety_identifier` instead. This parameter
  *   remains accepted for backward compatibility and is used when
  *   `safety_identifier` is omitted, null, or empty. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
  */
 export function createImage(
   config: ClientConfig,
   {
     prompt,
     model,
+    frameCount,
+    frameDurationMs,
+    complexity,
+    svg,
     n,
     quality,
     responseFormat,
@@ -397,11 +280,19 @@ export function createImage(
 ): SdkPromise<SdkResource<ImagesResponse>> {
   return sdkPromise(
     async () => {
-      if (n != null) {
+      if (frameCount !== undefined && frameCount !== null) {
+        validateRange("frame_count", frameCount, { min: 2, max: 16 });
+      }
+
+      if (frameDurationMs !== undefined && frameDurationMs !== null) {
+        validateRange("frame_duration_ms", frameDurationMs, { min: 20 });
+      }
+
+      if (n !== undefined && n !== null) {
         validateRange("n", n, { min: 1, max: 10 });
       }
 
-      if (safetyIdentifier != null) {
+      if (safetyIdentifier !== undefined && safetyIdentifier !== null) {
         validateLength("safety_identifier", safetyIdentifier, { max: 128 });
       }
 
@@ -409,20 +300,17 @@ export function createImage(
         method: "POST",
         path: `/images/generations`,
         operationId: "createImage",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "410": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
           prompt,
           model,
+          frame_count: frameCount,
+          frame_duration_ms: frameDurationMs,
+          complexity,
+          svg,
           n,
           quality,
           response_format: responseFormat,
@@ -440,17 +328,17 @@ export function createImage(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkImagesResponse),
+              checkResponse(response.data, checkImagesResponse),
               "ImagesResponse",
             ) as ImagesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -460,6 +348,10 @@ export type CreateImageStreamError = ErrorResponse;
 export interface CreateImageStreamParams {
   prompt: string;
   model: string;
+  frameCount?: FrameCount;
+  frameDurationMs?: FrameDurationMs;
+  complexity?: Complexity;
+  svg?: Svg;
   n?: number | null;
   quality?:
     | "low"
@@ -473,7 +365,7 @@ export interface CreateImageStreamParams {
     | (string & {})
     | null;
   responseFormat?: "url" | "b64_json" | (string & {}) | null;
-  outputFormat?: "png" | "jpeg" | "webp" | (string & {}) | null;
+  outputFormat?: ImagesApiOutputFormat | null;
   outputCompression?: number | null;
   partialImages?: PartialImages;
   size?: string | null;
@@ -487,60 +379,61 @@ export interface CreateImageStreamParams {
 }
 
 /**
- * Creates one or more images from a text prompt using the specified image model. Provide `model`
- * and `prompt`; `n` defaults to 1, and you can enable streaming with `stream`. Use `size`,
- * `quality`, and `output_format` to control the generated images.
+ * Creates an image from a text prompt using a GPT Image model. Supply `model` and `prompt`, then
+ * use options such as `size`, `quality`, and `output_format` to shape the generated image. Set
+ * `partial_images` to receive partial results in a streaming response.
  *
  * Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
  *
  * @param prompt - A text description of the desired image(s). The maximum length
  *   is 32000 characters.
- * @param model - The GPT image model to use for image generation. Specify a
- *   model explicitly. Supported models include `gpt-image-1`, `gpt-image-1-mini`,
- *   `gpt-image-1.5`, `gpt-image-2`, `gpt-image-2-2026-04-21`,
- *   `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`,
- *   `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, and
- *   `chatgpt-image-latest`.
+ * @param model - Use `gpt-image-2.6-flare` for quick iterations or
+ *   `gpt-image-2.6-sunburst` for fine detail. Specify the model explicitly.
+ * @param frameCount - Number of frames for GIF output. Accepts integers from 2
+ *   through 16. Defaults to 9 when omitted. Only supported with output_format=gif.
+ *   The requested size must satisfy the selected model's GIF size limits. GIF
+ *   output does not support streaming, partial images, masks, or custom output
+ *   compression. Requires access to the GIF preview for the selected model.
+ * @param frameDurationMs - Requested delay per GIF frame, in milliseconds.
+ *   Defaults to 200 when omitted. GIF output rounds to the nearest 10 ms and caps
+ *   the encoded delay at 655,350 ms per frame. Only supported with
+ *   output_format=gif.
+ * @param complexity - Computation spent planning the image, independently of
+ *   rendering quality. Uses the image model's configured default when omitted. For
+ *   SVG output, controls the reference image, independently of the SVG author's
+ *   reasoning.
+ * @param svg - Selects the model and reasoning effort used to author SVG output.
+ *   Requires output_format=svg and access to SVG model selection. When model
+ *   selection is enabled, supply svg.model. When model selection is disabled, omit
+ *   this object. The top-level model selects the image model that creates the
+ *   reference image. SVG generation requires n=1 and does not support streaming,
+ *   partial images, prompt_rewriter, or output_compression.
  * @param n - The number of images to generate. Must be between 1 and 10.
- * @param quality - The quality of the image that will be generated. - `auto`
- *   (default value) will automatically select the best quality for the given
- *   model. - `high`, `medium` and `low` are supported for the GPT image models. -
- *   `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
- *   `2026-09-08` snapshots, also support `xhigh` and `max`.
+ * @param quality - Output quality defaults to `auto`. Choose `low`, `medium`, or
+ *   `high`. GPT Image 2.6 and 2.5 Sunburst and Flare also support `xhigh` and
+ *   `max`.
  * @param responseFormat - Legacy response format parameter for retired image
  *   models. Unsupported for GPT image models, which always return base64-encoded
  *   images.
  * @param outputFormat - The format in which the generated images are returned.
- *   This parameter is only supported for the GPT image models. Must be one of
- *   `png`, `jpeg`, or `webp`.
+ *   This parameter is only supported for the GPT image models.
  * @param outputCompression - The compression level (0-100%) for the generated
  *   images. This parameter is only supported for the GPT image models with the
  *   `webp` or `jpeg` output formats, and defaults to 100.
- * @param partialImages - Optional API value serialized in the `partial_images`
- *   wire field.
- * @param size - The size of the generated images. For `gpt-image-2`,
- *   `gpt-image-2-2026-04-21`, `gpt-image-2.5-sunburst`,
- *   `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, and
- *   `gpt-image-2.5-flare-2026-09-08`, arbitrary resolutions are supported as
- *   `WIDTHxHEIGHT` strings, for example `1536x864`. Width and height must both be
- *   divisible by 16 and the requested aspect ratio must be between 1:3 and 3:1.
- *   Resolutions above `2560x1440` are experimental, and the maximum supported
- *   resolution is `3840x2160`. The requested size must also satisfy the model's
- *   current pixel and edge limits. The standard sizes `1024x1024`, `1536x1024`,
- *   and `1024x1536` are supported by the GPT image models; `auto` is supported for
- *   models that allow automatic sizing.
+ * @param size - Use `auto` (default) or a standard size such as `1024x1024`,
+ *   `1536x1024` or `1024x1536`. Sunburst and Flare also support custom
+ *   `WIDTHxHEIGHT` sizes such as `1536x864`. The deprecated `gpt-image-2` and
+ *   `gpt-image-2-2026-04-21` models support custom sizes until their scheduled
+ *   shutdown on February 10, 2027. Both edges must be multiples of 16 and at most
+ *   3840 pixels. The aspect ratio must be between 1:3 and 3:1, with 655,360 to
+ *   8,294,400 pixels in total. For GPT Image 2.5, resolutions above `2560x1440`
+ *   are experimental.
  * @param moderation - Control the content-moderation level for images generated
  *   by the GPT image models. Must be either `low` for less restrictive filtering
  *   or `auto` (default value).
- * @param background - Set the background of the generated image(s). This
- *   parameter is only supported for the GPT image models. Must be one of
- *   `transparent`, `opaque`, or `auto` (default value). When `auto` is used, the
- *   model will automatically determine the best background for the image.
- *   `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their
- *   `2026-09-08` snapshots, support `opaque` and `transparent` backgrounds.
- *   Transparent backgrounds are available for supported GPT Image models. For
- *   `gpt-image-2` and `gpt-image-2-2026-04-21`, this support is in preview. When
- *   using `transparent`, set the output format to `png` or `webp`.
+ * @param background - Choose `auto` (default), `opaque` or `transparent`. For
+ *   transparent backgrounds, use a supported model such as GPT Image 2.6 Sunburst
+ *   or Flare and set `output_format` to `png` or `webp`.
  * @param style - Legacy style parameter for retired image models. Unsupported
  *   for GPT image models; describe the desired style in the prompt instead.
  * @param safetyIdentifier - A stable identifier for an end user in your
@@ -548,13 +441,11 @@ export interface CreateImageStreamParams {
  *   or email address to avoid sending identifying information. A non-empty value
  *   takes precedence over the deprecated `user` parameter. If omitted, null, or
  *   empty, the API uses `user` when available. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
  * @param user - Deprecated: use `safety_identifier` instead. This parameter
  *   remains accepted for backward compatibility and is used when
  *   `safety_identifier` is omitted, null, or empty. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
  */
 export async function* createImageStream(
   config: ClientConfig,
@@ -564,6 +455,10 @@ export async function* createImageStream(
   const {
     prompt,
     model,
+    frameCount,
+    frameDurationMs,
+    complexity,
+    svg,
     n,
     quality,
     responseFormat,
@@ -582,19 +477,16 @@ export async function* createImageStream(
     method: "POST",
     path: `/images/generations`,
     operationId: "createImageStream",
-    errors: {
-      "400": "ErrorResponse",
-      "403": "ErrorResponse",
-      "410": "ErrorResponse",
-      "429": "ErrorResponse",
-      "500": "ErrorResponse",
-      "503": "ErrorResponse",
-    },
+    errors: "ErrorResponse",
     ...requestOptions,
     body: {
       ..._bodyExtras,
       prompt,
       model,
+      frame_count: frameCount,
+      frame_duration_ms: frameDurationMs,
+      complexity,
+      svg,
       n,
       quality,
       response_format: responseFormat,
@@ -610,6 +502,7 @@ export async function* createImageStream(
       stream: true,
     },
     config,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -629,14 +522,15 @@ export type CreateImageVariationError = ErrorResponse;
 export type CreateImageVariationParams = CreateImageVariationRequest;
 
 /**
- * Creates image variations based on an uploaded image using the legacy image variations contract.
- * This operation is retired and no longer available; use the image edits endpoint with a GPT Image
- * model and a prompt to create a variation. The legacy request schema requires a square PNG image
- * smaller than 4 MB.
+ * Creates image variations from an uploaded source image using the legacy image-variations
+ * operation. This operation is closing down and will be removed on May 12, 2026. Use POST
+ * /images/edits with `gpt-image-2.6-flare`, a source image, and a prompt to create a variation
+ * instead.
  *
- * This endpoint is retired and no longer available. Use the image edits endpoint with a GPT Image
- * model and a prompt to create a variation of an image. The request and response schemas below
- * describe the legacy contract.
+ * Image variations retired on May 12, 2026. Requests return HTTP 410. Use [image
+ * edits](https://developers.openai.com/api/reference/resources/images/methods/edit) with
+ * `gpt-image-2.6-flare`, a source image and a prompt describing the variation. Decode
+ * `data[0].b64_json` to save the image. The schemas below describe the historical contract.
  *
  * @param image - The image to use as the basis for the variation(s). Must be a
  *   valid PNG file, less than 4MB, and square.
@@ -650,8 +544,7 @@ export type CreateImageVariationParams = CreateImageVariationRequest;
  *   `512x512`, or `1024x1024`.
  * @param user - A unique identifier representing your end-user, which can help
  *   OpenAI to monitor and detect abuse. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -662,7 +555,7 @@ export function createImageVariation(
 ): SdkPromise<SdkResource<ImagesResponse>> {
   return sdkPromise(
     async () => {
-      if (n != null) {
+      if (n !== undefined && n !== null) {
         validateRange("n", n, { min: 1, max: 10 });
       }
 
@@ -670,13 +563,7 @@ export function createImageVariation(
         method: "POST",
         path: `/images/variations`,
         operationId: "createImageVariation",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "410": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -692,17 +579,17 @@ export function createImageVariation(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkImagesResponse),
+              checkResponse(response.data, checkImagesResponse),
               "ImagesResponse",
             ) as ImagesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -711,10 +598,10 @@ export class ImagesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Creates an edited image from one or more source images and a text prompt. Send multipart form
-   * data with uploaded image files, or JSON with image references; use `mask` to limit edits to
-   * designated areas. You can choose the output format, size, and quality, and optionally stream
-   * partial image results.
+   * Creates an edited or extended image from source images and a prompt using a GPT Image model.
+   * Supply `prompt` and provide `images`, or continue a stored edit with `previous_request_id`; you
+   * can send the request as JSON or multipart form data. Use `output_format`, `mask`, or `markup` to
+   * control the result and the edit area.
    *
    * Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
    */
@@ -725,10 +612,10 @@ export class ImagesNamespace {
     return createImageEdit(this._config, params, requestOptions);
   }
   /**
-   * Creates an edited image from one or more source images and a text prompt. Send multipart form
-   * data with uploaded image files, or JSON with image references; use `mask` to limit edits to
-   * designated areas. You can choose the output format, size, and quality, and optionally stream
-   * partial image results.
+   * Creates an edited or extended image from source images and a prompt using a GPT Image model.
+   * Supply `prompt` and provide `images`, or continue a stored edit with `previous_request_id`; you
+   * can send the request as JSON or multipart form data. Use `output_format`, `mask`, or `markup` to
+   * control the result and the edit area.
    *
    * Creates an edited or extended image given one or more source images and a prompt. This endpoint supports GPT Image models.
    */
@@ -739,9 +626,9 @@ export class ImagesNamespace {
     return createImageEditStream(this._config, params, requestOptions);
   }
   /**
-   * Creates one or more images from a text prompt using the specified image model. Provide `model`
-   * and `prompt`; `n` defaults to 1, and you can enable streaming with `stream`. Use `size`,
-   * `quality`, and `output_format` to control the generated images.
+   * Creates an image from a text prompt using a GPT Image model. Supply `model` and `prompt`, then
+   * use options such as `size`, `quality`, and `output_format` to shape the generated image. Set
+   * `partial_images` to receive partial results in a streaming response.
    *
    * Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
    */
@@ -752,9 +639,9 @@ export class ImagesNamespace {
     return createImage(this._config, params, requestOptions);
   }
   /**
-   * Creates one or more images from a text prompt using the specified image model. Provide `model`
-   * and `prompt`; `n` defaults to 1, and you can enable streaming with `stream`. Use `size`,
-   * `quality`, and `output_format` to control the generated images.
+   * Creates an image from a text prompt using a GPT Image model. Supply `model` and `prompt`, then
+   * use options such as `size`, `quality`, and `output_format` to shape the generated image. Set
+   * `partial_images` to receive partial results in a streaming response.
    *
    * Creates an image given a prompt using a GPT Image model. [Learn more](https://developers.openai.com/api/docs/guides/images-vision).
    */
@@ -765,14 +652,15 @@ export class ImagesNamespace {
     return createImageStream(this._config, params, requestOptions);
   }
   /**
-   * Creates image variations based on an uploaded image using the legacy image variations contract.
-   * This operation is retired and no longer available; use the image edits endpoint with a GPT Image
-   * model and a prompt to create a variation. The legacy request schema requires a square PNG image
-   * smaller than 4 MB.
+   * Creates image variations from an uploaded source image using the legacy image-variations
+   * operation. This operation is closing down and will be removed on May 12, 2026. Use POST
+   * /images/edits with `gpt-image-2.6-flare`, a source image, and a prompt to create a variation
+   * instead.
    *
-   * This endpoint is retired and no longer available. Use the image edits endpoint with a GPT Image
-   * model and a prompt to create a variation of an image. The request and response schemas below
-   * describe the legacy contract.
+   * Image variations retired on May 12, 2026. Requests return HTTP 410. Use [image
+   * edits](https://developers.openai.com/api/reference/resources/images/methods/edit) with
+   * `gpt-image-2.6-flare`, a source image and a prompt describing the variation. Decode
+   * `data[0].b64_json` to save the image. The schemas below describe the historical contract.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.

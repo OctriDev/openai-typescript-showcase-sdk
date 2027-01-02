@@ -27,33 +27,32 @@ export type CreateBatchError = ErrorResponse;
 export type CreateBatchParams = CreateBatchRequest;
 
 /**
- * Creates and executes a batch from an uploaded file of requests. Supply the required
- * `input_file_id`, `endpoint`, and `completion_window`; the batch endpoint must be one of the
- * supported API paths, and the only supported completion window is `24h`. The response includes the
- * batch status so you can track processing.
+ * Creates and executes a batch of requests from an uploaded input file. Provide the uploaded
+ * `input_file_id`, the shared `endpoint`, and the supported `completion_window`; the input file
+ * must use JSONL format. Processing is asynchronous, so use the returned batch ID to retrieve its
+ * status and results.
  *
  * Creates and executes a batch from an uploaded file of requests
  *
  * @param inputFileId - The ID of an uploaded file that contains requests for the
  *   new batch. See [upload
- *   file](https://developers.openai.com/api/reference/resources/files/methods/crea
- *   te) for how to upload a file. Your input file must be formatted as a [JSONL
- *   file](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch
- *   -file), and must be uploaded with the purpose `batch`. The file can contain up
- *   to 50,000 requests, and can be up to 200 MB in size.
+ *   file](https://developers.openai.com/api/reference/resources/files/methods/create)
+ *   for how to upload a file. Your input file must be formatted as a [JSONL
+ *   file](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file),
+ *   and must be uploaded with the purpose `batch`. The file can contain up to
+ *   50,000 requests, and can be up to 200 MB in size.
  * @param endpoint - The endpoint to be used for all requests in the batch.
  *   Currently `/v1/responses`, `/v1/chat/completions`, `/v1/embeddings`,
- *   `/v1/completions`, `/v1/moderations`, `/v1/images/generations`,
- *   `/v1/images/edits`, and `/v1/videos` are supported. Note that `/v1/embeddings`
- *   batches are also restricted to a maximum of 50,000 embedding inputs across all
- *   requests in the batch.
+ *   `/v1/completions`, `/v1/moderations`, `/v1/images/generations`, and
+ *   `/v1/images/edits` are supported. Note that `/v1/embeddings` batches are also
+ *   restricted to a maximum of 50,000 embedding inputs across all requests in the
+ *   batch.
  * @param completionWindow - The time frame within which the batch should be
  *   processed. Currently only `24h` is supported.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @param outputExpiresAfter - The expiration policy for the output and/or error
  *   file that are generated for a batch.
  */
@@ -75,12 +74,7 @@ export function createBatch(
         method: "POST",
         path: `/batches`,
         operationId: "createBatch",
-        errors: {
-          "400": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -93,10 +87,13 @@ export function createBatch(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkBatch), "Batch") as Batch),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkBatch), "Batch") as Batch,
+        ),
+        response.data,
       ),
   );
 }
@@ -119,7 +116,7 @@ function _listBatch(
         method: "GET",
         path: `/batches`,
         operationId: "listBatch",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -128,23 +125,25 @@ function _listBatch(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListBatchesResponse),
+              checkResponse(response.data, checkListBatchesResponse),
               "ListBatchesResponse",
             ) as ListBatchesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists batches created by your organization. Use `after` to continue from a batch ID and `limit` to set the number of results, from 1 to 100.
+ * Lists batches created by your organization. Use `after` to continue from a batch ID cursor and
+ * `limit` to control the number of results per page. The response includes pagination cursors and
+ * indicates whether more batches are available.
  *
  * List your organization's batches.
  *
@@ -168,8 +167,8 @@ export async function* listBatch(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -184,10 +183,10 @@ export async function* listBatchPages(
     const _page = await _listBatch(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -199,7 +198,7 @@ export interface RetrieveBatchParams {
 }
 
 /**
- * Retrieves a batch by its identifier. Use `batch_id` to inspect the batch configuration, status, and available output or error file references.
+ * Retrieves a batch by its identifier. Use `batch_id` to inspect the batch's status, processing timestamps, endpoint, and input file details.
  *
  * Retrieves a batch.
  *
@@ -216,15 +215,18 @@ export function retrieveBatch(
         method: "GET",
         path: `/batches/${encodePathSegment(batchId, "batch_id")}`,
         operationId: "retrieveBatch",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkBatch), "Batch") as Batch),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkBatch), "Batch") as Batch,
+        ),
+        response.data,
       ),
   );
 }
@@ -253,20 +255,18 @@ export function cancelBatch(
         method: "POST",
         path: `/batches/${encodePathSegment(batchId, "batch_id")}/cancel`,
         operationId: "cancelBatch",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkBatch), "Batch") as Batch),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkBatch), "Batch") as Batch,
+        ),
+        response.data,
       ),
   );
 }
@@ -275,10 +275,10 @@ export class BatchNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Creates and executes a batch from an uploaded file of requests. Supply the required
-   * `input_file_id`, `endpoint`, and `completion_window`; the batch endpoint must be one of the
-   * supported API paths, and the only supported completion window is `24h`. The response includes the
-   * batch status so you can track processing.
+   * Creates and executes a batch of requests from an uploaded input file. Provide the uploaded
+   * `input_file_id`, the shared `endpoint`, and the supported `completion_window`; the input file
+   * must use JSONL format. Processing is asynchronous, so use the returned batch ID to retrieve its
+   * status and results.
    *
    * Creates and executes a batch from an uploaded file of requests
    */
@@ -289,7 +289,9 @@ export class BatchNamespace {
     return createBatch(this._config, params, requestOptions);
   }
   /**
-   * Lists batches created by your organization. Use `after` to continue from a batch ID and `limit` to set the number of results, from 1 to 100.
+   * Lists batches created by your organization. Use `after` to continue from a batch ID cursor and
+   * `limit` to control the number of results per page. The response includes pagination cursors and
+   * indicates whether more batches are available.
    *
    * List your organization's batches.
    */
@@ -306,7 +308,7 @@ export class BatchNamespace {
     return listBatchPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a batch by its identifier. Use `batch_id` to inspect the batch configuration, status, and available output or error file references.
+   * Retrieves a batch by its identifier. Use `batch_id` to inspect the batch's status, processing timestamps, endpoint, and input file details.
    *
    * Retrieves a batch.
    */

@@ -36,6 +36,9 @@
   "bugs": {
     "url": "https://github.com/OctriDev/openai-typescript-showcase-sdk/issues"
   },
+  "bin": {
+    "@octridev/openai-cli": "./dist/bin/cli.js"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "format": "oxfmt --check src test/*.mjs",

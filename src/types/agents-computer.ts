@@ -12,7 +12,6 @@ import type { FunctionCallStatusResource } from "./agents-function";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -33,7 +32,7 @@ export interface ComputerScreenshotResource {
   /**
    * The content type. Always `computer_screenshot`.
    */
-  type: "computer_screenshot" | (string & {});
+  type: "computer_screenshot";
   /**
    * The complete JPEG image as a base64 data URL.
    */
@@ -103,7 +102,6 @@ export const checkComputerUseApprovalRequestKindResourceBrowserAuthentication: R
 ) => {
   requireFields(value, path, ["type", "fields", "options"]);
   nullWhenMissing(value, ["reason", "credential_origin"]);
-  checkEnum(value, path, "type", ["browser_authentication"]);
   checkItems(value, path, "fields", checkBrowserAuthenticationFieldResource);
   checkItems(value, path, "options", checkBrowserAuthenticationOptionResource);
 };
@@ -133,7 +131,6 @@ export const checkComputerUseApprovalRequestKindResourceBrowserOriginAccess: Res
 ) => {
   requireFields(value, path, ["type", "origin"]);
   nullWhenMissing(value, ["reason"]);
-  checkEnum(value, path, "type", ["browser_origin_access"]);
 };
 
 /**
@@ -144,9 +141,6 @@ export interface ComputerUseApprovalRequestResultItemResource {
    * The stable history item ID.
    */
   id: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "computer_use_approval_request_result";
   /**
    * The ID of the turn that contains this item.
@@ -165,7 +159,6 @@ export interface ComputerUseApprovalRequestResultItemResource {
 /** Checks a {@link ComputerUseApprovalRequestResultItemResource} as the API sent it. */
 export const checkComputerUseApprovalRequestResultItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "turn_id", "request_id", "response"]);
-  checkEnum(value, path, "type", ["computer_use_approval_request_result"]);
   checkField(value, path, "response", checkComputerUseApprovalResponseKindResource);
 };
 
@@ -194,17 +187,8 @@ export const checkComputerUseApprovalResponseKindResource: ResponseCheck = (valu
   }
 };
 
-/**
- * Typed representation of the `ComputerUseApprovalResponseKindResourceBrowserAuthenticationCancelResource` API schema.
- */
 export interface ComputerUseApprovalResponseKindResourceBrowserAuthenticationCancelResource {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "browser_authentication" | (string & {});
-  /**
-   * Required enumerated value serialized in the `action` wire field.
-   */
+  type: "browser_authentication";
   action: "cancel";
 }
 
@@ -212,20 +196,10 @@ export interface ComputerUseApprovalResponseKindResourceBrowserAuthenticationCan
 export const checkComputerUseApprovalResponseKindResourceBrowserAuthenticationCancelResource: ResponseCheck =
   (value, path) => {
     requireFields(value, path, ["type", "action"]);
-    checkEnum(value, path, "action", ["cancel"]);
   };
 
-/**
- * Typed representation of the `ComputerUseApprovalResponseKindResourceBrowserAuthenticationSubmitResource` API schema.
- */
 export interface ComputerUseApprovalResponseKindResourceBrowserAuthenticationSubmitResource {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "browser_authentication" | (string & {});
-  /**
-   * Required enumerated value serialized in the `action` wire field.
-   */
+  type: "browser_authentication";
   action: "submit";
   /**
    * The chosen sign-in method, or null when no options were offered.
@@ -238,7 +212,6 @@ export const checkComputerUseApprovalResponseKindResourceBrowserAuthenticationSu
   (value, path) => {
     requireFields(value, path, ["type", "action"]);
     nullWhenMissing(value, ["selected_option"]);
-    checkEnum(value, path, "action", ["submit"]);
   };
 
 /**
@@ -267,31 +240,13 @@ export type ComputerUseApprovalResponseParamBrowserAuthentication =
   | ComputerUseApprovalResponseParamBrowserAuthenticationCancelParam
   | UnknownComputerUseApprovalResponseParamBrowserAuthentication;
 
-/**
- * Typed representation of the `ComputerUseApprovalResponseParamBrowserAuthenticationCancelParam` API schema.
- */
 export interface ComputerUseApprovalResponseParamBrowserAuthenticationCancelParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "browser_authentication";
-  /**
-   * Required enumerated value serialized in the `action` wire field.
-   */
   action: "cancel";
 }
 
-/**
- * Typed representation of the `ComputerUseApprovalResponseParamBrowserAuthenticationSubmitParam` API schema.
- */
 export interface ComputerUseApprovalResponseParamBrowserAuthenticationSubmitParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "browser_authentication";
-  /**
-   * Required enumerated value serialized in the `action` wire field.
-   */
   action: "submit";
   /**
    * Values for up to six active fields in the required action. The submitted field-value mapping and selected option must fit within 120 KiB of JSON.
@@ -303,13 +258,7 @@ export interface ComputerUseApprovalResponseParamBrowserAuthenticationSubmitPara
   selectedOption?: string | null;
 }
 
-/**
- * Typed representation of the `ComputerUseApprovalResponseParamBrowserOriginAccessParam` API schema.
- */
 export interface ComputerUseApprovalResponseParamBrowserOriginAccessParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "browser_origin_access";
   /**
    * Whether to allow, deny, or cancel the requested origin access.
@@ -351,6 +300,5 @@ export interface ComputerUseCallItemResource {
 export const checkComputerUseCallItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "turn_id", "status"]);
   nullWhenMissing(value, ["title", "output"]);
-  checkEnum(value, path, "type", ["computer_use_call"]);
   checkField(value, path, "output", checkComputerScreenshotResource);
 };

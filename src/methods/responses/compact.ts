@@ -4,13 +4,13 @@
 import { ErrorResponse } from "../../types/shared-error";
 import {
   CompactResource,
-  CompactResponseMethodPublicBody,
+  CompactResponseMethodPublicBodyRequest,
   checkCompactResource,
 } from "../../types/responses-compact";
 import { BetaErrorResponse } from "../../types/responses-beta-error";
 import {
   BetaCompactResource,
-  BetaCompactResponseMethodPublicBody,
+  BetaCompactResponseMethodPublicBodyRequest,
   checkBetaCompactResource,
 } from "../../types/responses-beta-compact";
 import { checkResponse } from "../../response-checks";
@@ -27,12 +27,10 @@ import {
 
 export type CompactResponsesError = ErrorResponse;
 
-export type CompactResponsesParams = CompactResponseMethodPublicBody;
+export type CompactResponsesParams = CompactResponseMethodPublicBodyRequest;
 
 /**
- * Compacts conversation input and returns a compacted response object with output items and token
- * usage. Provide the required `model` and any input or conversation context to compact. Do not
- * combine `previous_response_id` with `conversation`.
+ * Compacts conversation input into a compacted response object. Provide the required `model` and the input or previous response context to compact long-running conversations.
  *
  * Compact a conversation. Returns a compacted response object. Learn when and how to compact
  * long-running conversations in the [conversation state
@@ -40,24 +38,16 @@ export type CompactResponsesParams = CompactResponseMethodPublicBody;
  * For ZDR-compatible compaction details, see [Compaction
  * (advanced)](https://developers.openai.com/api/docs/guides/conversation-state#compaction-advanced).
  *
- * @param model - Model ID used to generate the response, like `gpt-6-astra`.
+ * @param model - Model ID used to generate the response, like `gpt-6.3-astra`.
  *   OpenAI offers a wide range of models with different capabilities, performance
  *   characteristics, and price points. Refer to the [model
  *   guide](https://developers.openai.com/api/docs/models) to browse and compare
- *   available models.
- * @param input - Optional API value serialized in the `input` wire field.
- * @param previousResponseId - Optional `string` value serialized in the
- *   `previous_response_id` wire field.
- * @param instructions - Optional `string` value serialized in the `instructions`
- *   wire field.
- * @param promptCacheKey - Optional API value serialized in the
- *   `prompt_cache_key` wire field.
- * @param promptCacheRetention - Optional API value serialized in the
- *   `prompt_cache_retention` wire field.
- * @param promptCacheOptions - Optional API value serialized in the
- *   `prompt_cache_options` wire field.
- * @param serviceTier - Optional API value serialized in the `service_tier` wire
- *   field.
+ *   available models. For
+ *   [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+ *   explicit model ID approved for your project.
+ * @param tools - A list of tools that the model may call while generating the
+ *   response.
+ * @param image - Request level image options.
  */
 export function compactResponses(
   config: ClientConfig,
@@ -66,6 +56,10 @@ export function compactResponses(
     input,
     previousResponseId,
     instructions,
+    safetyIdentifier,
+    tools,
+    reasoning,
+    image,
     promptCacheKey,
     promptCacheRetention,
     promptCacheOptions,
@@ -80,15 +74,19 @@ export function compactResponses(
         method: "POST",
         path: `/responses/compact`,
         operationId: "compactResponses",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse", "503": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
           model,
-          input: toWire(input, "compactResponses input"),
+          input: toWire(input, "InputParamRequest"),
           previous_response_id: previousResponseId,
           instructions,
+          safety_identifier: safetyIdentifier,
+          tools: toWire(tools, "Tool"),
+          reasoning: toWire(reasoning, "Reasoning"),
+          image: toWire(image, "ImageOptionsParam"),
           prompt_cache_key: promptCacheKey,
           prompt_cache_retention: promptCacheRetention,
           prompt_cache_options: promptCacheOptions,
@@ -96,31 +94,31 @@ export function compactResponses(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkCompactResource),
+              checkResponse(response.data, checkCompactResource),
               "CompactResource",
             ) as CompactResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 export type BetaResponsesCompactError = BetaErrorResponse | ErrorResponse;
 
-export type BetaResponsesCompactParams = BetaCompactResponseMethodPublicBody & {
+export type BetaResponsesCompactParams = BetaCompactResponseMethodPublicBodyRequest & {
   openaiBeta?: ("responses_multi_agent=v1" | (string & {}))[];
 };
 
 /**
- * Compacts a conversation and returns a compacted response object. Provide the required `model` and
- * conversation content through `input` or `previous_response_id` to produce a compacted
- * representation. Use the result to manage the context window in a long-running conversation.
+ * Compacts a conversation and returns a compacted response object. Provide the required `model`
+ * and, when needed, conversation input, instructions, or tool settings to control the compaction
+ * request. Use the compacted output and token usage to manage long-running conversation context.
  *
  * Compact a conversation. Returns a compacted response object. Learn when and how to compact
  * long-running conversations in the [conversation state
@@ -128,25 +126,17 @@ export type BetaResponsesCompactParams = BetaCompactResponseMethodPublicBody & {
  * For ZDR-compatible compaction details, see [Compaction
  * (advanced)](https://developers.openai.com/api/docs/guides/conversation-state#compaction-advanced).
  *
- * @param model - Model ID used to generate the response, like `gpt-6-astra`.
+ * @param model - Model ID used to generate the response, like `gpt-6.3-astra`.
  *   OpenAI offers a wide range of models with different capabilities, performance
  *   characteristics, and price points. Refer to the [model
  *   guide](https://developers.openai.com/api/docs/models) to browse and compare
- *   available models.
+ *   available models. For
+ *   [Daybreak](https://developers.openai.com/api/docs/guides/daybreak), use an
+ *   explicit model ID approved for your project.
  * @param openaiBeta - Optional beta features to enable for this request.
- * @param input - Optional API value serialized in the `input` wire field.
- * @param previousResponseId - Optional `string` value serialized in the
- *   `previous_response_id` wire field.
- * @param instructions - Optional `string` value serialized in the `instructions`
- *   wire field.
- * @param promptCacheKey - Optional API value serialized in the
- *   `prompt_cache_key` wire field.
- * @param promptCacheRetention - Optional API value serialized in the
- *   `prompt_cache_retention` wire field.
- * @param promptCacheOptions - Optional API value serialized in the
- *   `prompt_cache_options` wire field.
- * @param serviceTier - Optional API value serialized in the `service_tier` wire
- *   field.
+ * @param tools - A list of tools that the model may call while generating the
+ *   response.
+ * @param image - Request level image options.
  */
 export function betaResponsesCompact(
   config: ClientConfig,
@@ -156,6 +146,10 @@ export function betaResponsesCompact(
     input,
     previousResponseId,
     instructions,
+    safetyIdentifier,
+    tools,
+    reasoning,
+    image,
     promptCacheKey,
     promptCacheRetention,
     promptCacheOptions,
@@ -177,9 +171,13 @@ export function betaResponsesCompact(
         body: {
           ..._bodyExtras,
           model,
-          input: toWire(input, "betaResponsesCompact input"),
+          input: toWire(input, "BetaInputParamRequest"),
           previous_response_id: previousResponseId,
           instructions,
+          safety_identifier: safetyIdentifier,
+          tools: toWire(tools, "BetaTool"),
+          reasoning: toWire(reasoning, "BetaReasoning"),
+          image: toWire(image, "BetaImageOptionsParam"),
           prompt_cache_key: promptCacheKey,
           prompt_cache_retention: promptCacheRetention,
           prompt_cache_options: promptCacheOptions,
@@ -187,17 +185,17 @@ export function betaResponsesCompact(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkBetaCompactResource),
+              checkResponse(response.data, checkBetaCompactResource),
               "BetaCompactResource",
             ) as BetaCompactResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

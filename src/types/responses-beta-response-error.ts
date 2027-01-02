@@ -5,13 +5,7 @@ import type { BetaAgentTag } from "./responses-beta-agent";
 
 import type { BetaMisalignmentErrorDetailsResource } from "./responses-beta-misalignment";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -37,9 +31,6 @@ export type BetaResponseError = {
    * A human-readable description of the error.
    */
   message: string;
-  /**
-   * Optional object value serialized in the `misalignment` wire field.
-   */
   misalignment?: BetaMisalignmentErrorDetailsResource;
   [key: string]: any;
 } | null;
@@ -86,17 +77,11 @@ export interface BetaResponseErrorEvent {
    * The type of the event. Always `error`.
    */
   type: "error";
-  /**
-   * Required `string` value serialized in the `code` wire field.
-   */
   code: string | null;
   /**
    * The error message.
    */
   message: string;
-  /**
-   * Required `string` value serialized in the `param` wire field.
-   */
   param: string | null;
   /**
    * The sequence number of this event.
@@ -110,5 +95,4 @@ export const checkBetaResponseErrorEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "message", "sequence_number"]);
   nullWhenMissing(value, ["code", "param"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["error"]);
 };

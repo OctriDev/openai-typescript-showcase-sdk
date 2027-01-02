@@ -3,11 +3,8 @@
 
 import type { TranscriptionSegment } from "./audio-shared";
 
-import type { VadConfig } from "./audio-vad-config";
-
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -26,9 +23,6 @@ export type AudioResponseFormat =
   | "diarized_json"
   | (string & {});
 
-/**
- * Typed representation of the `CreateTranscriptionRequest` API schema.
- */
 export interface CreateTranscriptionRequest {
   /**
    * The audio file object (not file name) to transcribe, in one of these formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm.
@@ -36,17 +30,18 @@ export interface CreateTranscriptionRequest {
    */
   file: Blob | File;
   /**
-   * ID of the model to use. The options are `gpt-transcribe`, `gpt-4o-transcribe`,
-   * `gpt-4o-mini-transcribe`, `gpt-4o-mini-transcribe-2025-12-15`, `whisper-1` (which is powered by
-   * our open source Whisper V2 model), and `gpt-4o-transcribe-diarize`.
+   * Use `gpt-transcribe` for [file transcription](https://developers.openai.com/api/docs/guides/transcription).
+   * For speaker labels, `gpt-4o-transcribe-diarize` requires `diarized_json`.
+   * For word or segment timestamps, `whisper-1` requires `verbose_json`.
+   * Both legacy models are scheduled to shut down on February 26, 2027.
    *
-   * @example "gpt-4o-transcribe"
+   * @example "gpt-transcribe"
    */
   model: string;
   /**
-   * The language of the input audio. Supplying the input language in
-   * [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) (e.g. `en`) format will
-   * improve accuracy and latency.
+   * The language of the input audio in [ISO-639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)
+   * format for models that accept a single language hint. For `gpt-transcribe`,
+   * use `languages` instead. Do not send both fields.
    */
   language?: string;
   /**
@@ -64,10 +59,11 @@ export interface CreateTranscriptionRequest {
    */
   prompt?: string;
   /**
-   * The format of the output, in one of these options: `json`, `text`, `srt`, `verbose_json`,
-   * `vtt`, or `diarized_json`. For `gpt-4o-transcribe` and `gpt-4o-mini-transcribe`, the only
-   * supported format is `json`. For `gpt-4o-transcribe-diarize`, the supported formats are `json`,
-   * `text`, and `diarized_json`, with `diarized_json` required to receive speaker annotations.
+   * Use `json` with `gpt-transcribe`. This model does not support
+   * `verbose_json` or `diarized_json`. Legacy `whisper-1` also supports `text`, `srt`,
+   * `verbose_json` and `vtt`. The legacy `gpt-4o-transcribe` and `gpt-4o-mini-transcribe`
+   * models support `json`. For `gpt-4o-transcribe-diarize`, use `json`, `text`, or
+   * `diarized_json`. Only `diarized_json` returns speaker annotations.
    */
   responseFormat?: AudioResponseFormat;
   /**
@@ -78,11 +74,10 @@ export interface CreateTranscriptionRequest {
    */
   temperature?: number;
   /**
-   * Additional information to include in the transcription response.
-   * `logprobs` will return the log probabilities of the tokens in the
-   * response to understand the model's confidence in the transcription.
-   * `logprobs` only works with response_format set to `json` and only with
-   * the models `gpt-4o-transcribe`, `gpt-4o-mini-transcribe`, and `gpt-4o-mini-transcribe-2025-12-15`. This field is not supported when using `gpt-4o-transcribe-diarize`.
+   * Include `logprobs` to return token log probabilities with `response_format=json`.
+   * Supported by `gpt-transcribe` and the legacy `gpt-4o-transcribe` and
+   * `gpt-4o-mini-transcribe` models, including `gpt-4o-mini-transcribe-2025-12-15`.
+   * Diarization does not support this option.
    */
   include?: TranscriptionInclude[];
   /**
@@ -93,9 +88,6 @@ export interface CreateTranscriptionRequest {
    * This option is not available for `gpt-4o-transcribe-diarize`.
    */
   timestampGranularities?: ("word" | "segment" | (string & {}))[];
-  /**
-   * Optional `boolean` value serialized in the `stream` wire field.
-   */
   stream?: boolean | null;
   /**
    * Controls how the audio is cut into chunks. When set to `"auto"`, the server first normalizes
@@ -120,23 +112,7 @@ export interface CreateTranscriptionRequest {
   knownSpeakerReferences?: string[];
 }
 
-export type CreateTranscriptionRequestChunkingStrategy = "auto" | (string & {}) | VadConfig | null;
-
-export type CreateTranscriptionResponse =
-  | CreateTranscriptionResponseJson
-  | CreateTranscriptionResponseDiarizedJson
-  | CreateTranscriptionResponseVerboseJson;
-
-/** Checks a {@link CreateTranscriptionResponse} as the API sent it. */
-export const checkCreateTranscriptionResponse: ResponseCheck = (value, path) => {
-  if (typeof value === "object") {
-    checkFirstFit(value, path, [
-      checkCreateTranscriptionResponseJson,
-      checkCreateTranscriptionResponseDiarizedJson,
-      checkCreateTranscriptionResponseVerboseJson,
-    ]);
-  }
-};
+export type CreateTranscriptionRequestChunkingStrategy = "auto" | VadConfig | null;
 
 /**
  * Represents a diarized transcription response returned by the model, including the combined transcript and speaker-segment annotations.
@@ -145,7 +121,7 @@ export interface CreateTranscriptionResponseDiarizedJson {
   /**
    * The type of task that was run. Always `transcribe`.
    */
-  task: "transcribe" | (string & {});
+  task: "transcribe";
   /**
    * Duration of the input audio in seconds.
    */
@@ -210,8 +186,9 @@ export interface CreateTranscriptionResponseJson {
    */
   languages?: TranscriptionLanguage[];
   /**
-   * The log probabilities of the tokens in the transcription. Only returned with the models
-   * `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` if `logprobs` is added to the `include` array.
+   * Token log probabilities for the transcription. Returned when `include` contains
+   * `logprobs` with `response_format=json` on `gpt-transcribe` or a supported
+   * legacy transcription model.
    */
   logprobs?: {
     /**
@@ -346,7 +323,7 @@ export interface TranscriptionDiarizedSegment {
   /**
    * The type of the segment. Always `transcript.text.segment`.
    */
-  type: "transcript.text.segment" | (string & {});
+  type: "transcript.text.segment";
   /**
    * Unique identifier for the segment.
    */
@@ -395,9 +372,6 @@ export const checkTranscriptionLanguage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["code"]);
 };
 
-/**
- * Typed representation of the `TranscriptionWord` API schema.
- */
 export interface TranscriptionWord {
   /**
    * The text content of the word.
@@ -464,7 +438,6 @@ export interface TranscriptTextDeltaEvent {
 /** Checks a {@link TranscriptTextDeltaEvent} as the API sent it. */
 export const checkTranscriptTextDeltaEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "delta"]);
-  checkEnum(value, path, "type", ["transcript.text.delta"]);
 };
 
 /**
@@ -517,7 +490,6 @@ export interface TranscriptTextDoneEvent {
 /** Checks a {@link TranscriptTextDoneEvent} as the API sent it. */
 export const checkTranscriptTextDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["transcript.text.done"]);
   checkItems(value, path, "languages", checkTranscriptionLanguage);
   checkField(value, path, "usage", checkTranscriptTextUsageTokens);
 };
@@ -559,7 +531,6 @@ export interface TranscriptTextSegmentEvent {
 /** Checks a {@link TranscriptTextSegmentEvent} as the API sent it. */
 export const checkTranscriptTextSegmentEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "start", "end", "text", "speaker"]);
-  checkEnum(value, path, "type", ["transcript.text.segment"]);
 };
 
 /**
@@ -580,7 +551,6 @@ export interface TranscriptTextUsageDuration {
 /** Checks a {@link TranscriptTextUsageDuration} as the API sent it. */
 export const checkTranscriptTextUsageDuration: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "seconds"]);
-  checkEnum(value, path, "type", ["duration"]);
 };
 
 /**
@@ -623,5 +593,28 @@ export interface TranscriptTextUsageTokens {
 /** Checks a {@link TranscriptTextUsageTokens} as the API sent it. */
 export const checkTranscriptTextUsageTokens: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "input_tokens", "output_tokens", "total_tokens"]);
-  checkEnum(value, path, "type", ["tokens"]);
 };
+
+export interface VadConfig {
+  /**
+   * Must be set to `server_vad` to enable manual chunking using server side VAD.
+   */
+  type: "server_vad" | (string & {});
+  /**
+   * Amount of audio to include before the VAD detected speech (in
+   * milliseconds).
+   */
+  prefixPaddingMs?: number;
+  /**
+   * Duration of silence to detect speech stop (in milliseconds).
+   * With shorter values the model will respond more quickly,
+   * but may jump in on short pauses from the user.
+   */
+  silenceDurationMs?: number;
+  /**
+   * Sensitivity threshold (0.0 to 1.0) for voice activity detection. A
+   * higher threshold will require louder audio to activate the model, and
+   * thus might perform better in noisy environments.
+   */
+  threshold?: number;
+}

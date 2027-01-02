@@ -94,9 +94,7 @@ export class ProjectsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists projects in the organization. Use `include_archived` to include archived projects and
-   * `limit` and `after` to control and continue through the results. The response includes a
-   * `has_more` flag and cursor IDs for pagination.
+   * Lists projects in the organization. Use `after` to paginate through results, `limit` to set the page size, and `include_archived` to include archived projects.
    *
    * Returns a list of projects.
    */
@@ -122,7 +120,7 @@ export class ProjectsNamespace {
     return createProject(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a project in the organization by its identifier. Use `project_id` to select the project whose name, status, and residency configuration you need to inspect.
+   * Retrieves a project in the organization. Use `project_id` to identify the project whose configuration and status you need.
    *
    * Retrieves a project.
    */
@@ -133,10 +131,9 @@ export class ProjectsNamespace {
     return retrieveProject(this._config, params, requestOptions);
   }
   /**
-   * Updates a project in the organization. Supply any of `name`, `external_key_id`, or `geography` to
-   * change the corresponding project value; omitted fields are not specified for update. The
-   * `geography` field is retained for backward compatibility, while data residency is configured with
-   * `residency` when creating a project.
+   * Updates a project in the organization. Supply the fields you want to change; omit
+   * `access_programs` to keep its current settings, and update `external_key_id` in a separate
+   * request.
    *
    * Modifies a project in the organization.
    */
@@ -147,12 +144,13 @@ export class ProjectsNamespace {
     return modifyProject(this._config, params, requestOptions);
   }
   /**
-   * Lists API keys in an organization project. Use `owner_project_access` to filter keys by their
-   * owner's effective project access, and `limit` and `after` to control and continue through the
-   * results. The response includes redacted key values, owner details, and a `has_more` flag for
-   * pagination.
-   *
-   * Returns a list of API keys in the project.
+   * Returns a list of API keys in the project. Use `status` to list active, inactive, or all retained
+   * keys. Inactive keys include expired, disabled, and revoked keys. Omitting `status` preserves the
+   * existing results and ordering, which can include expired keys. Status-filtered lists may take
+   * time to reflect changes, including revocations. Keep filters unchanged between pages; each page
+   * is a separate read. To check a known key's current retained metadata, use the retrieve endpoint
+   * with `include_disabled=true`. Keys whose owner or redacted value is no longer retained are
+   * omitted.
    */
   listApiKeys(
     params: ListProjectApiKeysParams,
@@ -167,11 +165,11 @@ export class ProjectsNamespace {
     return listProjectApiKeysPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves an API key in an organization project by its identifier. Use `project_id` and
-   * `api_key_id` to select the project and key whose redacted value, owner access, and usage
-   * timestamps you need to inspect.
-   *
-   * Retrieves an API key in the project.
+   * Retrieves an API key's current retained metadata in the project. Set `include_disabled=true` to
+   * retrieve disabled or revoked keys, or active keys whose owners have lost project access. Revoked
+   * keys return `status: "inactive"`. Without this option, existing not-found responses are
+   * preserved. Keys whose owner or redacted value is no longer retained return `404` even when
+   * `include_disabled=true`.
    */
   retrieveApiKey(
     params: RetrieveProjectApiKeyParams,
@@ -180,7 +178,9 @@ export class ProjectsNamespace {
     return retrieveProjectApiKey(this._config, params, requestOptions);
   }
   /**
-   * Deletes an API key from the project. Returns confirmation of the key deletion, or an error if the key belonged to a service account.
+   * Deletes an API key from the project, including keys owned by service accounts. Requires
+   * permission to write project API keys. Deleting a service-account key does not delete the service
+   * account or its other keys. Returns confirmation of the key deletion.
    */
   deleteApiKey(
     params: DeleteProjectApiKeyParams,
@@ -189,14 +189,19 @@ export class ProjectsNamespace {
     return deleteProjectApiKey(this._config, params, requestOptions);
   }
   /**
-   * Updates the scopes and/or expiration of an existing API key in the project, including a
-   * service-account-owned key. Requires permission to write project API keys. Provide at least one of
-   * `scopes` or `expires_in_seconds`. Omitted fields stay unchanged; neither field accepts `null`.
-   * Both changes are saved together. `scopes` replaces the key's scope restrictions using the same
-   * scope identifiers as the dashboard. An empty array means All permissions, subject to the owner's
-   * effective access; it does not mean no access. Use `["api.all.read"]` for read-only access or
-   * specific scopes such as `["api.files.read"]` for restricted access. This does not change user or
-   * service-account roles or grant admin permissions. Scope changes follow the same
+   * Updates the scopes, expiration, or monthly hard spend limit of a project API key, including keys
+   * owned by service accounts. Provide at least one of `scopes`, `expires_in_seconds`, or
+   * `spend_limit`; omitted fields remain unchanged, and setting `spend_limit` to `null` removes the
+   * limit. The response includes a redacted key value, not the key secret.
+   *
+   * Updates the scopes, expiration, or monthly hard spend limit of an existing project API key,
+   * including keys owned by service accounts. Requires permission to write project API keys. Provide
+   * at least one of `scopes`, `expires_in_seconds`, or `spend_limit`. Omitted fields stay unchanged.
+   * Set `spend_limit` to `null` to remove the limit. `scopes` replaces the key's scope restrictions
+   * using the same scope identifiers as the dashboard. An empty array means All permissions, subject
+   * to the owner's effective access; it does not mean no access. Use `["api.all.read"]` for read-only
+   * access or specific scopes such as `["api.files.read"]` for restricted access. This does not
+   * change user or service-account roles or grant admin permissions. Scope changes follow the same
    * authentication-cache propagation as dashboard edits. Provide `expires_in_seconds` to set the
    * expiration relative to this request. The value must satisfy the organization's and project's
    * expiry policies. Expired keys cannot be updated. Retrying resets the expiration relative to the
@@ -218,9 +223,7 @@ export class ProjectsNamespace {
     return archiveProject(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the model permission policy for a project. Use `project_id` to identify the project
-   * whose model access policy you want to inspect. The response includes the policy mode and the
-   * model IDs it applies to.
+   * Retrieves a project’s model permission policy. Use the returned `mode` and `model_ids` to inspect whether the policy allows or denies the listed models.
    *
    * Returns model permissions for a project.
    */
@@ -231,7 +234,7 @@ export class ProjectsNamespace {
     return retrieveProjectModelPermissions(this._config, params, requestOptions);
   }
   /**
-   * Updates a project's model permission policy. Provide `mode` and `model_ids` to specify whether the listed models are allowed or denied. The response returns the updated policy.
+   * Updates a project’s model permission policy. Supply `mode` and `model_ids` to define whether the listed models are allowed or denied. The response returns the updated policy.
    *
    * Updates model permissions for a project.
    */
@@ -242,8 +245,8 @@ export class ProjectsNamespace {
     return updateProjectModelPermissions(this._config, params, requestOptions);
   }
   /**
-   * Deletes the model permission policy for a project. Use `project_id` to identify the project whose
-   * policy you want to remove. The response confirms whether the permissions were deleted.
+   * Deletes the model permission settings for a project. Use this operation to remove the project’s
+   * model allowlist or denylist policy. The response confirms whether the settings were deleted.
    *
    * Deletes model permissions for a project.
    */
@@ -254,9 +257,9 @@ export class ProjectsNamespace {
     return deleteProjectModelPermissions(this._config, params, requestOptions);
   }
   /**
-   * Lists the rate limits configured for a project, with each result describing limits for a model.
-   * Use `limit` to set the number of results and `after` or `before` to navigate the list using
-   * cursors.
+   * Lists rate limits configured for the models in a project. Use `limit`, `after`, and `before` to
+   * control how many results are returned and to navigate the list. Results include pagination
+   * metadata and the rate limit settings for each model.
    *
    * Returns the rate limits per model for a project.
    */
@@ -273,9 +276,9 @@ export class ProjectsNamespace {
     return listProjectRateLimitsPages(this._config, params, requestOptions);
   }
   /**
-   * Updates a rate limit configuration for a project. Use `project_id` and `rate_limit_id` to
-   * identify the project and rate limit, then provide the limit values to change. The response
-   * returns the updated rate limit configuration.
+   * Updates the configured limits for a model in a project. Supply the limit fields you want to
+   * change; fields for audio, images, or batch input tokens apply only to relevant models. The
+   * response returns the updated rate limit configuration.
    *
    * Updates a project rate limit.
    */
@@ -301,9 +304,10 @@ export class ProjectsNamespace {
     return listProjectServiceAccountsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a service account in a project and, by default, returns an unredacted API key for it.
-   * Supply a `name`; set `create_service_account_only` to create the account without default roles or
-   * an API key, and use `expires_in_seconds` to configure the initial key's lifetime.
+   * Creates a service account in the specified project, optionally with default project membership
+   * and an initial API key. Supply `name`; set `create_service_account_only` to true to create the
+   * account without default roles or an API key. The response includes the service account details
+   * and an API key value when one is created.
    *
    * Creates a new service account in the project. By default, this also returns an unredacted API key for the service account.
    */
@@ -314,7 +318,7 @@ export class ProjectsNamespace {
     return createProjectServiceAccount(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a service account in a project. Use the project and service account identifiers to inspect the account's name, role, and creation timestamp.
+   * Retrieves a service account from a project. Use the project and service account identifiers to select the account whose role, name, and creation details you need.
    *
    * Retrieves a service account in the project.
    */
@@ -325,7 +329,8 @@ export class ProjectsNamespace {
     return retrieveProjectServiceAccount(this._config, params, requestOptions);
   }
   /**
-   * Updates a service account in a project. Supply `name` or `role` to change the corresponding account property; the role must be `member` or `owner`.
+   * Updates a service account in a project. Send `name`, `role`, or both to change the account;
+   * `role` accepts `member` or `owner`. The response contains the updated service account details.
    *
    * Updates a service account in the project.
    */
@@ -346,8 +351,9 @@ export class ProjectsNamespace {
     return deleteProjectServiceAccount(this._config, params, requestOptions);
   }
   /**
-   * Lists users in a project using cursor-based pagination. Set `limit` to control the number of
-   * results and pass an `after` cursor from a previous response to continue through the list.
+   * Lists users associated with a project. Use `limit` to control the page size and `after` to
+   * continue from a user ID returned by a previous page. Results include pagination cursors and
+   * indicate whether more users are available.
    *
    * Returns a list of users in the project.
    */
@@ -373,7 +379,9 @@ export class ProjectsNamespace {
     return createProjectUser(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a user's membership details for a project. Use `project_id` and `user_id` to identify the project and user, and review the returned role and membership timestamp.
+   * Retrieves a user's membership details for a project. Supply both `project_id` and `user_id` to
+   * identify the project user. The response includes the user's role and the timestamp when the user
+   * was added to the project.
    *
    * Retrieves a user in the project.
    */
@@ -384,7 +392,8 @@ export class ProjectsNamespace {
     return retrieveProjectUser(this._config, params, requestOptions);
   }
   /**
-   * Updates a user's role in a project. Use `project_id` and `user_id` to identify the project membership, and set `role` to `owner` or `member` when changing the role.
+   * Updates a user's role in a project. Supply the project and user IDs, and include `role` in the
+   * request body to set the user's project role. The accepted role values are `owner` and `member`.
    *
    * Modifies a user's role in the project.
    */
@@ -404,9 +413,9 @@ export class ProjectsNamespace {
     return deleteProjectUser(this._config, params, requestOptions);
   }
   /**
-   * Creates an API key for a service account in a project. Use `name` and `scopes` to set the key's
-   * label and scopes, and `expires_in_seconds` to configure its lifetime. The response includes the
-   * unredacted key value and its identifier.
+   * Creates an API key for a service account in a project. Use the optional body fields to name the
+   * key, set its expiration, assign scopes, or configure a monthly hard spend limit. The response
+   * includes the unredacted key value alongside its identifier and creation time.
    *
    * Creates an API key for a service account in the project.
    */

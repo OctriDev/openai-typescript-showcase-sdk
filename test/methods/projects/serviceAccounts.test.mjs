@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -26,6 +27,15 @@ import {
   deleteProjectServiceAccount,
   createProjectsServiceAccountApiKey,
 } from "../../../dist/methods/projects/serviceAccounts.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "create_service_account_only",
+  "expires_in_seconds",
+  "spend_limit",
+  "threshold_amount",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -57,6 +67,7 @@ const CALL = {
     invoke: (bag) =>
       createProjectServiceAccount(config, {
         name: bag.__body?.["name"],
+        spendLimit: inSdkNames(bag.__body?.["spend_limit"], "PropertiesSpendLimit"),
         createServiceAccountOnly: bag.__body?.["create_service_account_only"],
         expiresInSeconds: bag.__body?.["expires_in_seconds"],
         projectId: bag["project_id"],
@@ -101,12 +112,13 @@ const CALL = {
     endpoint:
       "POST /organization/projects/{project_id}/service_accounts/{service_account_id}/api_keys",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "expires_at"],
+    renamedKeys: ["spend_limit", "created_at", "expires_at"],
     invoke: (bag) =>
       createProjectsServiceAccountApiKey(config, {
         name: bag.__body?.["name"],
         scopes: bag.__body?.["scopes"],
         expiresInSeconds: bag.__body?.["expires_in_seconds"],
+        spendLimit: inSdkNames(bag.__body?.["spend_limit"], "CreateSpendLimitParams"),
         projectId: bag["project_id"],
         serviceAccountId: bag["service_account_id"],
       }),
@@ -115,7 +127,9 @@ const CALL = {
 
 test("projects/serviceAccounts methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -221,7 +235,7 @@ test("projects/serviceAccounts methods reach the mock server and decode its resp
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -232,7 +246,7 @@ test("projects/serviceAccounts methods reach the mock server and decode its resp
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

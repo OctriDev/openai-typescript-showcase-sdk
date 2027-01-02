@@ -3,17 +3,14 @@
 
 import type { FineTuneMethod } from "./fine-tuning-shared";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
-/**
- * Typed representation of the `CreateFineTuningJobRequest` API schema.
- */
 export interface CreateFineTuningJobRequest {
   /**
-   * The name of the model to fine-tune. You can select one of the
-   * [supported models](https://developers.openai.com/api/docs/guides/model-optimization#fine-tuning-methods).
+   * The base model of a historical or restricted-access fine-tuning job.
+   * Self-serve training ended on December 15, 2026. See the [fine-tuning timeline](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
    *
-   * @example "gpt-4o-mini"
+   * @example "gpt-4.1-mini-2025-04-14"
    */
   model: string;
   /**
@@ -44,23 +41,23 @@ export interface CreateFineTuningJobRequest {
      * Number of examples in each batch. A larger batch size means that model parameters
      * are updated less frequently, but with lower variance.
      */
-    batchSize?: "auto" | (string & {}) | number;
+    batchSize?: "auto" | number;
     /**
      * Scaling factor for the learning rate. A smaller learning rate may be useful to avoid
      * overfitting.
      */
-    learningRateMultiplier?: "auto" | (string & {}) | number;
+    learningRateMultiplier?: "auto" | number;
     /**
      * The number of epochs to train the model for. An epoch refers to one full cycle
      * through the training dataset.
      */
-    nEpochs?: "auto" | (string & {}) | number;
+    nEpochs?: "auto" | number;
     [key: string]: any;
   };
   /**
    * A string of up to 64 characters that will be added to your fine-tuned model name.
    *
-   * For example, a `suffix` of "custom-model-name" would produce a model name like `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
+   * For example, a `suffix` of "custom-model-name" would produce a model name like `ft:gpt-4.1-mini-2025-04-14:openai:custom-model-name:7p4lURel`.
    */
   suffix?: string | null;
   /**
@@ -86,7 +83,7 @@ export interface CreateFineTuningJobRequest {
         /**
          * The type of integration to enable. Currently, only "wandb" (Weights and Biases) is supported.
          */
-        type: "wandb" | (string & {});
+        type: "wandb";
         /**
          * The settings for your integration with Weights and Biases. This payload specifies the project that
          * metrics will be sent to. Optionally, you can set an explicit display name for your run, add tags
@@ -132,7 +129,7 @@ export interface CreateFineTuningJobRequest {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.

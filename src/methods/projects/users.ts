@@ -59,24 +59,25 @@ function _listProjectUsers(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectUserListResponse),
+              checkResponse(response.data, checkProjectUserListResponse),
               "ProjectUserListResponse",
             ) as ProjectUserListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists users in a project using cursor-based pagination. Set `limit` to control the number of
- * results and pass an `after` cursor from a previous response to continue through the list.
+ * Lists users associated with a project. Use `limit` to control the page size and `after` to
+ * continue from a user ID returned by a previous page. Results include pagination cursors and
+ * indicate whether more users are available.
  *
  * Returns a list of users in the project.
  *
@@ -101,8 +102,8 @@ export async function* listProjectUsers(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -117,10 +118,10 @@ export async function* listProjectUsersPages(
     const _page = await _listProjectUsers(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -167,13 +168,14 @@ export function createProjectUser(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProjectUser), "ProjectUser") as ProjectUser,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkProjectUser), "ProjectUser") as ProjectUser,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -186,7 +188,9 @@ export interface RetrieveProjectUserParams {
 }
 
 /**
- * Retrieves a user's membership details for a project. Use `project_id` and `user_id` to identify the project and user, and review the returned role and membership timestamp.
+ * Retrieves a user's membership details for a project. Supply both `project_id` and `user_id` to
+ * identify the project user. The response includes the user's role and the timestamp when the user
+ * was added to the project.
  *
  * Retrieves a user in the project.
  *
@@ -214,13 +218,14 @@ export function retrieveProjectUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProjectUser), "ProjectUser") as ProjectUser,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkProjectUser), "ProjectUser") as ProjectUser,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -233,7 +238,8 @@ export type ModifyProjectUserParams = ProjectUserUpdateRequest & {
 };
 
 /**
- * Updates a user's role in a project. Use `project_id` and `user_id` to identify the project membership, and set `role` to `owner` or `member` when changing the role.
+ * Updates a user's role in a project. Supply the project and user IDs, and include `role` in the
+ * request body to set the user's project role. The accepted role values are `owner` and `member`.
  *
  * Modifies a user's role in the project.
  *
@@ -266,13 +272,14 @@ export function modifyProjectUser(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProjectUser), "ProjectUser") as ProjectUser,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkProjectUser), "ProjectUser") as ProjectUser,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -311,10 +318,10 @@ export function deleteProjectUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectUserDeleteResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkProjectUserDeleteResponse)),
+        response.data,
       ),
   );
 }

@@ -220,13 +220,13 @@ test("replays every generated behavior case through the request layer", async (t
           assert.equal(inOrder(seen.url), inOrder(item.expect.url), "request url");
           const sent = lower(seen.headers);
           for (const [name, value] of Object.entries(item.expect.headers)) {
-            // Only the multipart encoder knows the boundary, so the SDK leaves
-            // Content-Type to the runtime for those requests; it is absent here
-            // because the fake transport never reaches the runtime.
+            // Only the multipart encoder knows the boundary. Where that is the
+            // runtime, the header is absent here, because the fake transport never
+            // reaches it.
             if (
               name === "content-type" &&
               String(value).startsWith("multipart/form-data") &&
-              sent[name] === undefined
+              (sent[name] === undefined || sent[name].startsWith(value + "; boundary="))
             )
               continue;
             assert.equal(sent[name], value, "header " + name);

@@ -4,6 +4,7 @@
 import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
 import type {
+  BetaContainerAutoParam,
   BetaContainerReferenceParam,
   BetaContainerReferenceResource,
 } from "./responses-beta-container";
@@ -22,12 +23,17 @@ import type {
   BetaLocalEnvironmentResource,
 } from "./responses-beta-local";
 
-import type { BetaToolCallCaller, BetaToolCallCallerParam } from "./responses-beta-tool";
+import type { BetaCallableToolAllowedCaller } from "./responses-beta-shared";
+
+import type {
+  BetaToolAudioContent,
+  BetaToolCallCaller,
+  BetaToolCallCallerParam,
+} from "./responses-beta-tool";
 
 import {
   type ResponseCheck,
   checkEach,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -39,6 +45,7 @@ import {
 import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-agent";
 
 import {
+  checkBetaContainerAutoParam,
   checkBetaContainerReferenceParam,
   checkBetaContainerReferenceResource,
 } from "./responses-beta-container";
@@ -57,7 +64,11 @@ import {
   checkBetaLocalEnvironmentResource,
 } from "./responses-beta-local";
 
-import { checkBetaToolCallCaller, checkBetaToolCallCallerParam } from "./responses-beta-tool";
+import {
+  checkBetaToolAudioContent,
+  checkBetaToolCallCaller,
+  checkBetaToolCallCallerParam,
+} from "./responses-beta-tool";
 
 /**
  * A `BetaFunctionAndCustomToolCallOutput` of a kind this SDK does not know, kept as received.
@@ -71,16 +82,18 @@ export type BetaFunctionAndCustomToolCallOutput =
   | BetaInputTextContent
   | BetaInputImageContent
   | BetaInputFileContent
+  | BetaToolAudioContent
   | UnknownBetaFunctionAndCustomToolCallOutput;
 
 /** Checks a {@link BetaFunctionAndCustomToolCallOutput} as the API sent it. */
 export const checkBetaFunctionAndCustomToolCallOutput: ResponseCheck = (value, path) => {
-  if (!hasUnknownTag(value, "type", ["input_text", "input_image", "input_file"])) {
+  if (!hasUnknownTag(value, "type", ["input_audio", "input_text", "input_image", "input_file"])) {
     if (typeof value === "object") {
       checkFirstFit(value, path, [
         checkBetaInputTextContent,
         checkBetaInputImageContent,
         checkBetaInputFileContent,
+        checkBetaToolAudioContent,
       ]);
     }
   }
@@ -92,17 +105,8 @@ export type BetaFunctionCallItemStatus = "in_progress" | "completed" | "incomple
  * The output of a function tool call.
  */
 export interface BetaFunctionCallOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Optional API value serialized in the `call_id` wire field.
-   */
   callId?: string | null;
   /**
    * The type of the function tool call output. Always `function_call_output`.
@@ -112,21 +116,9 @@ export interface BetaFunctionCallOutputItemParam {
    * Text, image, or file output of the function tool call.
    */
   output: string | BetaFunctionCallOutputItemParamOutputItem[];
-  /**
-   * Optional API value serialized in the `name` wire field.
-   */
   name?: string | null;
-  /**
-   * Optional API value serialized in the `namespace` wire field.
-   */
   namespace?: string | null;
-  /**
-   * Optional API value serialized in the `caller` wire field.
-   */
   caller?: BetaToolCallCallerParam | null;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionCallItemStatus | null;
   [key: string]: any;
 }
@@ -135,7 +127,6 @@ export interface BetaFunctionCallOutputItemParam {
 export const checkBetaFunctionCallOutputItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["function_call_output"]);
   checkField(value, path, "output", (value, path) => {
     checkEach(value, path, checkBetaFunctionCallOutputItemParamOutputItem);
   });
@@ -181,17 +172,8 @@ export type BetaFunctionCallStatus = "in_progress" | "completed" | "incomplete" 
  * Execute a shell command.
  */
 export interface BetaFunctionShellAction {
-  /**
-   * Required array value serialized in the `commands` wire field.
-   */
   commands: string[];
-  /**
-   * Required `integer` value serialized in the `timeout_ms` wire field.
-   */
   timeoutMs: number | null;
-  /**
-   * Required `integer` value serialized in the `max_output_length` wire field.
-   */
   maxOutputLength: number | null;
   [key: string]: any;
 }
@@ -210,13 +192,7 @@ export interface BetaFunctionShellActionParam {
    * Ordered shell commands for the execution environment to run.
    */
   commands: string[];
-  /**
-   * Optional `integer` value serialized in the `timeout_ms` wire field.
-   */
   timeoutMs?: number | null;
-  /**
-   * Optional `integer` value serialized in the `max_output_length` wire field.
-   */
   maxOutputLength?: number | null;
   [key: string]: any;
 }
@@ -246,9 +222,6 @@ export interface BetaFunctionShellCall {
    * The unique ID of the shell tool call generated by the model.
    */
   callId: string;
-  /**
-   * Optional API value serialized in the `caller` wire field.
-   */
   caller?: BetaToolCallCaller | null;
   /**
    * The shell commands and limits that describe how to run the tool call.
@@ -258,9 +231,6 @@ export interface BetaFunctionShellCall {
    * The status of the shell call. One of `in_progress`, `completed`, or `incomplete`.
    */
   status: BetaFunctionShellCallStatus;
-  /**
-   * Required API value serialized in the `environment` wire field.
-   */
   environment: BetaFunctionShellCallEnvironment | null;
   /**
    * The ID of the entity that created this tool call.
@@ -274,7 +244,6 @@ export const checkBetaFunctionShellCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "call_id", "action", "status"]);
   nullWhenMissing(value, ["environment"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["shell_call"]);
   checkField(value, path, "caller", checkBetaToolCallCaller);
   checkField(value, path, "action", checkBetaFunctionShellAction);
   checkField(value, path, "environment", checkBetaFunctionShellCallEnvironment);
@@ -310,21 +279,12 @@ export const checkBetaFunctionShellCallEnvironment: ResponseCheck = (value, path
  * A tool representing a request to execute one or more shell commands.
  */
 export interface BetaFunctionShellCallItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The unique ID of the shell tool call generated by the model.
    */
   callId: string;
-  /**
-   * Optional API value serialized in the `caller` wire field.
-   */
   caller?: BetaToolCallCallerParam | null;
   /**
    * The type of the item. Always `shell_call`.
@@ -334,9 +294,6 @@ export interface BetaFunctionShellCallItemParam {
    * The shell commands and limits that describe how to run the tool call.
    */
   action: BetaFunctionShellActionParam;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionShellCallItemStatus | null;
   /**
    * The environment to execute the shell commands in.
@@ -350,7 +307,6 @@ export const checkBetaFunctionShellCallItemParam: ResponseCheck = (value, path) 
   requireFields(value, path, ["call_id", "type", "action"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
   checkField(value, path, "caller", checkBetaToolCallCallerParam);
-  checkEnum(value, path, "type", ["shell_call"]);
   checkField(value, path, "action", checkBetaFunctionShellActionParam);
   checkField(value, path, "environment", checkBetaFunctionShellCallItemParamEnvironment);
 };
@@ -407,9 +363,6 @@ export interface BetaFunctionShellCallOutput {
    * The unique ID of the shell tool call generated by the model.
    */
   callId: string;
-  /**
-   * Optional API value serialized in the `caller` wire field.
-   */
   caller?: BetaToolCallCaller | null;
   /**
    * The status of the shell call output. One of `in_progress`, `completed`, or `incomplete`.
@@ -419,9 +372,6 @@ export interface BetaFunctionShellCallOutput {
    * An array of shell call output contents
    */
   output: BetaFunctionShellCallOutputContent[];
-  /**
-   * Required `integer` value serialized in the `max_output_length` wire field.
-   */
   maxOutputLength: number | null;
   /**
    * The identifier of the actor that created the item.
@@ -435,7 +385,6 @@ export const checkBetaFunctionShellCallOutput: ResponseCheck = (value, path) => 
   requireFields(value, path, ["type", "id", "call_id", "status", "output"]);
   nullWhenMissing(value, ["max_output_length"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["shell_call_output"]);
   checkField(value, path, "caller", checkBetaToolCallCaller);
   checkItems(value, path, "output", checkBetaFunctionShellCallOutputContent);
 };
@@ -537,7 +486,6 @@ export interface BetaFunctionShellCallOutputExitOutcome {
 /** Checks a {@link BetaFunctionShellCallOutputExitOutcome} as the API sent it. */
 export const checkBetaFunctionShellCallOutputExitOutcome: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "exit_code"]);
-  checkEnum(value, path, "type", ["exit"]);
 };
 
 /**
@@ -558,28 +506,18 @@ export interface BetaFunctionShellCallOutputExitOutcomeParam {
 /** Checks a {@link BetaFunctionShellCallOutputExitOutcomeParam} as the API sent it. */
 export const checkBetaFunctionShellCallOutputExitOutcomeParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "exit_code"]);
-  checkEnum(value, path, "type", ["exit"]);
 };
 
 /**
  * The streamed output items emitted by a shell tool call.
  */
 export interface BetaFunctionShellCallOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The unique ID of the shell tool call generated by the model.
    */
   callId: string;
-  /**
-   * Optional API value serialized in the `caller` wire field.
-   */
   caller?: BetaToolCallCallerParam | null;
   /**
    * The type of the item. Always `shell_call_output`.
@@ -589,13 +527,7 @@ export interface BetaFunctionShellCallOutputItemParam {
    * Captured chunks of stdout and stderr output, along with their associated outcomes.
    */
   output: BetaFunctionShellCallOutputContentParam[];
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionShellCallItemStatus | null;
-  /**
-   * Optional `integer` value serialized in the `max_output_length` wire field.
-   */
   maxOutputLength?: number | null;
   [key: string]: any;
 }
@@ -605,7 +537,6 @@ export const checkBetaFunctionShellCallOutputItemParam: ResponseCheck = (value, 
   requireFields(value, path, ["call_id", "type", "output"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
   checkField(value, path, "caller", checkBetaToolCallCallerParam);
-  checkEnum(value, path, "type", ["shell_call_output"]);
   checkItems(value, path, "output", checkBetaFunctionShellCallOutputContentParam);
 };
 
@@ -654,7 +585,6 @@ export interface BetaFunctionShellCallOutputTimeoutOutcome {
 /** Checks a {@link BetaFunctionShellCallOutputTimeoutOutcome} as the API sent it. */
 export const checkBetaFunctionShellCallOutputTimeoutOutcome: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["timeout"]);
 };
 
 /**
@@ -671,7 +601,6 @@ export interface BetaFunctionShellCallOutputTimeoutOutcomeParam {
 /** Checks a {@link BetaFunctionShellCallOutputTimeoutOutcomeParam} as the API sent it. */
 export const checkBetaFunctionShellCallOutputTimeoutOutcomeParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["timeout"]);
 };
 
 export type BetaFunctionShellCallStatus =
@@ -679,3 +608,93 @@ export type BetaFunctionShellCallStatus =
   | "completed"
   | "incomplete"
   | (string & {});
+
+/**
+ * A tool that allows the model to execute shell commands.
+ */
+export interface BetaFunctionShellToolParam {
+  /**
+   * The type of the shell tool. Always `shell`.
+   */
+  type: "shell";
+  environment?: BetaFunctionShellToolParamEnvironment | null;
+  /**
+   * The tool invocation context(s).
+   */
+  allowedCallers?: BetaCallableToolAllowedCaller[] | null;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaFunctionShellToolParam} as the API sent it. */
+export const checkBetaFunctionShellToolParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  checkField(value, path, "environment", checkBetaFunctionShellToolParamEnvironment);
+};
+
+/**
+ * A `BetaFunctionShellToolParamEnvironment` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaFunctionShellToolParamEnvironment {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaFunctionShellToolParamEnvironment =
+  | BetaContainerAutoParam
+  | BetaLocalEnvironmentParam
+  | BetaContainerReferenceParam
+  | UnknownBetaFunctionShellToolParamEnvironment
+  | null;
+
+/** Checks a {@link BetaFunctionShellToolParamEnvironment} as the API sent it. */
+export const checkBetaFunctionShellToolParamEnvironment: ResponseCheck = (value, path) => {
+  if (!hasUnknownTag(value, "type", ["container_auto", "local", "container_reference"])) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        checkBetaContainerAutoParam,
+        checkBetaLocalEnvironmentParam,
+        checkBetaContainerReferenceParam,
+      ]);
+    }
+  }
+};
+
+/**
+ * Defines a function in your own code the model can choose to call. Learn more about [function calling](https://developers.openai.com/api/docs/guides/function-calling).
+ */
+export interface BetaFunctionTool {
+  /**
+   * The type of the function tool. Always `function`.
+   */
+  type: "function";
+  /**
+   * The name of the function to call.
+   */
+  name: string;
+  async?: boolean;
+  description?: string | null;
+  /**
+   * A JSON schema object describing the parameters of the function.
+   */
+  parameters: { [key: string]: unknown } | null;
+  /**
+   * A JSON schema object describing the JSON value encoded in string outputs for this function.
+   */
+  outputSchema?: { [key: string]: unknown } | null;
+  strict: boolean | null;
+  /**
+   * Whether this function is deferred and loaded via tool search.
+   */
+  deferLoading?: boolean;
+  /**
+   * The tool invocation context(s).
+   */
+  allowedCallers?: BetaCallableToolAllowedCaller[] | null;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaFunctionTool} as the API sent it. */
+export const checkBetaFunctionTool: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "name"]);
+  nullWhenMissing(value, ["strict", "parameters"]);
+};

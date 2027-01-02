@@ -5,7 +5,6 @@ import type { OutputItemStatusResource } from "./agents-output";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -64,7 +63,6 @@ export interface WebSearchActionResourceFindInPage {
 export const checkWebSearchActionResourceFindInPage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["url", "pattern"]);
-  checkEnum(value, path, "type", ["find_in_page"]);
 };
 
 /**
@@ -85,7 +83,6 @@ export interface WebSearchActionResourceOpenPage {
 export const checkWebSearchActionResourceOpenPage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["url"]);
-  checkEnum(value, path, "type", ["open_page"]);
 };
 
 /**
@@ -101,7 +98,6 @@ export interface WebSearchActionResourceOther {
 /** Checks a {@link WebSearchActionResourceOther} as the API sent it. */
 export const checkWebSearchActionResourceOther: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["other"]);
 };
 
 /**
@@ -126,7 +122,6 @@ export interface WebSearchActionResourceSearch {
 export const checkWebSearchActionResourceSearch: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["query", "queries"]);
-  checkEnum(value, path, "type", ["search"]);
 };
 
 /**
@@ -159,7 +154,6 @@ export interface WebSearchCallItemResource {
 export const checkWebSearchCallItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "turn_id", "status"]);
   nullWhenMissing(value, ["action"]);
-  checkEnum(value, path, "type", ["web_search_call"]);
   checkField(value, path, "action", checkWebSearchActionResource);
 };
 

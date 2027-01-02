@@ -3,11 +3,10 @@
 
 import type { CustomToolParam } from "./shared-custom";
 
-import type { FunctionToolParam } from "./shared-function-shell-call-output-timeout-outcome-param";
+import type { FunctionToolParam } from "./shared-function-tool";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -16,7 +15,7 @@ import {
 
 import { checkCustomToolParam } from "./shared-custom";
 
-import { checkFunctionToolParam } from "./shared-function-shell-call-output-timeout-outcome-param";
+import { checkFunctionToolParam } from "./shared-function-tool";
 
 /**
  * Groups function/custom tools under a shared namespace.
@@ -44,7 +43,6 @@ export interface NamespaceToolParam {
 /** Checks a {@link NamespaceToolParam} as the API sent it. */
 export const checkNamespaceToolParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description", "tools"]);
-  checkEnum(value, path, "type", ["namespace"]);
   checkItems(value, path, "tools", checkNamespaceToolParamToolsItem);
 };
 
@@ -68,4 +66,14 @@ export const checkNamespaceToolParamToolsItem: ResponseCheck = (value, path) => 
       checkFirstFit(value, path, [checkFunctionToolParam, checkCustomToolParam]);
     }
   }
+};
+
+export interface NamespaceToolRefParam {
+  type: "namespace";
+  name: string;
+}
+
+/** Checks a {@link NamespaceToolRefParam} as the API sent it. */
+export const checkNamespaceToolRefParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "name"]);
 };

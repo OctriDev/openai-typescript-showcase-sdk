@@ -2,4 +2,5 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./live-live-session-shared";
+export * from "./live-live-session-usage-updated";
 export * from "./live-live-session-create-live";

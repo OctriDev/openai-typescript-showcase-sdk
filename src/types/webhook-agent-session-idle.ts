@@ -9,7 +9,7 @@ export type WebhookAgentSessionIdle = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.session.idle`.
    */
-  type: "agent.session.idle" | (string & {});
+  type: "agent.session.idle";
   data: AgentSessionEnvironmentPayloadResource;
   [key: string]: any;
 };

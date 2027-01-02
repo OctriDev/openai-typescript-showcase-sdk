@@ -27,6 +27,7 @@ import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../c
 import {
   encodePathSegment,
   fromWire,
+  holdsFile,
   queryValue,
   sdkDecode,
   SdkPage,
@@ -43,15 +44,14 @@ export type CreateSkillParams = CreateSkillBody & {
 };
 
 /**
- * Creates a new skill from uploaded files or a ZIP archive. Include `files` with the skill
- * contents, either as a directory upload or a single ZIP file. The response includes the created
- * skill and its version identifiers.
+ * Creates a skill by uploading its files as a directory or a single ZIP archive. Include `files` as
+ * a multipart upload or in the JSON request body; directory uploads can contain up to 500 files.
  *
  * Create a new skill.
  *
  * @param files - Skill files to upload (directory upload) or a single zip file.
  * @param contentType - Media type the body is sent as; defaults to
- *   `application/json`.
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export function createSkill(
   config: ClientConfig,
@@ -66,28 +66,28 @@ export function createSkill(
         method: "POST",
         path: `/skills`,
         operationId: "createSkill",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
           files,
         },
-        contentType: contentType ?? "application/json",
+        contentType: contentType ?? (holdsFile(files) ? "multipart/form-data" : "application/json"),
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillResource),
+              checkResponse(response.data, checkSkillResource),
               "SkillResource",
             ) as SkillResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -107,7 +107,7 @@ function _listSkills(
 ): SdkPromise<SdkResource<SkillListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -115,7 +115,7 @@ function _listSkills(
         method: "GET",
         path: `/skills`,
         operationId: "listSkills",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -126,23 +126,23 @@ function _listSkills(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillListResource),
+              checkResponse(response.data, checkSkillListResource),
               "SkillListResource",
             ) as SkillListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists skills available in the current project. Use `limit` to control the number of results, `order` to sort them, and `after` to continue from a previous result.
+ * Lists skills available to the current project. Use `after` to continue from a skill in a previous page and `limit` and `order` to control the results.
  *
  * List all skills for the current project.
  *
@@ -165,8 +165,8 @@ export async function* listSkills(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -181,10 +181,10 @@ export async function* listSkillsPages(
     const _page = await _listSkills(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -196,7 +196,7 @@ export interface DeleteSkillParams {
 }
 
 /**
- * Deletes a skill by its identifier. Use `skill_id` to select the skill to remove. The response confirms whether the skill was deleted and includes its identifier.
+ * Deletes a skill using its identifier. Use `skill_id` to specify the skill to remove from the project.
  *
  * Delete a skill by its ID.
  *
@@ -213,15 +213,15 @@ export function deleteSkill(
         method: "DELETE",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}`,
         operationId: "deleteSkill",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedSkillResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedSkillResource)),
+        response.data,
       ),
   );
 }
@@ -233,7 +233,7 @@ export interface GetSkillParams {
 }
 
 /**
- * Retrieves a skill by its identifier. Use `skill_id` to select the skill whose details you need.
+ * Retrieves a skill by its identifier. Use `skill_id` to select the skill whose details you want to inspect.
  *
  * Get a skill by its ID.
  *
@@ -250,22 +250,22 @@ export function getSkill(
         method: "GET",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}`,
         operationId: "getSkill",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillResource),
+              checkResponse(response.data, checkSkillResource),
               "SkillResource",
             ) as SkillResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -277,8 +277,7 @@ export type UpdateSkillDefaultVersionParams = SetDefaultSkillVersionBody & {
 };
 
 /**
- * Updates the default version pointer for a skill. Provide `default_version` to select the version
- * that should be the skill's default. The response contains the updated skill details.
+ * Updates the default version pointer for a skill. Provide `default_version` to select the version that should be used as the skill's default.
  *
  * Update the default version pointer for a skill.
  *
@@ -296,7 +295,7 @@ export function updateSkillDefaultVersion(
         method: "POST",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}`,
         operationId: "updateSkillDefaultVersion",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -305,17 +304,17 @@ export function updateSkillDefaultVersion(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillResource),
+              checkResponse(response.data, checkSkillResource),
               "SkillResource",
             ) as SkillResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -327,7 +326,7 @@ export interface GetSkillContentParams {
 }
 
 /**
- * Retrieves the ZIP bundle for a skill. Use `skill_id` to select the skill whose files you want to download.
+ * Downloads a skill as a ZIP bundle. Use `skill_id` to identify the skill whose files you want to retrieve.
  *
  * Download a skill zip bundle by its ID.
  *
@@ -344,7 +343,7 @@ export function getSkillContent(
         method: "GET",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/content`,
         operationId: "getSkillContent",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         config,
@@ -362,9 +361,9 @@ export type CreateSkillVersionParams = CreateSkillVersionBody & {
 };
 
 /**
- * Creates a new immutable version of a skill from uploaded files or a ZIP archive. Include `files`
- * with the version contents and optionally set `default` to make the new version the default. The
- * response contains the created version details.
+ * Creates a new immutable version of a skill by uploading its files as a directory or a ZIP
+ * archive. Include `files` and optionally set `default` to make the new version the skill's
+ * default.
  *
  * Create a new immutable skill version.
  *
@@ -372,7 +371,7 @@ export type CreateSkillVersionParams = CreateSkillVersionBody & {
  * @param files - Skill files to upload (directory upload) or a single zip file.
  * @param default_ - Whether to set this version as the default.
  * @param contentType - Media type the body is sent as; defaults to
- *   `application/json`.
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export function createSkillVersion(
   config: ClientConfig,
@@ -387,12 +386,7 @@ export function createSkillVersion(
         method: "POST",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/versions`,
         operationId: "createSkillVersion",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -400,21 +394,21 @@ export function createSkillVersion(
           files,
           ["default"]: default_,
         },
-        contentType: contentType ?? "application/json",
+        contentType: contentType ?? (holdsFile(files) ? "multipart/form-data" : "application/json"),
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillVersionResource),
+              checkResponse(response.data, checkSkillVersionResource),
               "SkillVersionResource",
             ) as SkillVersionResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -435,7 +429,7 @@ function _listSkillVersions(
 ): SdkPromise<SdkResource<SkillVersionListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -443,7 +437,7 @@ function _listSkillVersions(
         method: "GET",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/versions`,
         operationId: "listSkillVersions",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -454,23 +448,23 @@ function _listSkillVersions(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillVersionListResource),
+              checkResponse(response.data, checkSkillVersionListResource),
               "SkillVersionListResource",
             ) as SkillVersionListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists versions for a skill. Use `after` to continue from a skill version ID, `limit` to control the number of results, and `order` to sort by version number.
+ * Lists versions created for a skill. Use `after` to continue from a version in a previous page, and use `limit` and `order` to control the results.
  *
  * List skill versions for a skill.
  *
@@ -492,8 +486,8 @@ export async function* listSkillVersions(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -508,10 +502,10 @@ export async function* listSkillVersionsPages(
     const _page = await _listSkillVersions(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -524,7 +518,7 @@ export interface GetSkillVersionParams {
 }
 
 /**
- * Retrieves a specific version of a skill. Provide `skill_id` to identify the skill and `version` to select the version to retrieve.
+ * Retrieves a specific version of a skill, including its name, description, and creation time. Use `skill_id` and `version` to select the skill version to inspect.
  *
  * Get a specific skill version.
  *
@@ -542,22 +536,22 @@ export function getSkillVersion(
         method: "GET",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/versions/${encodePathSegment(version, "version")}`,
         operationId: "getSkillVersion",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSkillVersionResource),
+              checkResponse(response.data, checkSkillVersionResource),
               "SkillVersionResource",
             ) as SkillVersionResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -570,7 +564,7 @@ export interface DeleteSkillVersionParams {
 }
 
 /**
- * Deletes a version of a skill. Use `skill_id` and `version` to select the version to remove. You cannot delete the default version while other versions remain.
+ * Deletes a specific version of a skill. Use `skill_id` and `version` to select the version; the default version cannot be deleted while other versions remain.
  *
  * Delete a skill version.
  *
@@ -588,15 +582,15 @@ export function deleteSkillVersion(
         method: "DELETE",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/versions/${encodePathSegment(version, "version")}`,
         operationId: "deleteSkillVersion",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedSkillVersionResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedSkillVersionResource)),
+        response.data,
       ),
   );
 }
@@ -609,9 +603,7 @@ export interface GetSkillVersionContentParams {
 }
 
 /**
- * Retrieves the ZIP bundle for a specific skill version. Use `skill_id` and `version` to identify
- * the skill and version whose content you need. The response provides the bundle as a downloadable
- * binary file.
+ * Downloads the ZIP bundle for a specific skill version. Use `skill_id` and `version` to select the bundle; the response provides the version content as a downloadable archive.
  *
  * Download a skill version zip bundle.
  *
@@ -629,7 +621,7 @@ export function getSkillVersionContent(
         method: "GET",
         path: `/skills/${encodePathSegment(skillId, "skill_id")}/versions/${encodePathSegment(version, "version")}/content`,
         operationId: "getSkillVersionContent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         config,
@@ -643,9 +635,8 @@ export class SkillsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Creates a new skill from uploaded files or a ZIP archive. Include `files` with the skill
-   * contents, either as a directory upload or a single ZIP file. The response includes the created
-   * skill and its version identifiers.
+   * Creates a skill by uploading its files as a directory or a single ZIP archive. Include `files` as
+   * a multipart upload or in the JSON request body; directory uploads can contain up to 500 files.
    *
    * Create a new skill.
    */
@@ -656,7 +647,7 @@ export class SkillsNamespace {
     return createSkill(this._config, params, requestOptions);
   }
   /**
-   * Lists skills available in the current project. Use `limit` to control the number of results, `order` to sort them, and `after` to continue from a previous result.
+   * Lists skills available to the current project. Use `after` to continue from a skill in a previous page and `limit` and `order` to control the results.
    *
    * List all skills for the current project.
    */
@@ -673,7 +664,7 @@ export class SkillsNamespace {
     return listSkillsPages(this._config, params, requestOptions);
   }
   /**
-   * Deletes a skill by its identifier. Use `skill_id` to select the skill to remove. The response confirms whether the skill was deleted and includes its identifier.
+   * Deletes a skill using its identifier. Use `skill_id` to specify the skill to remove from the project.
    *
    * Delete a skill by its ID.
    */
@@ -684,7 +675,7 @@ export class SkillsNamespace {
     return deleteSkill(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a skill by its identifier. Use `skill_id` to select the skill whose details you need.
+   * Retrieves a skill by its identifier. Use `skill_id` to select the skill whose details you want to inspect.
    *
    * Get a skill by its ID.
    */
@@ -692,8 +683,7 @@ export class SkillsNamespace {
     return getSkill(this._config, params, requestOptions);
   }
   /**
-   * Updates the default version pointer for a skill. Provide `default_version` to select the version
-   * that should be the skill's default. The response contains the updated skill details.
+   * Updates the default version pointer for a skill. Provide `default_version` to select the version that should be used as the skill's default.
    *
    * Update the default version pointer for a skill.
    */
@@ -704,7 +694,7 @@ export class SkillsNamespace {
     return updateSkillDefaultVersion(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the ZIP bundle for a skill. Use `skill_id` to select the skill whose files you want to download.
+   * Downloads a skill as a ZIP bundle. Use `skill_id` to identify the skill whose files you want to retrieve.
    *
    * Download a skill zip bundle by its ID.
    */
@@ -715,9 +705,9 @@ export class SkillsNamespace {
     return getSkillContent(this._config, params, requestOptions);
   }
   /**
-   * Creates a new immutable version of a skill from uploaded files or a ZIP archive. Include `files`
-   * with the version contents and optionally set `default` to make the new version the default. The
-   * response contains the created version details.
+   * Creates a new immutable version of a skill by uploading its files as a directory or a ZIP
+   * archive. Include `files` and optionally set `default` to make the new version the skill's
+   * default.
    *
    * Create a new immutable skill version.
    */
@@ -728,7 +718,7 @@ export class SkillsNamespace {
     return createSkillVersion(this._config, params, requestOptions);
   }
   /**
-   * Lists versions for a skill. Use `after` to continue from a skill version ID, `limit` to control the number of results, and `order` to sort by version number.
+   * Lists versions created for a skill. Use `after` to continue from a version in a previous page, and use `limit` and `order` to control the results.
    *
    * List skill versions for a skill.
    */
@@ -745,7 +735,7 @@ export class SkillsNamespace {
     return listSkillVersionsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a specific version of a skill. Provide `skill_id` to identify the skill and `version` to select the version to retrieve.
+   * Retrieves a specific version of a skill, including its name, description, and creation time. Use `skill_id` and `version` to select the skill version to inspect.
    *
    * Get a specific skill version.
    */
@@ -756,7 +746,7 @@ export class SkillsNamespace {
     return getSkillVersion(this._config, params, requestOptions);
   }
   /**
-   * Deletes a version of a skill. Use `skill_id` and `version` to select the version to remove. You cannot delete the default version while other versions remain.
+   * Deletes a specific version of a skill. Use `skill_id` and `version` to select the version; the default version cannot be deleted while other versions remain.
    *
    * Delete a skill version.
    */
@@ -767,9 +757,7 @@ export class SkillsNamespace {
     return deleteSkillVersion(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the ZIP bundle for a specific skill version. Use `skill_id` and `version` to identify
-   * the skill and version whose content you need. The response provides the bundle as a downloadable
-   * binary file.
+   * Downloads the ZIP bundle for a specific skill version. Use `skill_id` and `version` to select the bundle; the response provides the version content as a downloadable archive.
    *
    * Download a skill version zip bundle.
    */

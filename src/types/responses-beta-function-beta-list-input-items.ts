@@ -3,11 +3,11 @@
 
 import type { BetaFunctionCallStatus } from "./responses-beta-function-shared";
 
-import type { BetaFunctionToolCall } from "./responses-beta-function-shell-tool-param";
+import type { BetaFunctionToolCall } from "./responses-beta-function-tool-call";
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-import { checkBetaFunctionToolCall } from "./responses-beta-function-shell-tool-param";
+import { checkBetaFunctionToolCall } from "./responses-beta-function-tool-call";
 
 export type BetaFunctionToolCallResource = BetaFunctionToolCall & {
   /**

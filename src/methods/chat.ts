@@ -62,7 +62,7 @@ function _listChatCompletions(
         method: "GET",
         path: `/chat/completions`,
         operationId: "listChatCompletions",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -74,23 +74,24 @@ function _listChatCompletions(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkChatCompletionList),
+              checkResponse(response.data, checkChatCompletionList),
               "ChatCompletionList",
             ) as ChatCompletionList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * List stored Chat Completions. Only Chat Completions that have been stored with the `store` parameter set to `true` will be returned.
+ * List chat completions stored with `store: true` or by default through your project's [API call
+ * logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
  *
  * @param model - The model used to generate the Chat Completions.
  * @param metadata - A list of metadata keys to filter the Chat Completions by.
@@ -114,8 +115,8 @@ export async function* listChatCompletions(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -130,10 +131,10 @@ export async function* listChatCompletionsPages(
     const _page = await _listChatCompletions(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -141,9 +142,9 @@ export async function* listChatCompletionsPages(
 export type CreateChatCompletionError = ErrorResponse;
 
 /**
- * Creates a model response for a chat conversation. Supply `model` and at least one item in
- * `messages`; set `stream` to receive server-sent events instead of a single response object. The
- * response contains completion choices and usage information when available.
+ * Creates a model response from a chat conversation. Provide `model` and at least one message in
+ * `messages`; use `stream` to receive server-sent events instead of a single response object. The
+ * response contains a chat completion object or, when streaming, chat completion chunks.
  *
  * **Starting a new project?** We recommend trying
  * [Responses](https://developers.openai.com/api/reference/resources/responses) to take advantage of
@@ -172,30 +173,23 @@ export function createChatCompletion(
         method: "POST",
         path: `/chat/completions`,
         operationId: "createChatCompletion",
-        errors: {
-          "400": "ErrorResponse",
-          "401": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: toWire(body, "CreateChatCompletionRequest"),
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkCreateChatCompletionResponse),
+              checkResponse(response.data, checkCreateChatCompletionResponse),
               "CreateChatCompletionResponse",
             ) as CreateChatCompletionResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -209,9 +203,9 @@ export type CreateChatCompletionStreamParams = {
 } & { stream?: never };
 
 /**
- * Creates a model response for a chat conversation. Supply `model` and at least one item in
- * `messages`; set `stream` to receive server-sent events instead of a single response object. The
- * response contains completion choices and usage information when available.
+ * Creates a model response from a chat conversation. Provide `model` and at least one message in
+ * `messages`; use `stream` to receive server-sent events instead of a single response object. The
+ * response contains a chat completion object or, when streaming, chat completion chunks.
  *
  * **Starting a new project?** We recommend trying
  * [Responses](https://developers.openai.com/api/reference/resources/responses) to take advantage of
@@ -237,17 +231,11 @@ export async function* createChatCompletionStream(
     method: "POST",
     path: `/chat/completions`,
     operationId: "createChatCompletionStream",
-    errors: {
-      "400": "ErrorResponse",
-      "401": "ErrorResponse",
-      "404": "ErrorResponse",
-      "429": "ErrorResponse",
-      "500": "ErrorResponse",
-      "503": "ErrorResponse",
-    },
+    errors: "ErrorResponse",
     ...requestOptions,
     body: toWire({ ...body, stream: true }, "CreateChatCompletionRequest"),
     config,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -269,7 +257,8 @@ export interface GetChatCompletionParams {
 }
 
 /**
- * Get a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` will be returned.
+ * Get a chat completion stored with `store: true` or by default through your project's [API call
+ * logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
  *
  * @param completionId - The ID of the chat completion to retrieve.
  */
@@ -284,22 +273,22 @@ export function getChatCompletion(
         method: "GET",
         path: `/chat/completions/${encodePathSegment(completionId, "completion_id")}`,
         operationId: "getChatCompletion",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkCreateChatCompletionResponse),
+              checkResponse(response.data, checkCreateChatCompletionResponse),
               "CreateChatCompletionResponse",
             ) as CreateChatCompletionResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -313,20 +302,17 @@ export interface UpdateChatCompletionParams {
 }
 
 /**
- * Updates the metadata on a stored chat completion. The completion must have been created with
- * `store` set to `true`, and metadata is the only supported modification. Use this operation to
- * attach or replace structured key-value metadata on the completion.
+ * Updates the metadata on a stored chat completion; metadata is the only field you can modify.
+ * Provide `metadata` in the request body, using key-value strings or `null` to clear it. The
+ * response contains the chat completion object with its updated metadata.
  *
- * Modify a stored chat completion. Only Chat Completions that have been created with the `store`
- * parameter set to `true` can be modified. Currently, the only supported modification is to update
- * the `metadata` field.
+ * Update the `metadata` field of a stored chat completion. This is the only field you can modify.
  *
  * @param completionId - The ID of the chat completion to update.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  */
 export function updateChatCompletion(
   config: ClientConfig,
@@ -339,12 +325,7 @@ export function updateChatCompletion(
         method: "POST",
         path: `/chat/completions/${encodePathSegment(completionId, "completion_id")}`,
         operationId: "updateChatCompletion",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -353,17 +334,17 @@ export function updateChatCompletion(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkCreateChatCompletionResponse),
+              checkResponse(response.data, checkCreateChatCompletionResponse),
               "CreateChatCompletionResponse",
             ) as CreateChatCompletionResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -375,7 +356,9 @@ export interface DeleteChatCompletionParams {
 }
 
 /**
- * Delete a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` can be deleted.
+ * Deletes a stored chat completion. Use `completion_id` to identify the completion to remove. The response confirms whether it was deleted and includes its identifier.
+ *
+ * Delete a stored chat completion.
  *
  * @param completionId - The ID of the chat completion to delete.
  */
@@ -390,15 +373,15 @@ export function deleteChatCompletion(
         method: "DELETE",
         path: `/chat/completions/${encodePathSegment(completionId, "completion_id")}`,
         operationId: "deleteChatCompletion",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkChatCompletionDeleted)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkChatCompletionDeleted)),
+        response.data,
       ),
   );
 }
@@ -423,12 +406,7 @@ function _getChatCompletionMessages(
         method: "GET",
         path: `/chat/completions/${encodePathSegment(completionId, "completion_id")}/messages`,
         operationId: "getChatCompletionMessages",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -438,23 +416,27 @@ function _getChatCompletionMessages(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkChatCompletionMessageList),
+              checkResponse(response.data, checkChatCompletionMessageList),
               "ChatCompletionMessageList",
             ) as ChatCompletionMessageList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Get the messages in a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` will be returned.
+ * Retrieves messages from a stored chat completion. Use `after` to continue from a message ID and
+ * `limit` to control the number of messages returned; select `order` to choose timestamp sorting.
+ * The response includes the messages and pagination identifiers.
+ *
+ * Get the messages in a stored chat completion.
  *
  * @param completionId - The ID of the chat completion to retrieve messages from.
  * @param after - Identifier for the last message from the previous pagination
@@ -468,83 +450,32 @@ export async function* getChatCompletionMessages(
   params: GetChatCompletionMessagesParams,
   requestOptions?: RequestOptions,
 ): AsyncGenerator<{
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required enumerated value serialized in the `role` wire field.
-   */
   role: "user" | "assistant" | "tool" | "system" | "function" | "developer" | (string & {});
-  /**
-   * Required `string` value serialized in the `content` wire field.
-   */
   content: string | null;
-  /**
-   * Required array value serialized in the `content_parts` wire field.
-   */
   contentParts:
     | {
-        /**
-         * Required enumerated value serialized in the `type` wire field.
-         */
         type: "text" | "image_url" | "input_audio" | "file" | (string & {});
-        /**
-         * Optional `string` value serialized in the `text` wire field.
-         */
         text?: string | null;
-        /**
-         * Optional object value serialized in the `image_url` wire field.
-         */
         imageUrl?: {
-          /**
-           * Required `string` value serialized in the `url` wire field.
-           */
           url: string;
-          /**
-           * Optional `string` value serialized in the `detail` wire field.
-           */
           detail?: string | null;
           [key: string]: any;
         } | null;
-        /**
-         * Optional object value serialized in the `input_audio` wire field.
-         */
         inputAudio?: {
-          /**
-           * Required `string` value serialized in the `data` wire field.
-           */
           data: string;
-          /**
-           * Required `string` value serialized in the `format` wire field.
-           */
           format: string;
           [key: string]: any;
         } | null;
-        /**
-         * Optional object value serialized in the `file` wire field.
-         */
         file?: {
-          /**
-           * Optional `string` value serialized in the `file_data` wire field.
-           */
           fileData?: string | null;
-          /**
-           * Optional `string` value serialized in the `filename` wire field.
-           */
           filename?: string | null;
-          /**
-           * Optional `string` value serialized in the `file_id` wire field.
-           */
           fileId?: string | null;
           [key: string]: any;
         } | null;
         [key: string]: any;
       }[]
     | null;
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
   name?: string | null;
   [key: string]: any;
 }> {
@@ -560,8 +491,8 @@ export async function* getChatCompletionMessages(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -574,83 +505,32 @@ export async function* getChatCompletionMessagesPages(
   SdkPage<
     ChatCompletionMessageList,
     {
-      /**
-       * Required `string` value serialized in the `id` wire field.
-       */
       id: string;
-      /**
-       * Required enumerated value serialized in the `role` wire field.
-       */
       role: "user" | "assistant" | "tool" | "system" | "function" | "developer" | (string & {});
-      /**
-       * Required `string` value serialized in the `content` wire field.
-       */
       content: string | null;
-      /**
-       * Required array value serialized in the `content_parts` wire field.
-       */
       contentParts:
         | {
-            /**
-             * Required enumerated value serialized in the `type` wire field.
-             */
             type: "text" | "image_url" | "input_audio" | "file" | (string & {});
-            /**
-             * Optional `string` value serialized in the `text` wire field.
-             */
             text?: string | null;
-            /**
-             * Optional object value serialized in the `image_url` wire field.
-             */
             imageUrl?: {
-              /**
-               * Required `string` value serialized in the `url` wire field.
-               */
               url: string;
-              /**
-               * Optional `string` value serialized in the `detail` wire field.
-               */
               detail?: string | null;
               [key: string]: any;
             } | null;
-            /**
-             * Optional object value serialized in the `input_audio` wire field.
-             */
             inputAudio?: {
-              /**
-               * Required `string` value serialized in the `data` wire field.
-               */
               data: string;
-              /**
-               * Required `string` value serialized in the `format` wire field.
-               */
               format: string;
               [key: string]: any;
             } | null;
-            /**
-             * Optional object value serialized in the `file` wire field.
-             */
             file?: {
-              /**
-               * Optional `string` value serialized in the `file_data` wire field.
-               */
               fileData?: string | null;
-              /**
-               * Optional `string` value serialized in the `filename` wire field.
-               */
               filename?: string | null;
-              /**
-               * Optional `string` value serialized in the `file_id` wire field.
-               */
               fileId?: string | null;
               [key: string]: any;
             } | null;
             [key: string]: any;
           }[]
         | null;
-      /**
-       * Optional `string` value serialized in the `name` wire field.
-       */
       name?: string | null;
       [key: string]: any;
     }
@@ -665,10 +545,10 @@ export async function* getChatCompletionMessagesPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -677,7 +557,8 @@ export class ChatNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * List stored Chat Completions. Only Chat Completions that have been stored with the `store` parameter set to `true` will be returned.
+   * List chat completions stored with `store: true` or by default through your project's [API call
+   * logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
    */
   listCompletions(
     params: ListChatCompletionsParams = {},
@@ -692,9 +573,9 @@ export class ChatNamespace {
     return listChatCompletionsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a model response for a chat conversation. Supply `model` and at least one item in
-   * `messages`; set `stream` to receive server-sent events instead of a single response object. The
-   * response contains completion choices and usage information when available.
+   * Creates a model response from a chat conversation. Provide `model` and at least one message in
+   * `messages`; use `stream` to receive server-sent events instead of a single response object. The
+   * response contains a chat completion object or, when streaming, chat completion chunks.
    *
    * **Starting a new project?** We recommend trying
    * [Responses](https://developers.openai.com/api/reference/resources/responses) to take advantage of
@@ -719,9 +600,9 @@ export class ChatNamespace {
     return createChatCompletion(this._config, body, requestOptions);
   }
   /**
-   * Creates a model response for a chat conversation. Supply `model` and at least one item in
-   * `messages`; set `stream` to receive server-sent events instead of a single response object. The
-   * response contains completion choices and usage information when available.
+   * Creates a model response from a chat conversation. Provide `model` and at least one message in
+   * `messages`; use `stream` to receive server-sent events instead of a single response object. The
+   * response contains a chat completion object or, when streaming, chat completion chunks.
    *
    * **Starting a new project?** We recommend trying
    * [Responses](https://developers.openai.com/api/reference/resources/responses) to take advantage of
@@ -748,7 +629,8 @@ export class ChatNamespace {
     return createChatCompletionStream(this._config, body, requestOptions);
   }
   /**
-   * Get a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` will be returned.
+   * Get a chat completion stored with `store: true` or by default through your project's [API call
+   * logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
    */
   getCompletion(
     params: GetChatCompletionParams,
@@ -757,13 +639,11 @@ export class ChatNamespace {
     return getChatCompletion(this._config, params, requestOptions);
   }
   /**
-   * Updates the metadata on a stored chat completion. The completion must have been created with
-   * `store` set to `true`, and metadata is the only supported modification. Use this operation to
-   * attach or replace structured key-value metadata on the completion.
+   * Updates the metadata on a stored chat completion; metadata is the only field you can modify.
+   * Provide `metadata` in the request body, using key-value strings or `null` to clear it. The
+   * response contains the chat completion object with its updated metadata.
    *
-   * Modify a stored chat completion. Only Chat Completions that have been created with the `store`
-   * parameter set to `true` can be modified. Currently, the only supported modification is to update
-   * the `metadata` field.
+   * Update the `metadata` field of a stored chat completion. This is the only field you can modify.
    */
   updateCompletion(
     params: UpdateChatCompletionParams,
@@ -772,7 +652,9 @@ export class ChatNamespace {
     return updateChatCompletion(this._config, params, requestOptions);
   }
   /**
-   * Delete a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` can be deleted.
+   * Deletes a stored chat completion. Use `completion_id` to identify the completion to remove. The response confirms whether it was deleted and includes its identifier.
+   *
+   * Delete a stored chat completion.
    */
   deleteCompletion(
     params: DeleteChatCompletionParams,
@@ -781,7 +663,11 @@ export class ChatNamespace {
     return deleteChatCompletion(this._config, params, requestOptions);
   }
   /**
-   * Get the messages in a stored chat completion. Only Chat Completions that have been created with the `store` parameter set to `true` will be returned.
+   * Retrieves messages from a stored chat completion. Use `after` to continue from a message ID and
+   * `limit` to control the number of messages returned; select `order` to choose timestamp sorting.
+   * The response includes the messages and pagination identifiers.
+   *
+   * Get the messages in a stored chat completion.
    */
   getCompletionMessages(
     params: GetChatCompletionMessagesParams,

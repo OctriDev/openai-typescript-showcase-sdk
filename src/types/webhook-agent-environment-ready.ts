@@ -9,7 +9,7 @@ export type WebhookAgentEnvironmentReady = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.environment.ready`.
    */
-  type: "agent.environment.ready" | (string & {});
+  type: "agent.environment.ready";
   /**
    * Identifies the environment whose lifecycle changed.
    */

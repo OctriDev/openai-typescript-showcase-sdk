@@ -172,6 +172,13 @@ export const wireChat: Record<string, WireSchema | WireType> = {
       wire: "choices",
       fields: {
         delta: { wire: "delta", type: "ChatCompletionStreamResponseDelta" },
+        logprobs: {
+          wire: "logprobs",
+          fields: {
+            content: { wire: "content", type: "ChatCompletionTokenLogprob" },
+            refusal: { wire: "refusal", type: "ChatCompletionTokenLogprob" },
+          },
+        },
         finishReason: { wire: "finish_reason" },
       },
     },

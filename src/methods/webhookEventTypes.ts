@@ -25,15 +25,15 @@ export function listWebhookEventTypes(
         method: "GET",
         path: `/webhook_event_types`,
         operationId: "listWebhookEventTypes",
-        errors: { "401": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkWebhookEventTypeListResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkWebhookEventTypeListResource)),
+        response.data,
       ),
   );
 }

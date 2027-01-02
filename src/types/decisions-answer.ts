@@ -7,7 +7,6 @@ import type { ScoreProbabilityResource } from "./decisions-score";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -48,29 +47,17 @@ export const checkAnswerResource: ResponseCheck = (value, path) => {
   }
 };
 
-/**
- * Typed representation of the `AnswerResourceChoice` API schema.
- */
 export interface AnswerResourceChoice {
   /**
    * The type of the object. Always `choice`.
    */
   type: "choice";
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string | null;
   /**
    * Choice values are typed: a string and a boolean with the same text are distinct.
    */
   choice: ChoiceValueResource;
-  /**
-   * Required array value serialized in the `probabilities` wire field.
-   */
   probabilities: ChoiceProbabilityResource[];
-  /**
-   * Required `number` value serialized in the `confidence` wire field.
-   */
   confidence: number;
 }
 
@@ -78,25 +65,15 @@ export interface AnswerResourceChoice {
 export const checkAnswerResourceChoice: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "choice", "probabilities", "confidence"]);
   nullWhenMissing(value, ["name"]);
-  checkEnum(value, path, "type", ["choice"]);
   checkItems(value, path, "probabilities", checkChoiceProbabilityResource);
 };
 
-/**
- * Typed representation of the `AnswerResourcePredicate` API schema.
- */
 export interface AnswerResourcePredicate {
   /**
    * The type of the object. Always `predicate`.
    */
   type: "predicate";
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string | null;
-  /**
-   * Required `number` value serialized in the `probability` wire field.
-   */
   probability: number;
 }
 
@@ -104,7 +81,6 @@ export interface AnswerResourcePredicate {
 export const checkAnswerResourcePredicate: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "probability"]);
   nullWhenMissing(value, ["name"]);
-  checkEnum(value, path, "type", ["predicate"]);
 };
 
 /**
@@ -115,9 +91,6 @@ export interface AnswerResourceRefusal {
    * The type of the object. Always `refusal`.
    */
   type: "refusal";
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string | null;
 }
 
@@ -125,32 +98,16 @@ export interface AnswerResourceRefusal {
 export const checkAnswerResourceRefusal: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["name"]);
-  checkEnum(value, path, "type", ["refusal"]);
 };
 
-/**
- * Typed representation of the `AnswerResourceScore` API schema.
- */
 export interface AnswerResourceScore {
   /**
    * The type of the object. Always `score`.
    */
   type: "score";
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string | null;
-  /**
-   * Required `number` value serialized in the `score` wire field.
-   */
   score: number;
-  /**
-   * Required array value serialized in the `probabilities` wire field.
-   */
   probabilities: ScoreProbabilityResource[];
-  /**
-   * Required `number` value serialized in the `confidence` wire field.
-   */
   confidence: number;
 }
 
@@ -158,6 +115,5 @@ export interface AnswerResourceScore {
 export const checkAnswerResourceScore: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "score", "probabilities", "confidence"]);
   nullWhenMissing(value, ["name"]);
-  checkEnum(value, path, "type", ["score"]);
   checkItems(value, path, "probabilities", checkScoreProbabilityResource);
 };

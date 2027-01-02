@@ -163,7 +163,7 @@ export interface SdkRequest {
   operationId: string;
   attempt: number;
   signal: AbortSignal;
-  responseDecoder: "auto" | "json" | "text" | "bytes" | "stream" | "empty";
+  responseDecoder: "auto" | "json" | "jsonOrText" | "text" | "bytes" | "stream" | "empty";
   meta: Record<string, unknown>;
 }
 
@@ -273,12 +273,12 @@ export interface SdkRequestOptions {
   contentType?: string;
   operationId: string;
   /** The model each declared error status decodes into (`404`, `4XX`, `default`). */
-  errors?: Readonly<Record<string, string>>;
+  errors?: string | Readonly<Record<string, string>>;
   /**
    * Canonical response mode selected from the shared operation wire model;
    * `auto` for an operation that declares no success response.
    */
-  responseDecoder?: "auto" | "json" | "text" | "bytes" | "stream" | "empty";
+  responseDecoder?: "auto" | "json" | "jsonOrText" | "text" | "bytes" | "stream" | "empty";
   config?: ClientConfig;
   /**
    * Per-request override. Pass a string to use a specific key, `null` to
@@ -325,8 +325,10 @@ export interface MultipartPart {
 export function multipartJson(
   value: unknown,
   contentType = "application/json",
-): MultipartPart | undefined {
+): MultipartPart | Blob | Uint8Array | undefined {
   if (value === undefined) return undefined;
+  // A field that takes a file or a model.
+  if (value instanceof Blob || value instanceof Uint8Array) return value;
   return { data: JSON.stringify(value), contentType };
 }
 
@@ -549,6 +551,8 @@ export interface SdkStreamOptions {
   eventText?: boolean;
   /** The API declares an event called `error`, so one is data like any other. */
   declaresErrors?: boolean;
+  /** No event has an `error` field, so a frame with an `error` object is the API's error. */
+  errorFrames?: boolean;
   /** The model each declared error status decodes into (`404`, `4XX`, `default`). */
-  errors?: Readonly<Record<string, string>>;
+  errors?: string | Readonly<Record<string, string>>;
 }

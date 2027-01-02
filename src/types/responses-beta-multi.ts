@@ -5,13 +5,7 @@ import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
 import type { BetaOutputTextContent, BetaOutputTextContentParam } from "./responses-beta-output";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-agent";
 
@@ -38,9 +32,6 @@ export type BetaMultiAgentAction1 =
   | "wait_agent"
   | (string & {});
 
-/**
- * Typed representation of the `BetaMultiAgentCall` API schema.
- */
 export interface BetaMultiAgentCall {
   /**
    * The agent that produced this item.
@@ -73,20 +64,10 @@ export interface BetaMultiAgentCall {
 export const checkBetaMultiAgentCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "call_id", "action", "arguments"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["multi_agent_call"]);
 };
 
-/**
- * Typed representation of the `BetaMultiAgentCallItemParam` API schema.
- */
 export interface BetaMultiAgentCallItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The unique ID linking this call to its output.
@@ -111,12 +92,8 @@ export interface BetaMultiAgentCallItemParam {
 export const checkBetaMultiAgentCallItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["call_id", "type", "action", "arguments"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["multi_agent_call"]);
 };
 
-/**
- * Typed representation of the `BetaMultiAgentCallOutput` API schema.
- */
 export interface BetaMultiAgentCallOutput {
   /**
    * The agent that produced this item.
@@ -149,21 +126,11 @@ export interface BetaMultiAgentCallOutput {
 export const checkBetaMultiAgentCallOutput: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "call_id", "action", "output"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["multi_agent_call_output"]);
   checkItems(value, path, "output", checkBetaOutputTextContent);
 };
 
-/**
- * Typed representation of the `BetaMultiAgentCallOutputItemParam` API schema.
- */
 export interface BetaMultiAgentCallOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The unique ID of the multi-agent call.
@@ -188,7 +155,6 @@ export interface BetaMultiAgentCallOutputItemParam {
 export const checkBetaMultiAgentCallOutputItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["call_id", "type", "action", "output"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["multi_agent_call_output"]);
   checkItems(value, path, "output", checkBetaOutputTextContentParam);
 };
 

@@ -14,13 +14,12 @@ import type {
   AssistantsApiToolChoiceOption,
 } from "./assistants-assistants";
 
-import type { RunToolCallObject } from "./assistants-run-stream-event";
+import type { RunToolCallObject } from "./assistants-run-tool-call-object";
 
-import type { Metadata, ParallelToolCalls } from "./shared-http-error";
+import type { Metadata, ParallelToolCalls } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -40,7 +39,7 @@ import {
   checkAssistantsApiToolChoiceOption,
 } from "./assistants-assistants";
 
-import { checkRunToolCallObject } from "./assistants-run-stream-event";
+import { checkRunToolCallObject } from "./assistants-run-tool-call-object";
 
 import { checkTruncationObject } from "./assistants";
 
@@ -79,7 +78,7 @@ export interface RunObject {
   /**
    * The object type, which is always `thread.run`.
    */
-  object: "thread.run" | (string & {});
+  object: "thread.run";
   /**
    * The Unix timestamp (in seconds) for when the run was created.
    */
@@ -113,7 +112,7 @@ export interface RunObject {
     /**
      * For now, this is always `submit_tool_outputs`.
      */
-    type: "submit_tool_outputs" | (string & {});
+    type: "submit_tool_outputs";
     /**
      * Details on the tool outputs needed for this run to continue.
      */
@@ -185,7 +184,7 @@ export interface RunObject {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -211,21 +210,12 @@ export interface RunObject {
    * The maximum number of completion tokens specified to have been used over the course of the run.
    */
   maxCompletionTokens: number | null;
-  /**
-   * Required API value serialized in the `truncation_strategy` wire field.
-   */
   truncationStrategy: TruncationObject | null;
-  /**
-   * Required API value serialized in the `tool_choice` wire field.
-   */
   toolChoice: AssistantsApiToolChoiceOption | null;
   /**
    * Whether to enable [parallel function calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling) during tool use.
    */
   parallelToolCalls: ParallelToolCalls;
-  /**
-   * Required API value serialized in the `response_format` wire field.
-   */
   responseFormat: AssistantsApiResponseFormatOption | null;
   [key: string]: any;
 }
@@ -340,7 +330,7 @@ export interface RunStepDeltaObject {
   /**
    * The object type, which is always `thread.run.step.delta`.
    */
-  object: "thread.run.step.delta" | (string & {});
+  object: "thread.run.step.delta";
   /**
    * The delta containing the fields that have changed on the run step.
    */
@@ -395,9 +385,6 @@ export interface RunStepDeltaStepDetailsMessageCreationObject {
    * Always `message_creation`.
    */
   type: "message_creation";
-  /**
-   * Optional object value serialized in the `message_creation` wire field.
-   */
   messageCreation?: {
     /**
      * The ID of the message that was created by this run step.
@@ -411,7 +398,6 @@ export interface RunStepDeltaStepDetailsMessageCreationObject {
 /** Checks a {@link RunStepDeltaStepDetailsMessageCreationObject} as the API sent it. */
 export const checkRunStepDeltaStepDetailsMessageCreationObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["message_creation"]);
 };
 
 /**
@@ -452,7 +438,6 @@ export interface RunStepDeltaStepDetailsToolCallsCodeObject {
 /** Checks a {@link RunStepDeltaStepDetailsToolCallsCodeObject} as the API sent it. */
 export const checkRunStepDeltaStepDetailsToolCallsCodeObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["index", "type"]);
-  checkEnum(value, path, "type", ["code_interpreter"]);
   checkField(value, path, "code_interpreter", (value, path) => {
     checkItems(
       value,
@@ -490,7 +475,7 @@ export const checkRunStepDeltaStepDetailsToolCallsCodeObjectCodeInterpreterOutpu
   };
 
 /**
- * Typed representation of the `RunStepDeltaStepDetailsToolCallsCodeOutputImageObject` API schema.
+ * Code interpreter image output
  */
 export interface RunStepDeltaStepDetailsToolCallsCodeOutputImageObject {
   /**
@@ -501,9 +486,6 @@ export interface RunStepDeltaStepDetailsToolCallsCodeOutputImageObject {
    * Always `image`.
    */
   type: "image";
-  /**
-   * Optional object value serialized in the `image` wire field.
-   */
   image?: {
     /**
      * The [file](https://developers.openai.com/api/reference/resources/files) ID of the image.
@@ -520,7 +502,6 @@ export const checkRunStepDeltaStepDetailsToolCallsCodeOutputImageObject: Respons
   path,
 ) => {
   requireFields(value, path, ["index", "type"]);
-  checkEnum(value, path, "type", ["image"]);
 };
 
 /**
@@ -548,11 +529,10 @@ export const checkRunStepDeltaStepDetailsToolCallsCodeOutputLogsObject: Response
   path,
 ) => {
   requireFields(value, path, ["index", "type"]);
-  checkEnum(value, path, "type", ["logs"]);
 };
 
 /**
- * Typed representation of the `RunStepDeltaStepDetailsToolCallsFileSearchObject` API schema.
+ * File search tool call
  */
 export interface RunStepDeltaStepDetailsToolCallsFileSearchObject {
   /**
@@ -580,11 +560,10 @@ export const checkRunStepDeltaStepDetailsToolCallsFileSearchObject: ResponseChec
   path,
 ) => {
   requireFields(value, path, ["index", "type", "file_search"]);
-  checkEnum(value, path, "type", ["file_search"]);
 };
 
 /**
- * Typed representation of the `RunStepDeltaStepDetailsToolCallsFunctionObject` API schema.
+ * Function tool call
  */
 export interface RunStepDeltaStepDetailsToolCallsFunctionObject {
   /**
@@ -611,9 +590,6 @@ export interface RunStepDeltaStepDetailsToolCallsFunctionObject {
      * The arguments passed to the function.
      */
     arguments?: string;
-    /**
-     * Optional `string` value serialized in the `output` wire field.
-     */
     output?: string | null;
     [key: string]: any;
   };
@@ -623,7 +599,6 @@ export interface RunStepDeltaStepDetailsToolCallsFunctionObject {
 /** Checks a {@link RunStepDeltaStepDetailsToolCallsFunctionObject} as the API sent it. */
 export const checkRunStepDeltaStepDetailsToolCallsFunctionObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["index", "type"]);
-  checkEnum(value, path, "type", ["function"]);
 };
 
 /**
@@ -644,7 +619,6 @@ export interface RunStepDeltaStepDetailsToolCallsObject {
 /** Checks a {@link RunStepDeltaStepDetailsToolCallsObject} as the API sent it. */
 export const checkRunStepDeltaStepDetailsToolCallsObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["tool_calls"]);
   checkItems(value, path, "tool_calls", checkRunStepDeltaStepDetailsToolCallsObjectToolCallsItem);
 };
 
@@ -686,9 +660,6 @@ export interface RunStepDetailsMessageCreationObject {
    * Always `message_creation`.
    */
   type: "message_creation";
-  /**
-   * Required object value serialized in the `message_creation` wire field.
-   */
   messageCreation: {
     /**
      * The ID of the message that was created by this run step.
@@ -702,7 +673,6 @@ export interface RunStepDetailsMessageCreationObject {
 /** Checks a {@link RunStepDetailsMessageCreationObject} as the API sent it. */
 export const checkRunStepDetailsMessageCreationObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "message_creation"]);
-  checkEnum(value, path, "type", ["message_creation"]);
   checkField(value, path, "message_creation", (value, path) => {
     requireFields(value, path, ["message_id"]);
   });

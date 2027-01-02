@@ -20,6 +20,7 @@ export const wireResponsesBetaFunction: Record<string, WireSchema | WireType> = 
         "BetaInputTextContentParam",
         "BetaInputImageContentParamAutoParam",
         "BetaInputFileContentParam",
+        "BetaResponsesFunctionCallOutputItemParamOutputItemInputAudio",
       ],
     },
     caller: { wire: "caller", type: "BetaToolCallCallerParam" },
@@ -82,7 +83,12 @@ export const wireResponsesBetaFunction: Record<string, WireSchema | WireType> = 
     caller: { wire: "caller", type: "BetaToolCallCallerParam" },
     output: {
       wire: "output",
-      type: ["BetaInputTextContent", "BetaInputImageContent", "BetaInputFileContent"],
+      type: [
+        "BetaInputTextContent",
+        "BetaInputImageContent",
+        "BetaInputFileContent",
+        "BetaToolAudioContent",
+      ],
     },
     createdBy: { wire: "created_by" },
   },
@@ -123,13 +129,19 @@ export const wireResponsesBetaFunction: Record<string, WireSchema | WireType> = 
     caller: { wire: "caller", type: "BetaToolCallCallerParam" },
     output: {
       wire: "output",
-      type: ["BetaInputTextContent", "BetaInputImageContent", "BetaInputFileContent"],
+      type: [
+        "BetaInputTextContent",
+        "BetaInputImageContent",
+        "BetaInputFileContent",
+        "BetaToolAudioContent",
+      ],
     },
   },
   BetaFunctionAndCustomToolCallOutput: [
     "BetaInputTextContent",
     "BetaInputImageContent",
     "BetaInputFileContent",
+    "BetaToolAudioContent",
   ],
   BetaFunctionShellCallOutputOutcomeParam: "BetaFunctionShellCallOutputExitOutcomeParam",
   BetaFunctionCallOutputItemParamOutputItem: [

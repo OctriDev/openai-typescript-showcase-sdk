@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -38,7 +38,6 @@ export interface BetaResponseImageGenCallCompletedEvent {
 export const checkBetaResponseImageGenCallCompletedEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.image_generation_call.completed"]);
 };
 
 /**
@@ -72,7 +71,6 @@ export interface BetaResponseImageGenCallGeneratingEvent {
 export const checkBetaResponseImageGenCallGeneratingEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.image_generation_call.generating"]);
 };
 
 /**
@@ -106,7 +104,6 @@ export interface BetaResponseImageGenCallInProgressEvent {
 export const checkBetaResponseImageGenCallInProgressEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.image_generation_call.in_progress"]);
 };
 
 /**
@@ -171,5 +168,4 @@ export const checkBetaResponseImageGenCallPartialImageEvent: ResponseCheck = (va
     "partial_image_b64",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.image_generation_call.partial_image"]);
 };

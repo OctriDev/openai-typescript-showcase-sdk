@@ -317,7 +317,9 @@ export interface RealtimeClientEventResponseCreate {
  *
  * When the server receives a `session.update`, it will respond
  * with a `session.updated` event showing the full, effective configuration.
- * Only the fields that are present in the `session.update` are updated. To clear a field like
+ * Omitted fields generally keep their current values. Switching a transcription
+ * session to `gpt-live-transcribe` disables voice activity detection
+ * even if you omit `audio.input.turn_detection`. To clear a field like
  * `instructions`, pass an empty string. To clear a field like `tools`, pass an empty array.
  * To clear a field like `turn_detection`, pass `null`.
  *
@@ -329,6 +331,23 @@ export interface RealtimeClientEventResponseCreate {
  *
  * For a transcription session, use `"type":"transcription"` inside `session`.
  * Omitting `audio.input.noise_reduction` from an update leaves its current setting unchanged.
+ *
+ * This event sets an English language hint for live transcription and disables voice activity detection.
+ *
+ * ```json
+ * {
+ *   "type": "session.update",
+ *   "session": {
+ *     "type": "transcription",
+ *     "audio": {
+ *       "input": {
+ *         "transcription": {"model": "gpt-live-transcribe", "languages": ["en"]},
+ *         "turn_detection": null
+ *       }
+ *     }
+ *   }
+ * }
+ * ```
  */
 export interface RealtimeClientEventSessionUpdate {
   /**
@@ -363,7 +382,11 @@ export type RealtimeClientEventSessionUpdateSession =
   | UnknownRealtimeClientEventSessionUpdateSession;
 
 /**
- * Send this event to update a transcription session.
+ * The flat event below is shown for historical reference. The current Realtime
+ * WebSocket API rejects `transcription_session.update`. Send `session.update`
+ * with `session.type` set to `transcription`. Place `transcription` and
+ * `turn_detection` under `session.audio.input`. For live transcription with
+ * `gpt-live-transcribe`, set `turn_detection` to `null`.
  */
 export interface RealtimeClientEventTranscriptionSessionUpdate {
   /**
@@ -373,7 +396,7 @@ export interface RealtimeClientEventTranscriptionSessionUpdate {
   /**
    * The event type, must be `transcription_session.update`.
    */
-  type: "transcription_session.update" | (string & {});
+  type: "transcription_session.update";
   /**
    * Realtime transcription session object configuration.
    */

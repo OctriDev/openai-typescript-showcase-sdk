@@ -5,7 +5,7 @@ import type { BetaAgentTag } from "./responses-beta-agent";
 
 import type { BetaOutputContent } from "./responses-beta-output";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -57,7 +57,6 @@ export const checkBetaResponseContentPartAddedEvent: ResponseCheck = (value, pat
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.content_part.added"]);
   checkField(value, path, "part", checkBetaOutputContent);
 };
 
@@ -107,6 +106,5 @@ export const checkBetaResponseContentPartDoneEvent: ResponseCheck = (value, path
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.content_part.done"]);
   checkField(value, path, "part", checkBetaOutputContent);
 };

@@ -37,6 +37,12 @@ export const wireRealtimeRealtime: Record<string, WireSchema | WireType> = {
     serverLabel: { wire: "server_label" },
     approvalRequestId: { wire: "approval_request_id" },
   },
+  RealtimeConnectDocumentationParams: {
+    callId: { wire: "call_id" },
+  },
+  RealtimeConnectParams: {
+    callId: { wire: "call_id" },
+  },
   RealtimeMCPApprovalResponse: {
     ["type"]: { wire: "type", is: "mcp_approval_response" },
     approvalRequestId: { wire: "approval_request_id" },
@@ -70,53 +76,6 @@ export const wireRealtimeRealtime: Record<string, WireSchema | WireType> = {
     "RealtimeSessionCreateResponseGA",
     "RealtimeTranscriptionSessionCreateResponseGA",
   ],
-  RealtimeResponse: {
-    statusDetails: { wire: "status_details" },
-    output: { wire: "output", type: "RealtimeConversationItem" },
-    usage: {
-      wire: "usage",
-      fields: {
-        totalTokens: { wire: "total_tokens" },
-        inputTokens: { wire: "input_tokens" },
-        outputTokens: { wire: "output_tokens" },
-        inputTokenDetails: {
-          wire: "input_token_details",
-          fields: {
-            cachedTokens: { wire: "cached_tokens" },
-            textTokens: { wire: "text_tokens" },
-            imageTokens: { wire: "image_tokens" },
-            audioTokens: { wire: "audio_tokens" },
-            cachedTokensDetails: {
-              wire: "cached_tokens_details",
-              fields: {
-                textTokens: { wire: "text_tokens" },
-                imageTokens: { wire: "image_tokens" },
-                audioTokens: { wire: "audio_tokens" },
-              },
-            },
-          },
-        },
-        outputTokenDetails: {
-          wire: "output_token_details",
-          fields: { textTokens: { wire: "text_tokens" }, audioTokens: { wire: "audio_tokens" } },
-        },
-      },
-    },
-    conversationId: { wire: "conversation_id" },
-    outputModalities: { wire: "output_modalities" },
-    maxOutputTokens: { wire: "max_output_tokens" },
-  },
-  RealtimeResponseCreateParams: {
-    outputModalities: { wire: "output_modalities" },
-    tools: { wire: "tools", type: "RealtimeResponseCreateParamsToolsItem" },
-    toolChoice: { wire: "tool_choice", type: "RealtimeResponseCreateParamsToolChoice" },
-    parallelToolCalls: { wire: "parallel_tool_calls" },
-    maxOutputTokens: { wire: "max_output_tokens" },
-    prompt: { wire: "prompt", type: "Prompt" },
-    input: { wire: "input", type: "RealtimeConversationItem" },
-  },
-  RealtimeResponseCreateParamsToolsItem: "MCPTool",
-  RealtimeResponseCreateParamsToolChoice: "ToolChoiceMCP",
   RealtimeTranscriptionSessionCreateRequestGA: {
     ["type"]: { wire: "type", is: "transcription" },
     audio: {
@@ -206,6 +165,77 @@ export const wireRealtimeRealtime: Record<string, WireSchema | WireType> = {
     "RealtimeMCPToolCall",
     "RealtimeMCPApprovalRequest",
   ],
+  RealtimeResponse: {
+    statusDetails: { wire: "status_details" },
+    output: { wire: "output", type: "RealtimeConversationItem" },
+    usage: {
+      wire: "usage",
+      fields: {
+        totalTokens: { wire: "total_tokens" },
+        inputTokens: { wire: "input_tokens" },
+        outputTokens: { wire: "output_tokens" },
+        inputTokenDetails: {
+          wire: "input_token_details",
+          fields: {
+            cachedTokens: { wire: "cached_tokens" },
+            textTokens: { wire: "text_tokens" },
+            imageTokens: { wire: "image_tokens" },
+            audioTokens: { wire: "audio_tokens" },
+            cachedTokensDetails: {
+              wire: "cached_tokens_details",
+              fields: {
+                textTokens: { wire: "text_tokens" },
+                imageTokens: { wire: "image_tokens" },
+                audioTokens: { wire: "audio_tokens" },
+              },
+            },
+          },
+        },
+        outputTokenDetails: {
+          wire: "output_token_details",
+          fields: { textTokens: { wire: "text_tokens" }, audioTokens: { wire: "audio_tokens" } },
+        },
+      },
+    },
+    conversationId: { wire: "conversation_id" },
+    outputModalities: { wire: "output_modalities" },
+    maxOutputTokens: { wire: "max_output_tokens" },
+  },
+  RealtimeResponseCreateParams: {
+    outputModalities: { wire: "output_modalities" },
+    tools: { wire: "tools", type: "RealtimeResponseCreateParamsToolsItem" },
+    toolChoice: { wire: "tool_choice", type: "RealtimeResponseCreateParamsToolChoice" },
+    parallelToolCalls: { wire: "parallel_tool_calls" },
+    maxOutputTokens: { wire: "max_output_tokens" },
+    prompt: { wire: "prompt", type: "Prompt" },
+    input: { wire: "input", type: "RealtimeResponseInputItem" },
+  },
+  RealtimeResponseInputMessage: {
+    ["type"]: { wire: "type", is: "message" },
+    content: { wire: "content", type: "RealtimeResponseInputImage" },
+  },
+  RealtimeResponseInputImage: {
+    ["type"]: { wire: "type", is: "input_image" },
+    imageUrl: { wire: "image_url" },
+  },
+  RealtimeResponseInputFunctionCall: {
+    ["type"]: { wire: "type", is: "function_call" },
+    callId: { wire: "call_id" },
+  },
+  RealtimeResponseInputFunctionCallOutput: {
+    ["type"]: { wire: "type", is: "function_call_output" },
+    callId: { wire: "call_id" },
+  },
+  RealtimeResponseInputMessageUser: {
+    content: { wire: "content", type: "RealtimeResponseInputImage" },
+  },
+  RealtimeResponseInputItem: [
+    "RealtimeResponseInputMessage",
+    "RealtimeResponseInputFunctionCall",
+    "RealtimeResponseInputFunctionCallOutput",
+  ],
+  RealtimeResponseCreateParamsToolsItem: "MCPTool",
+  RealtimeResponseCreateParamsToolChoice: "ToolChoiceMCP",
   RealtimeClientEventConversationItemCreate: {
     eventId: { wire: "event_id" },
     ["type"]: { wire: "type", is: "conversation.item.create" },

@@ -9,7 +9,6 @@ import type {
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   hasUnknownTag,
   requireFields,
@@ -24,13 +23,7 @@ import {
  * A text content.
  */
 export interface BetaTextContent {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "text";
-  /**
-   * Required `string` value serialized in the `text` wire field.
-   */
   text: string;
   [key: string]: any;
 }
@@ -38,7 +31,6 @@ export interface BetaTextContent {
 /** Checks a {@link BetaTextContent} as the API sent it. */
 export const checkBetaTextContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["text"]);
 };
 
 /**
@@ -92,9 +84,6 @@ export interface BetaTextResponseFormatJsonSchema {
    * Learn how to build JSON schemas [here](https://json-schema.org/).
    */
   schema: BetaResponseFormatJsonSchemaSchema;
-  /**
-   * Optional `boolean` value serialized in the `strict` wire field.
-   */
   strict?: boolean | null;
   [key: string]: any;
 }
@@ -102,5 +91,4 @@ export interface BetaTextResponseFormatJsonSchema {
 /** Checks a {@link BetaTextResponseFormatJsonSchema} as the API sent it. */
 export const checkBetaTextResponseFormatJsonSchema: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "schema", "name"]);
-  checkEnum(value, path, "type", ["json_schema"]);
 };

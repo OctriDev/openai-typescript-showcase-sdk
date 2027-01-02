@@ -26,10 +26,10 @@ export interface WebhookBatchCompleted {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `batch.completed`.
    */
-  type: "batch.completed" | (string & {});
+  type: "batch.completed";
   [key: string]: any;
 }

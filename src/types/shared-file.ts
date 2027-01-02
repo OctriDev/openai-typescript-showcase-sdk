@@ -3,13 +3,13 @@
 
 import type { Filters } from "./shared-annotation";
 
-import type { RankingOptions, VectorStoreFileAttributes } from "./shared-http-error";
+import type { RankingOptions, VectorStoreFileAttributes } from "./shared-mcp-protocol-error";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkFilters } from "./shared-annotation";
 
-import { checkRankingOptions } from "./shared-http-error";
+import { checkRankingOptions } from "./shared-mcp-protocol-error";
 
 /**
  * A citation to a file.
@@ -37,7 +37,6 @@ export interface FileCitationBody {
 /** Checks a {@link FileCitationBody} as the API sent it. */
 export const checkFileCitationBody: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "file_id", "index", "filename"]);
-  checkEnum(value, path, "type", ["file_citation"]);
 };
 
 export type FileDetailEnum = "auto" | "low" | "high" | (string & {});
@@ -49,7 +48,7 @@ export interface FileExpirationAfter {
   /**
    * Anchor timestamp after which the expiration policy applies. Supported anchors: `created_at`.
    */
-  anchor: "created_at" | (string & {});
+  anchor: "created_at";
   /**
    * The number of seconds after the anchor time that the file will expire. Must be between 3600 (1 hour) and 2592000 (30 days).
    */
@@ -81,7 +80,6 @@ export interface FilePath {
 /** Checks a {@link FilePath} as the API sent it. */
 export const checkFilePath: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "file_id", "index"]);
-  checkEnum(value, path, "type", ["file_path"]);
 };
 
 /**
@@ -104,9 +102,6 @@ export interface FileSearchTool {
    * Ranking options for search.
    */
   rankingOptions?: RankingOptions;
-  /**
-   * Optional API value serialized in the `filters` wire field.
-   */
   filters?: Filters | null;
   [key: string]: any;
 }
@@ -114,7 +109,6 @@ export interface FileSearchTool {
 /** Checks a {@link FileSearchTool} as the API sent it. */
 export const checkFileSearchTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "vector_store_ids"]);
-  checkEnum(value, path, "type", ["file_search"]);
   checkField(value, path, "ranking_options", checkRankingOptions);
   checkField(value, path, "filters", checkFilters);
 };
@@ -179,5 +173,4 @@ export interface FileSearchToolCall {
 /** Checks a {@link FileSearchToolCall} as the API sent it. */
 export const checkFileSearchToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "status", "queries"]);
-  checkEnum(value, path, "type", ["file_search_call"]);
 };

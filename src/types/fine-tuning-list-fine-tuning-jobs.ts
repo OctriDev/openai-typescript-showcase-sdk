@@ -7,22 +7,10 @@ import { type ResponseCheck, checkItems, requireFields } from "../response-check
 
 import { checkFineTuningJob } from "./fine-tuning-shared";
 
-/**
- * Typed representation of the `ListPaginatedFineTuningJobsResponse` API schema.
- */
 export interface ListPaginatedFineTuningJobsResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: FineTuningJob[];
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
+  object: "list";
   [key: string]: any;
 }
 

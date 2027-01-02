@@ -3,6 +3,7 @@
 
 import {
   SdkCancelledError,
+  SdkError,
   SdkApiError,
   SdkErrorBody,
   SdkHttpError,
@@ -35,6 +36,7 @@ import {
   computeBackoff,
   coreTransport,
   encodeFiles,
+  explainRefusal,
   findRequestId,
   generateIdempotencyKey,
   generateSpanId,
@@ -46,6 +48,7 @@ import {
   mergeConfig,
   parseJsonIfValid,
   parseResponseBody,
+  retryDelay,
   sendFollowing,
   serializeBody,
   shouldRetryStatus,
@@ -55,13 +58,14 @@ import {
 } from "./client-transport";
 import { isPlainObject } from "./client-utils";
 import { errorBodyFits } from "./error-models";
+import { ERROR_STATUSES } from "./error-statuses";
 export * from "./client-types";
-export { sseText, unwrapStreamEvent, SseParser } from "./client-transport";
+export { holdsFile, sseText, unwrapStreamEvent, SseParser } from "./client-transport";
 const DEFAULT_RETRY: RetryConfig = {
   maxAttempts: 3,
   retryOn: [408, 425, 429, 500, 502, 503, 504],
   backoffMs: 500,
-  maxBackoffMs: 8000,
+  maxBackoffMs: 60000,
 };
 
 const DEFAULT_IDEMPOTENCY: Required<IdempotencyConfig> = {
@@ -222,7 +226,7 @@ function sanitizePii(value: unknown): unknown {
 }
 
 const DEFAULT_BASE_URL = "https://api.openai.com/v1";
-const DEFAULT_TIMEOUT_MS = 30000;
+const DEFAULT_TIMEOUT_MS = 600000;
 
 // The form fields an operation sends in brackets (`name[key]=value`), as their
 // encoding declares. Any other object in a form is sent as JSON.
@@ -230,6 +234,10 @@ const BRACKET_FORM_FIELDS: Readonly<Record<string, readonly string[]>> = Object.
   {},
   null,
 );
+
+// The media type an operation declares for a part of its form.
+const PART_TYPES: Readonly<Record<string, Readonly<Record<string, string>>>> =
+  Object.setPrototypeOf({ createRealtimeCall: { sdp: "application/sdp" } }, null);
 
 // A request to an operation that declares its own server goes there, unless the
 // consumer configured a base URL.
@@ -239,6 +247,10 @@ const OPERATION_SERVERS: Readonly<Record<string, string>> = Object.setPrototypeO
 // the field, the value that marks an error, and the field holding its code.
 const ERROR_ENVELOPES: Readonly<Record<string, readonly [string, unknown, string | null]>> =
   Object.setPrototypeOf({}, null);
+
+/** Whether a frame is an object that says what went wrong, instead of an event. */
+const isErrorFrame = (frame: unknown): boolean =>
+  isPlainObject(frame) && isPlainObject(frame.error);
 
 /** An `error` event the API does not declare. What came before it would otherwise look like the whole answer. */
 function streamError(text: string, status: number, headers: Record<string, string>): SdkApiError {
@@ -262,6 +274,19 @@ function streamError(text: string, status: number, headers: Record<string, strin
     findRequestId(headers),
     (code as string | undefined) ?? null,
   );
+}
+
+// A browser names itself, and asks the API first whether it may send this header.
+const USER_AGENT = (
+  globalThis as { navigator?: { userAgent?: string } }
+).navigator?.userAgent?.startsWith("Mozilla/")
+  ? null
+  : "octridev-openai/2.3.0";
+
+/** Names the package to the API, unless the caller names something else. */
+function nameClient(headers: Record<string, string>): void {
+  const named = Object.keys(headers).some((name) => name.toLowerCase() === "user-agent");
+  if (USER_AGENT !== null && !named) headers["User-Agent"] = USER_AGENT;
 }
 
 /**
@@ -559,9 +584,17 @@ function captureContext(): Record<string, unknown> {
 function decodeErrorBody(
   body: unknown,
   statusCode: number,
-  errors: Readonly<Record<string, string>> | undefined,
+  declared: string | Readonly<Record<string, string>> | undefined,
+  operationId: string,
 ): SdkErrorBody | null {
   const status = String(statusCode);
+  // One model for every status the operation declares, and for no other.
+  const errors =
+    typeof declared === "string"
+      ? Object.fromEntries(
+          (ERROR_STATUSES[operationId] ?? ["default"]).map((known) => [known, declared]),
+        )
+      : declared;
   const model = errors?.[status] ?? errors?.[`${status[0]}XX`] ?? errors?.default;
   if (model === undefined || body === null || typeof body !== "object") return null;
 
@@ -590,6 +623,7 @@ export async function sdkRequest<T>(options: SdkRequestOptions): Promise<SdkResp
   const path = foreign ? withoutCredentialQuery(options.path) : options.path;
 
   const [idempotencyHeader, idempotencyKey] = resolveIdempotencyKey(options, idempotency, method);
+  const mayRepeat = mayRepeatRequest(method, options.operationId, idempotencyKey);
 
   const trace = { traceId: generateTraceId(), spanId: generateSpanId() };
   const spanStart = new Date().toISOString();
@@ -604,6 +638,7 @@ export async function sdkRequest<T>(options: SdkRequestOptions): Promise<SdkResp
     const extraQuery: Record<string, string> = {};
     if (foreign) headers = withoutCredentialHeaders(headers);
     else await applyAuth(config, headers, extraQuery, options.operationId);
+    nameClient(headers);
     // For multipart, the runtime sets Content-Type (with the boundary) itself.
     // Only the encoder knows the boundary, so assigning the header here strips
     // it and every parser sees a body it cannot split.
@@ -614,7 +649,12 @@ export async function sdkRequest<T>(options: SdkRequestOptions): Promise<SdkResp
     if (propagateTrace) headers["traceparent"] = `00-${trace.traceId}-${trace.spanId}-01`;
 
     const url = buildUrl(baseUrl, path, options.query, extraQuery);
-    const body = serializeBody(content, contentType, BRACKET_FORM_FIELDS[options.operationId]);
+    const body = serializeBody(
+      content,
+      contentType,
+      BRACKET_FORM_FIELDS[options.operationId],
+      PART_TYPES[options.operationId],
+    );
     // A cancellation the caller raised before this attempt started never reaches
     // the transport at all.
     if (options.signal?.aborted) throw new SdkCancelledError(options.signal.reason);
@@ -656,25 +696,25 @@ export async function sdkRequest<T>(options: SdkRequestOptions): Promise<SdkResp
         return typed;
       }
 
-      if (
-        attempt < retry.maxAttempts &&
-        shouldRetryStatus(method, result.statusCode, retry.retryOn)
-      ) {
-        await sleep(
-          computeBackoff(retry, attempt, result.headers["retry-after"] ?? null),
-          options.signal,
-        );
-        continue;
-      }
-
       const httpError = SdkHttpError.forStatus(
         result.statusCode,
         "",
         result.data,
         result.headers,
         result.requestId,
-        decodeErrorBody(result.data, result.statusCode, options.errors),
+        decodeErrorBody(result.data, result.statusCode, options.errors, options.operationId),
       );
+      if (!foreign) explainRefusal(httpError, request);
+      if (
+        attempt < retry.maxAttempts &&
+        shouldRetryStatus(result.statusCode, retry.retryOn, mayRepeat)
+      ) {
+        const delay = retryDelay(retry, attempt, httpError.retryAfter);
+        if (delay !== null) {
+          await sleep(delay, options.signal);
+          continue;
+        }
+      }
       logSpan(options, config, trace, spanStart, "error");
       await logError(httpError, options, config, trace);
       addBreadcrumb({
@@ -705,11 +745,8 @@ export async function sdkRequest<T>(options: SdkRequestOptions): Promise<SdkResp
           : new SdkNetworkError(error);
 
       // See mayRepeatRequest: a failure with no response may not be blindly repeated.
-      if (
-        attempt < retry.maxAttempts &&
-        mayRepeatRequest(method, options.operationId, idempotencyKey)
-      ) {
-        await sleep(computeBackoff(retry, attempt, null), options.signal);
+      if (attempt < retry.maxAttempts && mayRepeat) {
+        await sleep(computeBackoff(retry, attempt), options.signal);
         continue;
       }
 
@@ -771,6 +808,7 @@ export async function* sdkStream<T = unknown>(
   const extraQuery: Record<string, string> = {};
   if (foreign) headers = withoutCredentialHeaders(headers);
   else await applyAuth(config, headers, extraQuery, options.operationId);
+  nameClient(headers);
   if (options.body !== undefined) {
     const contentType = options.contentType ?? "application/json";
     // See the non-streaming path: multipart's boundary comes from the encoder.
@@ -798,6 +836,7 @@ export async function* sdkStream<T = unknown>(
     contentType.includes("json") ? await encodeFiles(options.body) : options.body,
     contentType,
     BRACKET_FORM_FIELDS[options.operationId],
+    PART_TYPES[options.operationId],
   );
 
   // A cancellation the caller raised before the stream opened never reaches the
@@ -809,14 +848,16 @@ export async function* sdkStream<T = unknown>(
     const respHeaders = collectHeaders(response);
     const requestId = findRequestId(respHeaders);
     const errBody = await parseResponseBody(response, "auto").catch(() => null);
-    throw SdkHttpError.forStatus(
+    const httpError = SdkHttpError.forStatus(
       response.status,
       response.statusText,
       errBody,
       respHeaders,
       requestId,
-      decodeErrorBody(errBody, response.status, options.errors),
+      decodeErrorBody(errBody, response.status, options.errors, options.operationId),
     );
+    if (!foreign) explainRefusal(httpError, { url, headers });
+    throw httpError;
   }
   const streamHeaders = collectHeaders(response);
   if (answeredWithJson(options.format, streamHeaders)) {
@@ -875,11 +916,15 @@ export async function* sdkStream<T = unknown>(
     const trimmed = line.replace("\x1e", "").trim();
     if (trimmed === "") return null;
     if (trimmed === STREAM_DONE_SENTINEL) return null;
+    let data: unknown;
     try {
-      return { event: "message", data: JSON.parse(trimmed) as T, id: null, retry: null };
+      data = JSON.parse(trimmed);
     } catch (error) {
       throw new SdkStreamParseError(trimmed, error);
     }
+    if (options.errorFrames && isErrorFrame(data))
+      throw streamError(trimmed, response.status, streamHeaders);
+    return { event: "message", data: data as T, id: null, retry: null };
   };
 
   const decodeSseEvent = (frame: SdkStreamEvent<string>): SdkStreamEvent<T> => {
@@ -907,6 +952,8 @@ export async function* sdkStream<T = unknown>(
         parsed = raw;
       }
     }
+    if (options.errorFrames && isErrorFrame(parsed))
+      throw streamError(raw, response.status, streamHeaders);
     return { ...frame, data: parsed as T };
   };
 
@@ -974,6 +1021,9 @@ export async function* sdkStream<T = unknown>(
     // for both. A parse error is already typed and passes through untouched.
     if (error instanceof SdkStreamParseError) throw error;
     if (options.signal?.aborted) throw new SdkCancelledError(options.signal.reason);
+    // The connection ended before the reply did.
+    if (!(error instanceof SdkError))
+      throw new SdkNetworkError(error, findRequestId(streamHeaders));
     throw error;
   } finally {
     // Cancelling closes the connection, which an early `break` would leave open.

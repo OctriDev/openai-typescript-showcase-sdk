@@ -26,10 +26,10 @@ export interface WebhookBatchExpired {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `batch.expired`.
    */
-  type: "batch.expired" | (string & {});
+  type: "batch.expired";
   [key: string]: any;
 }

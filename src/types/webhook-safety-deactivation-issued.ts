@@ -12,7 +12,7 @@ export interface WebhookSafetyDeactivationIssued {
   /**
    * Always `event`.
    */
-  object: "event" | (string & {});
+  object: "event";
   /**
    * The Unix timestamp in seconds when the event was created.
    */
@@ -20,10 +20,7 @@ export interface WebhookSafetyDeactivationIssued {
   /**
    * Always `safety.deactivation_issued`.
    */
-  type: "safety.deactivation_issued" | (string & {});
-  /**
-   * Required object value serialized in the `data` wire field.
-   */
+  type: "safety.deactivation_issued";
   data: {
     /**
      * The safety case ID to pass to `GET /v1/safety/cases/{id}`.

@@ -7,7 +7,9 @@ import type {
   GcpExternalStorageProviderResponse,
 } from "./shared-annotation";
 
-import type { OciExternalStorageProviderResponse } from "./shared-http-error";
+import type { CustomEndpointProviderResponse } from "./shared-custom";
+
+import type { OciExternalStorageProviderResponse } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
@@ -23,39 +25,17 @@ import {
   checkGcpExternalStorageProviderResponse,
 } from "./shared-annotation";
 
-import { checkOciExternalStorageProviderResponse } from "./shared-http-error";
+import { checkCustomEndpointProviderResponse } from "./shared-custom";
 
-/**
- * Typed representation of the `ExternalStorageResponse` API schema.
- */
+import { checkOciExternalStorageProviderResponse } from "./shared-mcp-protocol-error";
+
 export interface ExternalStorageResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "organization.external_storage" | (string & {});
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
+  object: "organization.external_storage";
   id: string;
-  /**
-   * Required `string` value serialized in the `project_id` wire field.
-   */
   projectId: string;
-  /**
-   * Required API value serialized in the `provider` wire field.
-   */
   provider: ExternalStorageResponseProvider;
-  /**
-   * Required `string` value serialized in the `geography` wire field.
-   */
   geography: string;
-  /**
-   * Required enumerated value serialized in the `status` wire field.
-   */
   status: ExternalStorageStatus;
-  /**
-   * Required `unixtime`-formatted value serialized in the `created_at` wire field.
-   */
   createdAt: number;
   [key: string]: any;
 }
@@ -87,17 +67,19 @@ export type ExternalStorageResponseProvider =
   | AzureExternalStorageProviderResponse
   | GcpExternalStorageProviderResponse
   | OciExternalStorageProviderResponse
+  | CustomEndpointProviderResponse
   | UnknownExternalStorageResponseProvider;
 
 /** Checks a {@link ExternalStorageResponseProvider} as the API sent it. */
 export const checkExternalStorageResponseProvider: ResponseCheck = (value, path) => {
-  if (!hasUnknownTag(value, "type", ["aws", "azure", "gcp", "oci"])) {
+  if (!hasUnknownTag(value, "type", ["aws", "azure", "gcp", "oci", "custom_endpoint"])) {
     if (typeof value === "object") {
       checkFirstFit(value, path, [
         checkAwsExternalStorageProviderResponse,
         checkAzureExternalStorageProviderResponse,
         checkGcpExternalStorageProviderResponse,
         checkOciExternalStorageProviderResponse,
+        checkCustomEndpointProviderResponse,
       ]);
     }
   }

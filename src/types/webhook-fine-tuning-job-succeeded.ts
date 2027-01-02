@@ -26,10 +26,10 @@ export interface WebhookFineTuningJobSucceeded {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `fine_tuning.job.succeeded`.
    */
-  type: "fine_tuning.job.succeeded" | (string & {});
+  type: "fine_tuning.job.succeeded";
   [key: string]: any;
 }

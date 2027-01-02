@@ -9,7 +9,7 @@ export type WebhookAgentSessionActionRequired = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.session.action_required`.
    */
-  type: "agent.session.action_required" | (string & {});
+  type: "agent.session.action_required";
   data: AgentSessionActionRequiredPayloadResource;
   [key: string]: any;
 };

@@ -3,20 +3,28 @@
 
 import type { TokenUsageResource } from "./agents";
 
+import type { PromptCacheOptionsResource } from "./agents-prompt";
+
 import type { SessionTurnErrorResource } from "./agents-session-turn";
 
 import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
+
+import { checkPromptCacheOptionsResource } from "./agents-prompt";
 
 import { checkSessionTurnErrorResource } from "./agents-session-turn";
 
 import { checkTokenUsageResource } from "./agents";
 
-export type TurnObjectResource = "agent.session.turn" | (string & {});
+export type TurnObjectResource = "agent.session.turn";
 
 /**
  * The canonical public representation of a session turn.
  */
 export interface TurnResource {
+  /**
+   * Prompt cache lifetime selected when this turn started, including an inherited session TTL. Null when the turn used the model default or no TTL was recorded.
+   */
+  promptCacheOptions?: PromptCacheOptionsResource | null;
   /**
    * The ID of the turn.
    */
@@ -60,7 +68,9 @@ export interface TurnResource {
    */
   error: SessionTurnErrorResource | null;
   /**
-   * Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+   * Best-effort token usage for the turn, or null if unknown. A root turn includes usage from
+   * subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may
+   * change.
    */
   usage: TokenUsageResource | null;
 }
@@ -69,6 +79,7 @@ export interface TurnResource {
 export const checkTurnResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "session_id", "agent_id", "status", "created_at"]);
   nullWhenMissing(value, ["subagent_id", "started_at", "completed_at", "error", "usage"]);
+  checkField(value, path, "prompt_cache_options", checkPromptCacheOptionsResource);
   checkField(value, path, "error", checkSessionTurnErrorResource);
   checkField(value, path, "usage", checkTokenUsageResource);
 };

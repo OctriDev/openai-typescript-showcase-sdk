@@ -3,6 +3,8 @@
 
 import type { NoiseReductionType } from "./realtime";
 
+import type { RealtimeNoiseReductionStrength } from "./realtime-realtime";
+
 import type { RealtimeServerEventError } from "./realtime-realtime-server-event-shared";
 
 import { type ResponseCheck, checkField, requireFields } from "../response-checks";
@@ -109,7 +111,7 @@ export interface RealtimeTranslationClientSecretCreateRequest {
      * the `created_at` time of the client secret to produce an expiration timestamp. Only
      * `created_at` is currently supported.
      */
-    anchor?: "created_at" | (string & {});
+    anchor?: "created_at";
     /**
      * The number of seconds from the anchor point to the expiration. Select a value between `10` and `7200` (2 hours). This default to 600 seconds (10 minutes) if not specified.
      */
@@ -149,6 +151,11 @@ export const checkRealtimeTranslationClientSecretCreateResponse: ResponseCheck =
   requireFields(value, path, ["value", "expires_at", "session"]);
   checkField(value, path, "session", checkRealtimeTranslationSession);
 };
+
+export interface RealtimeTranslationConnectParams {
+  model: string;
+  [key: string]: any;
+}
 
 /**
  * A `RealtimeTranslationServerEvent` of a kind this SDK does not know, kept as received.
@@ -224,9 +231,6 @@ export interface RealtimeTranslationServerEventSessionInputTranscriptDelta {
    * Append-only source-language transcript text.
    */
   delta: string;
-  /**
-   * Optional `integer` value serialized in the `elapsed_ms` wire field.
-   */
   elapsedMs?: number | null;
   [key: string]: any;
 }
@@ -260,10 +264,7 @@ export interface RealtimeTranslationServerEventSessionOutputAudioDelta {
   /**
    * Audio encoding for `delta`.
    */
-  format?: "pcm16" | (string & {});
-  /**
-   * Optional `integer` value serialized in the `elapsed_ms` wire field.
-   */
+  format?: "pcm16";
   elapsedMs?: number | null;
   [key: string]: any;
 }
@@ -287,9 +288,6 @@ export interface RealtimeTranslationServerEventSessionOutputTranscriptDelta {
    * Append-only transcript text for the translated output audio.
    */
   delta: string;
-  /**
-   * Optional `integer` value serialized in the `elapsed_ms` wire field.
-   */
   elapsedMs?: number | null;
   [key: string]: any;
 }
@@ -326,7 +324,7 @@ export interface RealtimeTranslationSession {
   /**
    * The session type. Always `translation` for Realtime translation sessions.
    */
-  type: "translation" | (string & {});
+  type: "translation";
   /**
    * Expiration timestamp for the session, in seconds since epoch.
    */
@@ -340,9 +338,6 @@ export interface RealtimeTranslationSession {
    * Configuration for translation input and output audio.
    */
   audio: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
       /**
        * Optional source-language transcription. When configured, the server emits
@@ -366,13 +361,16 @@ export interface RealtimeTranslationSession {
          * microphones.
          */
         type: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
       } | null;
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * Target language for translated output audio and transcript deltas.
@@ -413,9 +411,6 @@ export interface RealtimeTranslationSessionCreateRequest {
    * Configuration for translation input and output audio.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
       /**
        * Optional source-language transcription. When configured, the server emits
@@ -439,13 +434,16 @@ export interface RealtimeTranslationSessionCreateRequest {
          * microphones.
          */
         type: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
       } | null;
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * Target language for translated output audio and transcript deltas.
@@ -466,9 +464,6 @@ export interface RealtimeTranslationSessionUpdateRequest {
    * Configuration for translation input and output audio.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
       /**
        * Optional source-language transcription. When configured, the server emits
@@ -492,13 +487,16 @@ export interface RealtimeTranslationSessionUpdateRequest {
          * microphones.
          */
         type: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
       } | null;
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * Target language for translated output audio and transcript deltas.

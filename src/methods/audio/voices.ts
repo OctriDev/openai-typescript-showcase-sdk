@@ -2,54 +2,135 @@
 // This file is machine-generated from your OpenAPI spec.
 
 import { ErrorResponse } from "../../types/shared-error";
-import { CreateVoiceRequest, VoiceResource, checkVoiceResource } from "../../types/audio";
+import {
+  CreateVoicePromptRequest,
+  CreateVoiceRequest,
+  VoiceDeletedResource,
+  VoiceResource,
+  checkVoiceDeletedResource,
+  checkVoiceResource,
+} from "../../types/audio";
 import { checkResponse } from "../../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../../client";
-import { fromWire, sdkDecode, sdkPromise, sdkRequest, sdkResource, toWire } from "../../client";
+import {
+  encodePathSegment,
+  fromWire,
+  holdsFile,
+  sdkDecode,
+  sdkPromise,
+  sdkRequest,
+  sdkResource,
+  toWire,
+} from "../../client";
 
 export type CreateVoiceError = ErrorResponse;
 
+export interface CreateVoiceParams {
+  body: CreateVoicePromptRequest | CreateVoiceRequest;
+  contentType?: "application/json" | "multipart/form-data";
+}
+
 /**
- * Creates a custom voice for audio output from an audio sample and a previously uploaded consent
- * recording. Send `name`, `audio_sample`, and `consent` as multipart form data; `type` defaults to
- * `audio_sample` when omitted. Custom voices are limited to eligible customers.
+ * Creates a custom voice from a text prompt or from a consent recording and an audio sample. Choose
+ * `type: "prompt"` for prompt-based creation or `type: "audio_sample"` to provide an audio file and
+ * consent recording ID; the latter type defaults to `audio_sample` when omitted. Prompt-created
+ * voices are supported only in Live, and the response does not include preview audio.
  *
- * Create a custom voice you can use for audio output (for example, in Text-to-Speech and the
- * Realtime API). This requires an audio sample and a previously uploaded consent recording. Send
- * `name`, `audio_sample`, and the `consent` recording ID as multipart form data. The optional
- * `type` defaults to `audio_sample`. Returns the saved voice's metadata. See the [custom voices
- * guide](https://developers.openai.com/api/docs/guides/text-to-speech#custom-voices) for
- * requirements and best practices. Custom voices are limited to eligible customers.
+ * Creates a voice from a text prompt or from a consent recording and an audio sample. For
+ * prompt-based creation, send `type: "prompt"` with a `name` and `prompt` as JSON or multipart form
+ * data. For creation from an audio sample, send `type: "audio_sample"` with a `name`,
+ * `audio_sample`, and `consent` recording ID as multipart form data. The type defaults to
+ * `audio_sample` when omitted. Returns the saved voice's metadata. Voices created from text prompts
+ * are supported only in Live, not in Realtime or the speech endpoint. The response does not include
+ * preview audio.
+ *
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export function createVoice(
   config: ClientConfig,
-  body: CreateVoiceRequest,
+  { body, contentType }: CreateVoiceParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<VoiceResource>> {
   return sdkPromise(
-    () =>
-      sdkRequest<VoiceResource>({
+    async () => {
+      const bodyContentType =
+        contentType ??
+        (holdsFile(...Object.values(body)) ? "multipart/form-data" : "application/json");
+
+      return sdkRequest<VoiceResource>({
         method: "POST",
         path: `/audio/voices`,
         operationId: "createVoice",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
-        body: toWire(body, "CreateVoiceRequest"),
-        contentType: "multipart/form-data",
+        body:
+          bodyContentType === "application/json"
+            ? toWire(body as CreateVoicePromptRequest, "CreateVoicePromptRequest")
+            : bodyContentType === "multipart/form-data"
+              ? toWire(body as CreateVoiceRequest, "CreateVoiceRequest")
+              : body,
+        contentType: bodyContentType,
         config,
-      }),
-    (_resp) =>
+      });
+    },
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVoiceResource),
+              checkResponse(response.data, checkVoiceResource),
               "VoiceResource",
             ) as VoiceResource,
         ),
-        _resp.data,
+        response.data,
+      ),
+  );
+}
+
+export type DeleteVoiceError = ErrorResponse;
+
+export interface DeleteVoiceParams {
+  voiceId: string;
+}
+
+/**
+ * Deletes a voice created from a text prompt or an audio sample. Use `voice_id` to identify the
+ * voice, and ensure you have voice write permission and access to its project. Deleting a voice
+ * does not delete its consent recording; deleting an already deleted voice returns a 404.
+ *
+ * Deletes a voice created from a text prompt or an audio sample. Requires voice write permission
+ * and access to the voice's project. Access to voices created from recordings is limited to
+ * eligible customers. See the [custom voices
+ * guide](https://developers.openai.com/api/docs/guides/custom-voices). Deleting a voice does not
+ * delete its consent recording. Deleting an already deleted voice returns a 404 error.
+ *
+ * @param voiceId - The ID of the voice to delete.
+ */
+export function deleteVoice(
+  config: ClientConfig,
+  { voiceId }: DeleteVoiceParams,
+  requestOptions?: RequestOptions,
+): SdkPromise<SdkResource<VoiceDeletedResource>> {
+  return sdkPromise(
+    () =>
+      sdkRequest<VoiceDeletedResource>({
+        method: "DELETE",
+        path: `/audio/voices/${encodePathSegment(voiceId, "voice_id")}`,
+        operationId: "deleteVoice",
+        errors: "ErrorResponse",
+        responseDecoder: "json",
+        ...requestOptions,
+        config,
+      }),
+    (response) =>
+      sdkResource(
+        sdkDecode(response, () => checkResponse(response.data, checkVoiceDeletedResource)),
+        response.data,
       ),
   );
 }

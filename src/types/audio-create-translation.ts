@@ -3,22 +3,20 @@
 
 import type { TranscriptionSegment } from "./audio-shared";
 
-import { type ResponseCheck, checkFirstFit, checkItems, requireFields } from "../response-checks";
+import { type ResponseCheck, checkItems, requireFields } from "../response-checks";
 
 import { checkTranscriptionSegment } from "./audio-shared";
 
-/**
- * Typed representation of the `CreateTranslationRequest` API schema.
- */
 export interface CreateTranslationRequest {
   /**
-   * The audio file object (not file name) translate, in one of these formats: flac, mp3, mp4, mpeg,
-   * mpga, m4a, ogg, wav, or webm. The request must include enough format metadata for the file to
-   * be identified. We recommend an extension-bearing filename and an appropriate content type.
+   * The audio file to translate, in one of these formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg,
+   * wav, or webm. The request must include enough format metadata for the file to be identified. We
+   * recommend an extension-bearing filename and an appropriate content type.
    */
   file: Blob | File;
   /**
-   * ID of the model to use. Only `whisper-1` (which is powered by our open source Whisper V2 model) is currently available.
+   * This legacy endpoint accepts only `whisper-1` and is scheduled to shut down on February 26, 2027.
+   * For streaming translation, use `gpt-realtime-translate` on `/v1/realtime/translations`.
    *
    * @example "whisper-1"
    */
@@ -42,27 +40,7 @@ export interface CreateTranslationRequest {
   temperature?: number;
 }
 
-export type CreateTranslationResponse =
-  | CreateTranslationResponseJson
-  | CreateTranslationResponseVerboseJson;
-
-/** Checks a {@link CreateTranslationResponse} as the API sent it. */
-export const checkCreateTranslationResponse: ResponseCheck = (value, path) => {
-  if (typeof value === "object") {
-    checkFirstFit(value, path, [
-      checkCreateTranslationResponseJson,
-      checkCreateTranslationResponseVerboseJson,
-    ]);
-  }
-};
-
-/**
- * Typed representation of the `CreateTranslationResponseJson` API schema.
- */
 export interface CreateTranslationResponseJson {
-  /**
-   * Required `string` value serialized in the `text` wire field.
-   */
   text: string;
   [key: string]: any;
 }
@@ -72,9 +50,6 @@ export const checkCreateTranslationResponseJson: ResponseCheck = (value, path) =
   requireFields(value, path, ["text"]);
 };
 
-/**
- * Typed representation of the `CreateTranslationResponseVerboseJson` API schema.
- */
 export interface CreateTranslationResponseVerboseJson {
   /**
    * The language of the output translation (always `english`).

@@ -29,6 +29,34 @@ export interface CreateVoiceFromConsentRequest {
 }
 
 /**
+ * Creates a synthetic voice from a text description. Supports application/json or multipart/form-data.
+ */
+export interface CreateVoicePromptRequest {
+  /**
+   * Set to `prompt` to create a voice from a text description.
+   */
+  type: "prompt";
+  /**
+   * The name of the new voice.
+   */
+  name: string;
+  /**
+   * A description of the desired voice. Must not contain only whitespace.
+   */
+  prompt: string;
+  /**
+   * Optional text for the voice to speak during creation. If omitted, a script is generated from
+   * the prompt. Must not be blank after trimming whitespace; scripts that are too short are
+   * rejected.
+   */
+  scriptHint?: string;
+  /**
+   * The voice creation model to use. Defaults to `auto`.
+   */
+  model?: string;
+}
+
+/**
  * A `CreateVoiceRequest` of a kind this SDK does not know, kept as received.
  */
 export interface UnknownCreateVoiceRequest {
@@ -36,16 +64,19 @@ export interface UnknownCreateVoiceRequest {
   [key: string]: any;
 }
 
-export type CreateVoiceRequest = CreateVoiceFromConsentRequest | UnknownCreateVoiceRequest;
+export type CreateVoiceRequest =
+  | CreateVoiceFromConsentRequest
+  | CreateVoicePromptRequest
+  | UnknownCreateVoiceRequest;
 
 /**
- * A custom voice that can be used for audio output.
+ * A custom voice that can be used for audio output. Voices created from text prompts are supported only in Live.
  */
 export interface VoiceResource {
   /**
    * The object type, which is always `audio.voice`.
    */
-  object: "audio.voice" | (string & {});
+  object: "audio.voice";
   /**
    * The voice identifier, which can be referenced in API endpoints.
    */
@@ -53,7 +84,12 @@ export interface VoiceResource {
   /**
    * How the voice was created.
    */
-  type: "audio_sample" | (string & {});
+  type: "audio_sample" | "prompt" | (string & {});
+  /**
+   * The original text prompt used to create the voice. Present for prompt-generated voices with a
+   * stored prompt; omitted for audio-sample voices and older voices without a stored prompt.
+   */
+  prompt?: string;
   /**
    * The name of the voice.
    */

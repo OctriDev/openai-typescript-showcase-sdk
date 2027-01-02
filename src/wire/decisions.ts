@@ -9,6 +9,7 @@ export const wireDecisions: Record<string, WireSchema | WireType> = {
     inputTokens: { wire: "input_tokens" },
     inputCachedTokens: { wire: "input_cached_tokens" },
     inputCacheWriteTokens: { wire: "input_cache_write_tokens" },
+    inputCacheWrite30mTokens: { wire: "input_cache_write_30m_tokens" },
     inputCacheWrite12hTokens: { wire: "input_cache_write_12h_tokens" },
     inputUncachedTokens: { wire: "input_uncached_tokens" },
     outputTokens: { wire: "output_tokens" },
@@ -46,8 +47,17 @@ export const wireDecisions: Record<string, WireSchema | WireType> = {
     promptCacheBreakpoint: { wire: "prompt_cache_breakpoint" },
     ["type"]: { wire: "type", is: "input_image" },
   },
-  DecisionInputMessage: {
+  DecisionInputUserMessage: {
     content: { wire: "content", type: "DecisionInputContent" },
+  },
+  DecisionInputDeveloperMessage: {
+    content: { wire: "content", type: "DecisionInputDeveloperContent" },
+  },
+  DecisionInputSystemMessage: {
+    content: { wire: "content", type: "DecisionInputDeveloperContent" },
+  },
+  DecisionInputMessage: {
+    content: { wire: "content", type: ["DecisionInputText", "DecisionInputImage"] },
     ["type"]: { wire: "type", is: "message" },
   },
   DecisionInputFunctionCall: {
@@ -68,8 +78,25 @@ export const wireDecisions: Record<string, WireSchema | WireType> = {
     output: { wire: "output", type: "DecisionInputToolOutputContent" },
     ["type"]: { wire: "type", is: "custom_tool_call_output" },
   },
+  DecisionQuestionInputImage: {
+    imageUrl: { wire: "image_url" },
+    ["type"]: { wire: "type", is: "input_image" },
+  },
+  QuestionParamPredicate: {
+    ["type"]: { wire: "type", is: "predicate" },
+    instructions: { wire: "instructions", type: "DecisionQuestionInputImage" },
+  },
+  QuestionParamChoice: {
+    ["type"]: { wire: "type", is: "choice" },
+    instructions: { wire: "instructions", type: "DecisionQuestionInputImage" },
+  },
+  QuestionParamScore: {
+    ["type"]: { wire: "type", is: "score" },
+    instructions: { wire: "instructions", type: "DecisionQuestionInputImage" },
+  },
   DecisionRequest: {
     input: { wire: "input", type: "DecisionInput" },
+    questions: { wire: "questions", type: "QuestionParam" },
     safetyIdentifier: { wire: "safety_identifier" },
     promptCacheKey: { wire: "prompt_cache_key" },
     promptCacheOptions: { wire: "prompt_cache_options" },
@@ -93,6 +120,8 @@ export const wireDecisions: Record<string, WireSchema | WireType> = {
   },
   DecisionInputContentParts: "DecisionInputContentPartsItem",
   DecisionInputContent: ["DecisionInputText", "DecisionInputImage"],
+  DecisionInputDeveloperContentParts: "DecisionInputText",
+  DecisionInputDeveloperContent: "DecisionInputText",
   DecisionInputToolOutputContentParts: "DecisionInputToolOutputContentPartsItem",
   DecisionInputToolOutputContent: ["DecisionInputText", "DecisionInputImage"],
   DecisionInput: [
@@ -102,6 +131,8 @@ export const wireDecisions: Record<string, WireSchema | WireType> = {
     "DecisionInputCustomToolCall",
     "DecisionInputCustomToolCallOutput",
   ],
+  DecisionQuestionInputPart: "DecisionQuestionInputImage",
+  QuestionParam: ["QuestionParamPredicate", "QuestionParamChoice", "QuestionParamScore"],
   DecisionInputContentPartsItem: ["DecisionInputText", "DecisionInputImage"],
   DecisionInputToolOutputContentPartsItem: ["DecisionInputText", "DecisionInputImage"],
   DecisionInputItem: [

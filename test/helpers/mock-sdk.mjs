@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+import { fromWire } from "../../dist/client.js";
 import { wireSchemas } from "../../dist/wire.js";
 
 const ROUTES_TEXT = readFileSync(new URL("../mock-routes.json", import.meta.url), "utf8");
@@ -181,9 +182,32 @@ export const argumentsFor = (route, mediaType = null) => {
   return values;
 };
 
+/**
+ * Writes an example with the names of the SDK, by its own map. A name of the
+ * document the map misses would go out unchanged and look right, so it fails here.
+ */
+export const namesFor = (renamed) => {
+  const names = new Set(renamed);
+  const check = (value) => {
+    if (Array.isArray(value)) value.forEach(check);
+    else if (value?.constructor === Object)
+      for (const [key, item] of Object.entries(value)) {
+        if (names.has(key)) throw new Error(`the SDK has no name of its own for ${key}`);
+        check(item);
+      }
+  };
+  return (value, type) => {
+    const argument = fromWire(value, type);
+    check(argument);
+    return argument;
+  };
+};
+
 // A file part goes out as a Blob: the SDK sends a string field as plain text,
-// and the mock refuses a file field that arrives without a filename.
+// and the mock refuses a file field that arrives without a filename. Elsewhere a
+// file is its base64 text, which the example is already.
 const withFileParts = (mode) => {
+  if (mode.encoderKind !== "multipart") return mode.example;
   const files = (mode.fields ?? []).filter((field) => field.partKind === "file");
   if (files.length === 0 || mode.example === null || typeof mode.example !== "object")
     return mode.example;
@@ -313,7 +337,8 @@ export const matchesPagedExpected = (actual, expected, echoed = new Set()) => {
   // bucket listing puts `folders` before `objects`. An envelope stating an
   // empty page is matched by yielding nothing. Reading that as a failure would
   // mark every endpoint whose authored example carries no rows as broken.
-  return Object.values(expected)
+  // A reply can also be the list itself.
+  return [expected, ...Object.values(expected)]
     .filter((value) => Array.isArray(value))
     .some((results) =>
       results.length === 0

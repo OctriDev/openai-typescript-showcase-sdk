@@ -7,21 +7,21 @@ import type { AssistantsApiResponseFormatOption } from "./assistants-assistants"
 
 import type { FileSearchRankingOptions } from "./assistants-file";
 
-import type { MessageStreamEvent } from "./assistants-message-object";
+import type { MessageStreamEvent } from "./assistants-message-request-content-text-object";
 
-import type { RunStepStreamEvent } from "./assistants-run-step-details-tool-calls-code-object";
-
-import type { RunStreamEvent } from "./assistants-run-stream-event";
+import type {
+  RunStepStreamEvent,
+  RunStreamEvent,
+} from "./assistants-run-step-details-tool-calls-code-object";
 
 import type { ThreadStreamEvent } from "./assistants-thread";
 
 import type { FunctionObject } from "./shared-function-shared";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -38,11 +38,12 @@ import { checkFileSearchRankingOptions } from "./assistants-file";
 
 import { checkFunctionObject } from "./shared-function-shared";
 
-import { checkMessageStreamEvent } from "./assistants-message-object";
+import { checkMessageStreamEvent } from "./assistants-message-request-content-text-object";
 
-import { checkRunStepStreamEvent } from "./assistants-run-step-details-tool-calls-code-object";
-
-import { checkRunStreamEvent } from "./assistants-run-stream-event";
+import {
+  checkRunStepStreamEvent,
+  checkRunStreamEvent,
+} from "./assistants-run-step-details-tool-calls-code-object";
 
 import { checkThreadStreamEvent } from "./assistants-thread";
 
@@ -57,18 +58,12 @@ export interface AssistantObject {
   /**
    * The object type, which is always `assistant`.
    */
-  object: "assistant" | (string & {});
+  object: "assistant";
   /**
    * The Unix timestamp (in seconds) for when the assistant was created.
    */
   createdAt: number;
-  /**
-   * Required API value serialized in the `name` wire field.
-   */
   name: string | null;
-  /**
-   * Required API value serialized in the `description` wire field.
-   */
   description: string | null;
   /**
    * ID of the model to use. You can use the [List
@@ -77,9 +72,6 @@ export interface AssistantObject {
    * overview](https://developers.openai.com/api/docs/models) for descriptions of them.
    */
   model: string;
-  /**
-   * Required API value serialized in the `instructions` wire field.
-   */
   instructions: string | null;
   /**
    * A list of tool enabled on the assistant. There can be a maximum of 128 tools per assistant. Tools can be of types `code_interpreter`, `file_search`, or `function`.
@@ -91,9 +83,6 @@ export interface AssistantObject {
    * `file_search` tool requires a list of vector store IDs.
    */
   toolResources?: {
-    /**
-     * Optional object value serialized in the `code_interpreter` wire field.
-     */
     codeInterpreter?: {
       /**
        * A list of [file](https://developers.openai.com/api/reference/resources/files) IDs made
@@ -103,9 +92,6 @@ export interface AssistantObject {
       fileIds?: string[];
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `file_search` wire field.
-     */
     fileSearch?: {
       /**
        * The ID of the [vector
@@ -120,23 +106,14 @@ export interface AssistantObject {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata: Metadata | null;
-  /**
-   * Optional API value serialized in the `temperature` wire field.
-   */
   temperature?: number | null;
-  /**
-   * Optional API value serialized in the `top_p` wire field.
-   */
   topP?: number | null;
-  /**
-   * Optional API value serialized in the `response_format` wire field.
-   */
   responseFormat?: AssistantsApiResponseFormatOption | null;
   [key: string]: any;
 }
@@ -261,7 +238,7 @@ export type AssistantSupportedModels =
   | (string & {});
 
 /**
- * Typed representation of the `AssistantToolsCode` API schema.
+ * Code interpreter tool
  */
 export interface AssistantToolsCode {
   /**
@@ -274,11 +251,10 @@ export interface AssistantToolsCode {
 /** Checks a {@link AssistantToolsCode} as the API sent it. */
 export const checkAssistantToolsCode: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["code_interpreter"]);
 };
 
 /**
- * Typed representation of the `AssistantToolsFileSearch` API schema.
+ * FileSearch tool
  */
 export interface AssistantToolsFileSearch {
   /**
@@ -313,14 +289,13 @@ export interface AssistantToolsFileSearch {
 /** Checks a {@link AssistantToolsFileSearch} as the API sent it. */
 export const checkAssistantToolsFileSearch: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["file_search"]);
   checkField(value, path, "file_search", (value, path) => {
     checkField(value, path, "ranking_options", checkFileSearchRankingOptions);
   });
 };
 
 /**
- * Typed representation of the `AssistantToolsFileSearchTypeOnly` API schema.
+ * FileSearch tool
  */
 export interface AssistantToolsFileSearchTypeOnly {
   /**
@@ -333,20 +308,16 @@ export interface AssistantToolsFileSearchTypeOnly {
 /** Checks a {@link AssistantToolsFileSearchTypeOnly} as the API sent it. */
 export const checkAssistantToolsFileSearchTypeOnly: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["file_search"]);
 };
 
 /**
- * Typed representation of the `AssistantToolsFunction` API schema.
+ * Function tool
  */
 export interface AssistantToolsFunction {
   /**
    * The type of tool being defined: `function`
    */
   type: "function";
-  /**
-   * Required object value serialized in the `function` wire field.
-   */
   function: FunctionObject;
   [key: string]: any;
 }
@@ -354,6 +325,5 @@ export interface AssistantToolsFunction {
 /** Checks a {@link AssistantToolsFunction} as the API sent it. */
 export const checkAssistantToolsFunction: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "function"]);
-  checkEnum(value, path, "type", ["function"]);
   checkField(value, path, "function", checkFunctionObject);
 };

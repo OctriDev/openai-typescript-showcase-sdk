@@ -3,15 +3,12 @@
 
 import type { FileExpirationAfter } from "./shared-file";
 
-import type { OpenAIFile } from "./shared-http-error";
+import type { OpenAIFile } from "./shared-mcp-protocol-error";
 
 import { type ResponseCheck, checkItems, requireFields } from "../response-checks";
 
-import { checkOpenAIFile } from "./shared-http-error";
+import { checkOpenAIFile } from "./shared-mcp-protocol-error";
 
-/**
- * Typed representation of the `ContainerFileListResource` API schema.
- */
 export interface ContainerFileListResource {
   /**
    * The type of object returned, must be 'list'.
@@ -43,7 +40,7 @@ export const checkContainerFileListResource: ResponseCheck = (value, path) => {
 };
 
 /**
- * Typed representation of the `ContainerFileResource` API schema.
+ * The container file object
  */
 export interface ContainerFileResource {
   /**
@@ -90,9 +87,6 @@ export const checkContainerFileResource: ResponseCheck = (value, path) => {
   ]);
 };
 
-/**
- * Typed representation of the `CreateContainerFileBody` API schema.
- */
 export interface CreateContainerFileBody {
   /**
    * Name of the file to create.
@@ -105,22 +99,17 @@ export interface CreateContainerFileBody {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `CreateFileRequest` API schema.
- */
 export interface CreateFileRequest {
   /**
    * The File object (not file name) to be uploaded.
    */
   file: Blob | File;
   /**
-   * The intended purpose of the uploaded file. One of:
-   * - `assistants`: Used in the Assistants API
-   * - `batch`: Used in the Batch API
-   * - `fine-tune`: Used for fine-tuning
-   * - `vision`: Images used for vision fine-tuning
-   * - `user_data`: Flexible file type for any purpose
-   * - `evals`: Used for eval data sets
+   * The intended purpose of the uploaded file. Use `user_data` for
+   * [file inputs](https://developers.openai.com/api/docs/guides/file-inputs) and `batch` for
+   * [Batch API](https://developers.openai.com/api/docs/guides/batch) input files.
+   *
+   * @example "user_data"
    */
   purpose: "assistants" | "batch" | "fine-tune" | "vision" | "user_data" | "evals" | (string & {});
   /**
@@ -129,21 +118,9 @@ export interface CreateFileRequest {
   expiresAfter?: FileExpirationAfter;
 }
 
-/**
- * Typed representation of the `DeleteFileResponse` API schema.
- */
 export interface DeleteFileResponse {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "file" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
+  object: "file";
   deleted: boolean;
   [key: string]: any;
 }
@@ -153,35 +130,20 @@ export const checkDeleteFileResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "deleted"]);
 };
 
-/**
- * Typed representation of the `ListFilesResponse` API schema.
- */
 export interface ListFilesResponse {
   /**
-   * Required `string` value serialized in the `object` wire field.
-   *
    * @example "list"
    */
   object: string;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: OpenAIFile[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "file-abc123"
    */
   firstId: string;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "file-abc456"
    */
   lastId: string;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }

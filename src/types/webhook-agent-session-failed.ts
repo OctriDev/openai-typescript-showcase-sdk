@@ -9,7 +9,7 @@ export type WebhookAgentSessionFailed = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.session.failed`.
    */
-  type: "agent.session.failed" | (string & {});
+  type: "agent.session.failed";
   data: AgentSessionEnvironmentPayloadResource;
   [key: string]: any;
 };

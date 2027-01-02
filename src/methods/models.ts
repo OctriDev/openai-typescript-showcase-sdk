@@ -9,56 +9,126 @@ import {
   checkListModelsResponse,
   checkModel,
 } from "../types/models";
-import { PermissionErrorResponse } from "../types/shared-permission";
 import { ErrorResponse } from "../types/shared-error";
+import { PermissionErrorResponse } from "../types/shared-permission";
 import { checkResponse } from "../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../client";
 import {
   encodePathSegment,
   fromWire,
+  queryValue,
   sdkDecode,
+  SdkPage,
   sdkPromise,
   sdkRequest,
   sdkResource,
 } from "../client";
+import { validateLength, validateRange } from "../validation";
 
-export type ListModelsError = PermissionErrorResponse;
+export type ListModelsError = ErrorResponse | PermissionErrorResponse;
 
-/**
- * Lists currently available models and basic information about each one, including its owner and
- * availability. Use the list to inspect model identifiers and ownership before selecting a model
- * for another request.
- *
- * Lists the currently available models, and provides basic information about each one such as the owner and availability.
- */
-export function listModels(
+export interface ListModelsParams {
+  limit?: number;
+  order?: "asc" | "desc" | (string & {});
+  after?: string;
+}
+
+function _listModels(
   config: ClientConfig,
+  { limit, order, after }: ListModelsParams = {},
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ListModelsResponse>> {
   return sdkPromise(
-    () =>
-      sdkRequest<ListModelsResponse>({
+    async () => {
+      if (limit !== undefined) {
+        validateRange("limit", limit, { min: 1, max: 10000 });
+      }
+
+      if (after !== undefined) {
+        validateLength("after", after, { min: 1 });
+      }
+
+      return sdkRequest<ListModelsResponse>({
         method: "GET",
         path: `/models`,
         operationId: "listModels",
-        errors: { "403": "PermissionErrorResponse" },
+        errors: { "400": "ErrorResponse", "403": "PermissionErrorResponse" },
         responseDecoder: "json",
         ...requestOptions,
+        query: {
+          limit: queryValue("limit", limit, "form", true),
+          order: queryValue("order", order, "form", true),
+          after: queryValue("after", after, "form", true),
+        },
         config,
-      }),
-    (_resp) =>
+      });
+    },
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListModelsResponse),
+              checkResponse(response.data, checkListModelsResponse),
               "ListModelsResponse",
             ) as ListModelsResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
+}
+
+/**
+ * Lists the models available to your organization. Use `limit` to control the number of results and
+ * `order` to sort by creation time; continue a listing with the previous page's `last_id` in
+ * `after` when `has_more` is true.
+ *
+ * Lists the models available to your organization.
+ *
+ * @param limit - Maximum number of models to return. Defaults to 10,000.
+ * @param order - Sort by creation time. Use `desc` for newest first (the
+ *   default) or `asc` for oldest first. Exact ties are ordered by model ID in the
+ *   same direction. Keep the same order when continuing.
+ * @param after - Pass the previous page's last_id to continue when has_more is
+ *   true. Each request uses the current catalog and permissions. If the model is
+ *   no longer visible, the request returns a 400 error. Omit after to restart from
+ *   the beginning.
+ */
+export async function* listModels(
+  config: ClientConfig,
+  params: ListModelsParams = {},
+  requestOptions?: RequestOptions,
+): AsyncGenerator<Model> {
+  let _cursor = params.after;
+  while (true) {
+    const _page = await _listModels(config, { ...params, after: _cursor }, requestOptions);
+    const _items = _page.data ?? [];
+    if (_items.length === 0) break;
+    for (const item of _items) yield item;
+    if (!_page.hasMore) break;
+
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
+    _cursor = _next;
+  }
+}
+
+export async function* listModelsPages(
+  config: ClientConfig,
+  params: ListModelsParams = {},
+  requestOptions?: RequestOptions,
+): AsyncGenerator<SdkPage<ListModelsResponse, Model>> {
+  let _cursor = params.after;
+  while (true) {
+    const _page = await _listModels(config, { ...params, after: _cursor }, requestOptions);
+    const _items = _page.data ?? [];
+    if (_items.length === 0) break;
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
+    yield new SdkPage(_page, _items, _hasMore);
+    if (!_hasMore || _next === null) break;
+    _cursor = _next;
+  }
 }
 
 export type RetrieveModelError = PermissionErrorResponse | ErrorResponse;
@@ -68,8 +138,7 @@ export interface RetrieveModelParams {
 }
 
 /**
- * Retrieves information about a specific model, including its owner and permissioning details. Use
- * the model identifier to look up the model before referencing it in other API requests.
+ * Retrieves information about a model, including its owner and permissioning. Use the `model` identifier to select the model whose details you need.
  *
  * Retrieves a model instance, providing basic information about the model such as the owner and permissioning.
  *
@@ -91,10 +160,13 @@ export function retrieveModel(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkModel), "Model") as Model),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkModel), "Model") as Model,
+        ),
+        response.data,
       ),
   );
 }
@@ -106,9 +178,7 @@ export interface DeleteModelParams {
 }
 
 /**
- * Deletes a fine-tuned model. The authenticated user must have the Owner role in the organization
- * and a credential that permits model deletion. Use `model` to identify the fine-tuned model to
- * remove.
+ * Deletes a fine-tuned model. Use the `model` identifier for the model to remove; deletion requires the Owner role in your organization and a credential that permits deletion.
  *
  * Delete a fine-tuned model. You must have the Owner role in your organization to delete a model.
  *
@@ -130,10 +200,10 @@ export function deleteModel(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteModelResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteModelResponse)),
+        response.data,
       ),
   );
 }
@@ -142,18 +212,26 @@ export class ModelsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists currently available models and basic information about each one, including its owner and
-   * availability. Use the list to inspect model identifiers and ownership before selecting a model
-   * for another request.
+   * Lists the models available to your organization. Use `limit` to control the number of results and
+   * `order` to sort by creation time; continue a listing with the previous page's `last_id` in
+   * `after` when `has_more` is true.
    *
-   * Lists the currently available models, and provides basic information about each one such as the owner and availability.
+   * Lists the models available to your organization.
    */
-  list(requestOptions?: RequestOptions): ReturnType<typeof listModels> {
-    return listModels(this._config, requestOptions);
+  list(
+    params: ListModelsParams = {},
+    requestOptions?: RequestOptions,
+  ): ReturnType<typeof listModels> {
+    return listModels(this._config, params, requestOptions);
+  }
+  listPages(
+    params: ListModelsParams = {},
+    requestOptions?: RequestOptions,
+  ): ReturnType<typeof listModelsPages> {
+    return listModelsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves information about a specific model, including its owner and permissioning details. Use
-   * the model identifier to look up the model before referencing it in other API requests.
+   * Retrieves information about a model, including its owner and permissioning. Use the `model` identifier to select the model whose details you need.
    *
    * Retrieves a model instance, providing basic information about the model such as the owner and permissioning.
    */
@@ -164,9 +242,7 @@ export class ModelsNamespace {
     return retrieveModel(this._config, params, requestOptions);
   }
   /**
-   * Deletes a fine-tuned model. The authenticated user must have the Owner role in the organization
-   * and a credential that permits model deletion. Use `model` to identify the fine-tuned model to
-   * remove.
+   * Deletes a fine-tuned model. Use the `model` identifier for the model to remove; deletion requires the Owner role in your organization and a credential that permits deletion.
    *
    * Delete a fine-tuned model. You must have the Owner role in your organization to delete a model.
    */

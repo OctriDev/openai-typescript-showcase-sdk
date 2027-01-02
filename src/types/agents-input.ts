@@ -3,8 +3,8 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
+  checkItems,
   hasUnknownTag,
   requireFields,
 } from "../response-checks";
@@ -92,7 +92,6 @@ export interface InputContentResourceInputImage {
 /** Checks a {@link InputContentResourceInputImage} as the API sent it. */
 export const checkInputContentResourceInputImage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "image_url"]);
-  checkEnum(value, path, "type", ["input_image"]);
 };
 
 /**
@@ -112,7 +111,6 @@ export interface InputContentResourceInputText {
 /** Checks a {@link InputContentResourceInputText} as the API sent it. */
 export const checkInputContentResourceInputText: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["input_text"]);
 };
 
 /**
@@ -122,16 +120,40 @@ export interface InputMessageParam {
   /**
    * The type of the input item. Always `message`.
    */
-  type?: "message" | (string & {});
+  type?: "message";
   /**
    * The role of the message author. Always `user`.
    */
-  role: "user" | (string & {});
+  role: "user";
   /**
    * The content of the message.
    */
   content: InputContentParam[];
 }
+
+/**
+ * A user message recorded in a session.
+ */
+export interface InputMessageResource2 {
+  /**
+   * The type of the input item. Always `message`.
+   */
+  type: "message";
+  /**
+   * The role of the message author. Always `user`.
+   */
+  role: "user";
+  /**
+   * The content of the message.
+   */
+  content: InputContentResource[];
+}
+
+/** Checks a {@link InputMessageResource2} as the API sent it. */
+export const checkInputMessageResource2: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "role", "content"]);
+  checkItems(value, path, "content", checkInputContentResource);
+};
 
 /**
  * A breakdown of input token usage for a session or turn.

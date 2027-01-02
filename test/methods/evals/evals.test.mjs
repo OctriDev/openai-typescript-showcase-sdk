@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,26 @@ import {
   updateEval,
   deleteEval,
 } from "../../../dist/methods/evals/evals.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "data_source_config",
+  "evaluation_metric",
+  "image_tag",
+  "image_url",
+  "include_sample_schema",
+  "input_audio",
+  "item_schema",
+  "max_completions_tokens",
+  "pass_threshold",
+  "passing_labels",
+  "prompt_cache_breakpoint",
+  "reasoning_effort",
+  "sampling_params",
+  "testing_criteria",
+  "top_p",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -56,8 +77,14 @@ const CALL = {
     renamedKeys: ["data_source_config", "testing_criteria", "created_at"],
     invoke: (bag) =>
       createEval(config, {
-        dataSourceConfig: bag.__body?.["data_source_config"],
-        testingCriteria: bag.__body?.["testing_criteria"],
+        dataSourceConfig: inSdkNames(
+          bag.__body?.["data_source_config"],
+          "CreateEvalRequestDataSourceConfig",
+        ),
+        testingCriteria: inSdkNames(
+          bag.__body?.["testing_criteria"],
+          "CreateEvalRequestTestingCriteriaItem",
+        ),
         name: bag.__body?.["name"],
         metadata: bag.__body?.["metadata"],
       }),
@@ -92,7 +119,9 @@ const CALL = {
 
 test("evals/evals methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -198,7 +227,7 @@ test("evals/evals methods reach the mock server and decode its responses", async
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -209,7 +238,7 @@ test("evals/evals methods reach the mock server and decode its responses", async
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

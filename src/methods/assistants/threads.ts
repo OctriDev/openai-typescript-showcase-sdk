@@ -48,11 +48,13 @@ export type CreateThreadError = ErrorResponse;
 export type CreateThreadParams = CreateThreadRequest;
 
 /**
- * Creates a thread that can contain messages and resources for assistant tools. Provide `messages`
- * to seed the thread, or `tool_resources` to make files or vector stores available to tools. You
- * can also attach structured `metadata` to the thread.
+ * Creates a thread, optionally preloaded with messages, metadata, and tool resources. Supply
+ * `messages` to start the thread with content; each message requires a `role` and `content`. This
+ * operation is closing down and will be removed on August 26, 2026.
  *
- * Create a thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a thread.
  *
  * @param messages - A list of
  *   [messages](https://developers.openai.com/api/docs/assistants/migration) to
@@ -63,9 +65,10 @@ export type CreateThreadParams = CreateThreadRequest;
  *   while the `file_search` tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createThread(
   config: ClientConfig,
@@ -78,7 +81,7 @@ export function createThread(
         method: "POST",
         path: `/threads`,
         operationId: "createThread",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -88,14 +91,17 @@ export function createThread(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkThreadObject), "ThreadObject") as ThreadObject,
+            fromWire(
+              checkResponse(response.data, checkThreadObject),
+              "ThreadObject",
+            ) as ThreadObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -107,12 +113,13 @@ export type CreateThreadAndRunParams = CreateThreadAndRunRequest & {
 };
 
 /**
- * Creates a thread and starts an assistant run in one request. Supply `assistant_id` and optionally
- * configure the thread, model, tools, sampling, and token limits; `stream` returns run events as
- * server-sent events. The run can remain queued or in progress, so check its status to track
- * completion.
+ * Creates a thread and starts an assistant run in a single request. Supply `assistant_id` and
+ * optionally configure the thread, model, instructions, tools, token limits, and generation
+ * settings. This operation is closing down and will be removed on August 26, 2026.
  *
- * Create a thread and run it in one request.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a thread and run it in one request.
  *
  * @param assistantId - The ID of the
  *   [assistant](https://developers.openai.com/api/docs/assistants/migration) to
@@ -134,9 +141,8 @@ export type CreateThreadAndRunParams = CreateThreadAndRunRequest & {
  *   tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @param temperature - What sampling temperature to use, between 0 and 2. Higher
  *   values like 0.8 will make the output more random, while lower values like 0.2
  *   will make it more focused and deterministic.
@@ -158,13 +164,9 @@ export type CreateThreadAndRunParams = CreateThreadAndRunRequest & {
  *   only the number of completion tokens specified, across multiple turns of the
  *   run. If the run exceeds the number of completion tokens specified, the run
  *   will end with status `incomplete`. See `incomplete_details` for more info.
- * @param truncationStrategy - Optional API value serialized in the
- *   `truncation_strategy` wire field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
  * @param parallelToolCalls - Whether to enable [parallel function
- *   calling](https://developers.openai.com/api/docs/guides/function-calling#parall
- *   el-function-calling) during tool use.
+ *   calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling)
+ *   during tool use.
  * @param responseFormat - Specifies the format that the model must output.
  *   Compatible with
  *   [GPT-4o](https://developers.openai.com/api/docs/models/gpt-4o), [GPT-4
@@ -183,6 +185,8 @@ export type CreateThreadAndRunParams = CreateThreadAndRunRequest & {
  *   content may be partially cut off if `finish_reason="length"`, which indicates
  *   the generation exceeded `max_tokens` or the conversation exceeded the max
  *   context length.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createThreadAndRun(
   config: ClientConfig,
@@ -208,23 +212,23 @@ export function createThreadAndRun(
 ): SdkPromise<SdkResource<RunObject>> {
   return sdkPromise(
     async () => {
-      if (tools != null) {
+      if (tools !== undefined && tools !== null) {
         validateItems("tools", tools, { max: 20 });
       }
 
-      if (temperature != null) {
+      if (temperature !== undefined && temperature !== null) {
         validateRange("temperature", temperature, { min: 0, max: 2 });
       }
 
-      if (topP != null) {
+      if (topP !== undefined && topP !== null) {
         validateRange("top_p", topP, { min: 0, max: 1 });
       }
 
-      if (maxPromptTokens != null) {
+      if (maxPromptTokens !== undefined && maxPromptTokens !== null) {
         validateRange("max_prompt_tokens", maxPromptTokens, { min: 256 });
       }
 
-      if (maxCompletionTokens != null) {
+      if (maxCompletionTokens !== undefined && maxCompletionTokens !== null) {
         validateRange("max_completion_tokens", maxCompletionTokens, { min: 256 });
       }
 
@@ -232,7 +236,7 @@ export function createThreadAndRun(
         method: "POST",
         path: `/threads/runs`,
         operationId: "createThreadAndRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -240,7 +244,7 @@ export function createThreadAndRun(
           thread: toWire(thread, "CreateThreadRequest"),
           model,
           instructions,
-          tools,
+          tools: toWire(tools, "CreateThreadAndRunRequestToolsItem"),
           tool_resources: toWire(toolResources, "createThreadAndRun tool_resources"),
           metadata,
           temperature,
@@ -256,13 +260,13 @@ export function createThreadAndRun(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkRunObject), "RunObject") as RunObject,
+          response,
+          () => fromWire(checkResponse(response.data, checkRunObject), "RunObject") as RunObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -276,9 +280,6 @@ export interface CreateThreadAndRunStreamParams {
   instructions?: string | null;
   tools?: CreateThreadAndRunRequestToolsItem[] | null;
   toolResources?: {
-    /**
-     * Optional object value serialized in the `code_interpreter` wire field.
-     */
     codeInterpreter?: {
       /**
        * A list of [file](https://developers.openai.com/api/reference/resources/files) IDs made
@@ -288,9 +289,6 @@ export interface CreateThreadAndRunStreamParams {
       fileIds?: string[];
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `file_search` wire field.
-     */
     fileSearch?: {
       /**
        * The ID of the [vector
@@ -314,12 +312,13 @@ export interface CreateThreadAndRunStreamParams {
 }
 
 /**
- * Creates a thread and starts an assistant run in one request. Supply `assistant_id` and optionally
- * configure the thread, model, tools, sampling, and token limits; `stream` returns run events as
- * server-sent events. The run can remain queued or in progress, so check its status to track
- * completion.
+ * Creates a thread and starts an assistant run in a single request. Supply `assistant_id` and
+ * optionally configure the thread, model, instructions, tools, token limits, and generation
+ * settings. This operation is closing down and will be removed on August 26, 2026.
  *
- * Create a thread and run it in one request.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a thread and run it in one request.
  *
  * @param assistantId - The ID of the
  *   [assistant](https://developers.openai.com/api/docs/assistants/migration) to
@@ -341,9 +340,8 @@ export interface CreateThreadAndRunStreamParams {
  *   tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @param temperature - What sampling temperature to use, between 0 and 2. Higher
  *   values like 0.8 will make the output more random, while lower values like 0.2
  *   will make it more focused and deterministic.
@@ -362,13 +360,9 @@ export interface CreateThreadAndRunStreamParams {
  *   only the number of completion tokens specified, across multiple turns of the
  *   run. If the run exceeds the number of completion tokens specified, the run
  *   will end with status `incomplete`. See `incomplete_details` for more info.
- * @param truncationStrategy - Optional API value serialized in the
- *   `truncation_strategy` wire field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
  * @param parallelToolCalls - Whether to enable [parallel function
- *   calling](https://developers.openai.com/api/docs/guides/function-calling#parall
- *   el-function-calling) during tool use.
+ *   calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling)
+ *   during tool use.
  * @param responseFormat - Specifies the format that the model must output.
  *   Compatible with
  *   [GPT-4o](https://developers.openai.com/api/docs/models/gpt-4o), [GPT-4
@@ -387,6 +381,8 @@ export interface CreateThreadAndRunStreamParams {
  *   content may be partially cut off if `finish_reason="length"`, which indicates
  *   the generation exceeded `max_tokens` or the conversation exceeded the max
  *   context length.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* createThreadAndRunStream(
   config: ClientConfig,
@@ -414,14 +410,14 @@ export async function* createThreadAndRunStream(
     method: "POST",
     path: `/threads/runs`,
     operationId: "createThreadAndRunStream",
-    errors: { "429": "ErrorResponse" },
+    errors: "ErrorResponse",
     ...requestOptions,
     body: {
       assistant_id: assistantId,
       thread: toWire(thread, "CreateThreadRequest"),
       model,
       instructions,
-      tools,
+      tools: toWire(tools, "CreateThreadAndRunRequestToolsItem"),
       tool_resources: toWire(toolResources, "createThreadAndRunStream tool_resources"),
       metadata,
       temperature,
@@ -439,6 +435,7 @@ export async function* createThreadAndRunStream(
     },
     config,
     declaresErrors: true,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -460,11 +457,17 @@ export interface GetThreadParams {
 }
 
 /**
- * Retrieves a thread and its associated details. Use the thread's identifier to fetch its creation timestamp, tool resources, and metadata.
+ * Retrieves a thread by its identifier, including its creation timestamp, metadata, and tool
+ * resources. Use `thread_id` to select the thread to retrieve. This operation is closing down and
+ * will be removed on August 26, 2026.
  *
- * Retrieves a thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Retrieves a thread.
  *
  * @param threadId - The ID of the thread to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getThread(
   config: ClientConfig,
@@ -477,19 +480,22 @@ export function getThread(
         method: "GET",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}`,
         operationId: "getThread",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkThreadObject), "ThreadObject") as ThreadObject,
+            fromWire(
+              checkResponse(response.data, checkThreadObject),
+              "ThreadObject",
+            ) as ThreadObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -501,11 +507,13 @@ export type ModifyThreadParams = ModifyThreadRequest & {
 };
 
 /**
- * Updates the configurable details of a thread. Supply `metadata` to attach structured key-value
- * pairs, or `tool_resources` to provide resources for the assistant's tools. The thread identifier
- * selects which thread to update.
+ * Updates a thread's metadata and tool resources. Use `thread_id` to select the thread and provide
+ * the settings to update in the request body. This operation is closing down and will be removed on
+ * August 26, 2026.
  *
- * Modifies a thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Modifies a thread.
  *
  * @param threadId - The ID of the thread to modify. Only the `metadata` can be
  *   modified.
@@ -515,9 +523,10 @@ export type ModifyThreadParams = ModifyThreadRequest & {
  *   while the `file_search` tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function modifyThread(
   config: ClientConfig,
@@ -530,7 +539,7 @@ export function modifyThread(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}`,
         operationId: "modifyThread",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -539,14 +548,17 @@ export function modifyThread(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkThreadObject), "ThreadObject") as ThreadObject,
+            fromWire(
+              checkResponse(response.data, checkThreadObject),
+              "ThreadObject",
+            ) as ThreadObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -558,11 +570,15 @@ export interface DeleteThreadParams {
 }
 
 /**
- * Deletes a thread. Use the thread's identifier to select the thread to remove; the response confirms the deletion.
+ * Deletes a thread by its identifier. Use `thread_id` to select the thread to remove. This operation is closing down and will be removed on August 26, 2026.
  *
- * Delete a thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Delete a thread.
  *
  * @param threadId - The ID of the thread to delete.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function deleteThread(
   config: ClientConfig,
@@ -575,15 +591,15 @@ export function deleteThread(
         method: "DELETE",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}`,
         operationId: "deleteThread",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteThreadResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteThreadResponse)),
+        response.data,
       ),
   );
 }
@@ -610,7 +626,7 @@ function _listMessages(
         method: "GET",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/messages`,
         operationId: "listMessages",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -622,27 +638,29 @@ function _listMessages(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListMessagesResponse),
+              checkResponse(response.data, checkListMessagesResponse),
               "ListMessagesResponse",
             ) as ListMessagesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists messages belonging to a thread. Use `run_id` to filter by the run that generated the
- * messages and `order` to control their creation-time order. Use `after` or `before` cursors to
- * navigate the results.
+ * Lists messages belonging to a thread, with options to filter by run, set the sort order, and
+ * navigate the results using cursors. Use `limit`, `order`, `after`, and `before` to control the
+ * returned page. This operation is closing down and will be removed on August 26, 2026.
  *
- * Returns a list of messages for a given thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Returns a list of messages for a given thread.
  *
  * @param threadId - The ID of the
  *   [thread](https://developers.openai.com/api/docs/assistants/migration) the
@@ -660,6 +678,8 @@ function _listMessages(
  *   receive 100 objects, starting with obj_foo, your subsequent call can include
  *   before=obj_foo in order to fetch the previous page of the list.
  * @param runId - Filter messages by the run ID that generated them.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* listMessages(
   config: ClientConfig,
@@ -674,8 +694,8 @@ export async function* listMessages(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -690,10 +710,10 @@ export async function* listMessagesPages(
     const _page = await _listMessages(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -705,11 +725,13 @@ export type CreateMessageParams = CreateMessageRequest & {
 };
 
 /**
- * Creates a message in a thread. Provide the message `role` and `content`, and optionally include
- * file attachments or metadata. Use this operation to add a user or assistant message to an
- * existing conversation thread.
+ * Creates a message in a thread, with optional file attachments and metadata. Provide `role` and
+ * `content`; use `user` for user-generated messages or `assistant` to insert an assistant message.
+ * This operation is closing down and will be removed on August 26, 2026.
  *
- * Create a message.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a message.
  *
  * @param threadId - The ID of the
  *   [thread](https://developers.openai.com/api/docs/assistants/migration) to
@@ -719,14 +741,14 @@ export type CreateMessageParams = CreateMessageRequest & {
  *   should be used in most cases to represent user-generated messages. -
  *   `assistant`: Indicates the message is generated by the assistant. Use this
  *   value to insert messages from the assistant into the conversation.
- * @param content - Required API value serialized in the `content` wire field.
  * @param attachments - A list of files attached to the message, and the tools
  *   they should be added to.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createMessage(
   config: ClientConfig,
@@ -739,7 +761,7 @@ export function createMessage(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/messages`,
         operationId: "createMessage",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -750,17 +772,17 @@ export function createMessage(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkMessageObject),
+              checkResponse(response.data, checkMessageObject),
               "MessageObject",
             ) as MessageObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -773,14 +795,20 @@ export interface GetMessageParams {
 }
 
 /**
- * Retrieves a message from a thread. Provide both identifiers to select the thread and the message whose role, content, status, and associated details you need.
+ * Retrieves a message from a thread, including its role, content, status, and attachments. Use
+ * `thread_id` and `message_id` to identify the message. This operation is closing down and will be
+ * removed on August 26, 2026.
  *
- * Retrieve a message.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Retrieve a message.
  *
  * @param threadId - The ID of the
  *   [thread](https://developers.openai.com/api/docs/assistants/migration) to which
  *   this message belongs.
  * @param messageId - The ID of the message to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getMessage(
   config: ClientConfig,
@@ -793,22 +821,22 @@ export function getMessage(
         method: "GET",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/messages/${encodePathSegment(messageId, "message_id")}`,
         operationId: "getMessage",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkMessageObject),
+              checkResponse(response.data, checkMessageObject),
               "MessageObject",
             ) as MessageObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

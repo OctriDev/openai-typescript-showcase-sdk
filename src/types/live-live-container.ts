@@ -3,9 +3,6 @@
 
 export type LiveContainerMemoryLimit = "1g" | "4g" | "16g" | "64g" | (string & {});
 
-/**
- * Typed representation of the `LiveContainerNetworkPolicyDisabledParam` API schema.
- */
 export interface LiveContainerNetworkPolicyDisabledParam {
   /**
    * Disable outbound network access. Always `disabled`.
@@ -14,9 +11,6 @@ export interface LiveContainerNetworkPolicyDisabledParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveContainerReferenceParam` API schema.
- */
 export interface LiveContainerReferenceParam {
   /**
    * References a container created with the /v1/containers endpoint

@@ -3,6 +3,8 @@
 
 import type { ChoiceOptionParam } from "./decisions-choice";
 
+import type { DecisionQuestionInputPart } from "./decisions-decision";
+
 import type { ScoreLevelParam } from "./decisions-score";
 
 /**
@@ -27,14 +29,8 @@ export interface QuestionParamChoice {
    * The type of the object. Always `choice`.
    */
   type: "choice";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
   name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
+  instructions: string | DecisionQuestionInputPart[];
   /**
    * Provide between 2 and 255 choices. Each choice must be unique.
    */
@@ -49,14 +45,8 @@ export interface QuestionParamPredicate {
    * The type of the object. Always `predicate`.
    */
   type: "predicate";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
   name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
+  instructions: string | DecisionQuestionInputPart[];
 }
 
 /**
@@ -67,16 +57,7 @@ export interface QuestionParamScore {
    * The type of the object. Always `score`.
    */
   type: "score";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
   name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
-  /**
-   * Required array value serialized in the `levels` wire field.
-   */
+  instructions: string | DecisionQuestionInputPart[];
   levels: ScoreLevelParam[];
 }

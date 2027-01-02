@@ -5,12 +5,78 @@ import type { FunctionCallStatusResource } from "./agents-function";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   hasUnknownTag,
   nullWhenMissing,
   requireFields,
 } from "../response-checks";
+
+export type McpApprovalDecisionParam = "approve" | "deny" | "cancel" | (string & {});
+
+/**
+ * A `McpApprovalRequestResource` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownMcpApprovalRequestResource {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type McpApprovalRequestResource =
+  | McpApprovalRequestResourceMcpToolCall
+  | UnknownMcpApprovalRequestResource;
+
+/** Checks a {@link McpApprovalRequestResource} as the API sent it. */
+export const checkMcpApprovalRequestResource: ResponseCheck = (value, path) => {
+  if (!hasUnknownTag(value, "type", ["mcp_tool_call"])) {
+    checkMcpApprovalRequestResourceMcpToolCall(value, path);
+  }
+};
+
+export interface McpApprovalRequestResourceMcpToolCall {
+  /**
+   * The type of the object. Always `mcp_tool_call`.
+   */
+  type: "mcp_tool_call";
+  serverLabel: string;
+  /**
+   * The tool name, or null when CCA does not provide it.
+   */
+  name: string | null;
+  /**
+   * The tool arguments as JSON, or null when CCA does not provide them.
+   */
+  arguments: unknown | null;
+  message: string;
+}
+
+/** Checks a {@link McpApprovalRequestResourceMcpToolCall} as the API sent it. */
+export const checkMcpApprovalRequestResourceMcpToolCall: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "server_label", "message"]);
+  nullWhenMissing(value, ["name", "arguments"]);
+};
+
+/**
+ * A `McpApprovalResponseParam` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownMcpApprovalResponseParam {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type McpApprovalResponseParam =
+  | McpApprovalResponseParamMcpToolCall
+  | UnknownMcpApprovalResponseParam;
+
+export interface McpApprovalResponseParamMcpToolCall {
+  /**
+   * The type of the object. Always `mcp_tool_call`.
+   */
+  type: "mcp_tool_call";
+  /**
+   * Cancel dismisses this request without cancelling the session or turn.
+   */
+  decision: McpApprovalDecisionParam;
+}
 
 /**
  * A call to a tool on an MCP server.
@@ -58,7 +124,6 @@ export interface McpCallItemResource {
 export const checkMcpCallItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "turn_id", "server_label", "name", "status"]);
   nullWhenMissing(value, ["arguments", "output", "error"]);
-  checkEnum(value, path, "type", ["mcp_call"]);
 };
 
 export type McpConnectionOriginParam = "service" | "environment" | (string & {});
@@ -169,7 +234,6 @@ export interface McpTransportResourceHttp {
 /** Checks a {@link McpTransportResourceHttp} as the API sent it. */
 export const checkMcpTransportResourceHttp: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "server_url"]);
-  checkEnum(value, path, "type", ["http"]);
 };
 
 /**
@@ -201,5 +265,4 @@ export interface McpTransportResourceStdio {
 /** Checks a {@link McpTransportResourceStdio} as the API sent it. */
 export const checkMcpTransportResourceStdio: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "command", "args", "cwd", "env_vars"]);
-  checkEnum(value, path, "type", ["stdio"]);
 };

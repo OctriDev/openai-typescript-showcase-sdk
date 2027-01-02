@@ -4,13 +4,30 @@
 import { type ResponseCheck, requireFields } from "../response-checks";
 
 /**
- * Typed representation of the `WebhookEventTypeListResource` API schema.
+ * Webhook event types available to the authenticated organization.
  */
+export interface OrganizationWebhookEventTypeListResource {
+  /**
+   * The object type, which is always list.
+   */
+  object: "list";
+  /**
+   * The webhook event types available to the authenticated organization.
+   */
+  data: string[];
+  [key: string]: any;
+}
+
+/** Checks a {@link OrganizationWebhookEventTypeListResource} as the API sent it. */
+export const checkOrganizationWebhookEventTypeListResource: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["object", "data"]);
+};
+
 export interface WebhookEventTypeListResource {
   /**
    * The object type, which is always list.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The webhook event types available to the authenticated project.
    */

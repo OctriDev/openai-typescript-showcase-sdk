@@ -2,5 +2,5 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./realtime-realtime-server-event-shared";
-export * from "./realtime-realtime-server-event-input-audio-buffer-timeout-triggered";
-export * from "./realtime-realtime-server-event-response-mcp-call-arguments-delta";
+export * from "./realtime-realtime-server-event-mcp-list-tools-completed";
+export * from "./realtime-realtime-server-event-response-mcp-call-arguments-done";

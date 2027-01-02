@@ -55,9 +55,6 @@ export interface LiveOutputAudioFixturePlayed {
    * The event_id of the client command associated with this server event, when supplied.
    */
   clientEventId?: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "session.output_audio.fixture.played";
   [key: string]: any;
 }
@@ -82,9 +79,6 @@ export interface LiveOutputAudioFixturePlaying {
    * The event_id of the client command associated with this server event, when supplied.
    */
   clientEventId?: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "session.output_audio.fixture.playing";
   [key: string]: any;
 }
@@ -100,13 +94,7 @@ export interface LiveOutputAudioFixturePlaying {
  * @example {"type":"session.output_audio.fixture.play","event_id":"evt_play_001","audio":"AAAAAA=="}
  */
 export interface LiveOutputAudioFixturePlayParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "session.output_audio.fixture.play";
   /**
    * Base64-encoded raw mono PCM16 audio, little-endian, at 24 kHz. Do not include a WAV or other container header.

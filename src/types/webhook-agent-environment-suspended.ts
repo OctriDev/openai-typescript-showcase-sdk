@@ -9,7 +9,7 @@ export type WebhookAgentEnvironmentSuspended = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.environment.suspended`.
    */
-  type: "agent.environment.suspended" | (string & {});
+  type: "agent.environment.suspended";
   /**
    * Identifies the environment whose lifecycle changed.
    */

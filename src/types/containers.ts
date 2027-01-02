@@ -6,15 +6,12 @@ import type {
   ContainerNetworkPolicyDisabledParam,
 } from "./shared-container";
 
-import type { SkillReferenceParam } from "./shared-http-error";
-
 import type { InlineSkillParam } from "./shared-inline";
+
+import type { SkillReferenceParam } from "./shared-mcp-protocol-error";
 
 import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `ContainerListResource` API schema.
- */
 export interface ContainerListResource {
   /**
    * The type of object returned, must be 'list'.
@@ -46,7 +43,7 @@ export const checkContainerListResource: ResponseCheck = (value, path) => {
 };
 
 /**
- * Typed representation of the `ContainerResource` API schema.
+ * The container object
  */
 export interface ContainerResource {
   /**
@@ -118,9 +115,6 @@ export const checkContainerResource: ResponseCheck = (value, path) => {
   });
 };
 
-/**
- * Typed representation of the `CreateContainerBody` API schema.
- */
 export interface CreateContainerBody {
   /**
    * Name of the container to create.
@@ -131,16 +125,13 @@ export interface CreateContainerBody {
    */
   fileIds?: string[];
   /**
-   * Container expiration time in seconds relative to the 'anchor' time.
+   * The container expires after the specified number of minutes of inactivity.
    */
   expiresAfter?: {
     /**
      * Time anchor for the expiration time. Currently only 'last_active_at' is supported.
      */
     anchor: "last_active_at" | (string & {});
-    /**
-     * Required `integer` value serialized in the `minutes` wire field.
-     */
     minutes: number;
     [key: string]: any;
   };

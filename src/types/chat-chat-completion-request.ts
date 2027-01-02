@@ -9,13 +9,7 @@ import type { PromptCacheBreakpointParam } from "./shared-prompt";
  * Messages sent by the model in response to user messages.
  */
 export interface ChatCompletionRequestAssistantMessage {
-  /**
-   * Optional API value serialized in the `content` wire field.
-   */
   content?: string | ChatCompletionRequestAssistantMessageContentPart[] | null;
-  /**
-   * Optional `string` value serialized in the `refusal` wire field.
-   */
   refusal?: string | null;
   /**
    * The role of the messages author, in this case `assistant`.
@@ -73,9 +67,8 @@ export type ChatCompletionRequestAssistantMessageContentPart =
   | UnknownChatCompletionRequestAssistantMessageContentPart;
 
 /**
- * Developer-provided instructions that the model should follow, regardless of
- * messages sent by the user. With o1 models and newer, `developer` messages
- * replace the previous `system` messages.
+ * Developer-provided instructions that the model should follow, regardless of messages sent by the user.
+ * On current reasoning models, `developer` messages replace `system` messages.
  */
 export interface ChatCompletionRequestDeveloperMessage {
   /**
@@ -94,16 +87,13 @@ export interface ChatCompletionRequestDeveloperMessage {
 }
 
 /**
- * Typed representation of the `ChatCompletionRequestFunctionMessage` API schema.
+ * Function message
  */
 export interface ChatCompletionRequestFunctionMessage {
   /**
    * The role of the messages author, in this case `function`.
    */
   role: "function";
-  /**
-   * Required `string` value serialized in the `content` wire field.
-   */
   content: string | null;
   /**
    * The name of the function to call.
@@ -137,9 +127,6 @@ export interface ChatCompletionRequestMessageContentPartAudio {
    * The type of the content part. Always `input_audio`.
    */
   type: "input_audio";
-  /**
-   * Required object value serialized in the `input_audio` wire field.
-   */
   inputAudio: {
     /**
      * Base64 encoded audio data.
@@ -152,7 +139,8 @@ export interface ChatCompletionRequestMessageContentPartAudio {
     [key: string]: any;
   };
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: PromptCacheBreakpointParam;
   [key: string]: any;
@@ -166,9 +154,6 @@ export interface ChatCompletionRequestMessageContentPartFile {
    * The type of the content part. Always `file`.
    */
   type: "file";
-  /**
-   * Required object value serialized in the `file` wire field.
-   */
   file: {
     /**
      * The name of the file, used when passing the file to the model as a
@@ -187,7 +172,8 @@ export interface ChatCompletionRequestMessageContentPartFile {
     [key: string]: any;
   };
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: PromptCacheBreakpointParam;
   [key: string]: any;
@@ -201,12 +187,9 @@ export interface ChatCompletionRequestMessageContentPartImage {
    * The type of the content part.
    */
   type: "image_url";
-  /**
-   * Required object value serialized in the `image_url` wire field.
-   */
   imageUrl: {
     /**
-     * Either a URL of the image or the base64 encoded image data.
+     * A fully qualified image URL or a Base64 data URL with the image's media type. For a PNG, prefix the Base64 data with `data:image/png;base64,`.
      */
     url: string;
     /**
@@ -216,14 +199,15 @@ export interface ChatCompletionRequestMessageContentPartImage {
     [key: string]: any;
   };
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: PromptCacheBreakpointParam;
   [key: string]: any;
 }
 
 /**
- * Typed representation of the `ChatCompletionRequestMessageContentPartRefusal` API schema.
+ * Refusal content part
  */
 export interface ChatCompletionRequestMessageContentPartRefusal {
   /**
@@ -250,16 +234,16 @@ export interface ChatCompletionRequestMessageContentPartText {
    */
   text: string;
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: PromptCacheBreakpointParam;
   [key: string]: any;
 }
 
 /**
- * Developer-provided instructions that the model should follow, regardless of
- * messages sent by the user. With o1 models and newer, use `developer` messages
- * for this purpose instead.
+ * Developer-provided instructions that the model should follow, regardless of messages sent by the user.
+ * Use `developer` messages for instructions on current reasoning models.
  */
 export interface ChatCompletionRequestSystemMessage {
   /**
@@ -281,7 +265,7 @@ export type ChatCompletionRequestSystemMessageContentPart =
   ChatCompletionRequestMessageContentPartText;
 
 /**
- * Typed representation of the `ChatCompletionRequestToolMessage` API schema.
+ * Tool message
  */
 export interface ChatCompletionRequestToolMessage {
   /**

@@ -3,22 +3,20 @@
 
 import { ErrorResponse2 } from "../../types/shared-error";
 import { ListOrderParam } from "../../types/shared";
-import { SubagentResource, checkSubagentResource } from "../../types/agents-subagent";
 import {
   SessionItemListResource,
   SessionListResource,
   SessionResource,
   checkSessionItemListResource,
   checkSessionListResource,
-  checkSessionResource,
 } from "../../types/agents-session";
+import { SubagentResource, checkSubagentResource } from "../../types/agents-subagent";
 import {
   SessionTurnItemResource,
   SessionTurnListResource,
   checkSessionTurnListResource,
 } from "../../types/agents-session-turn";
 import { TurnResource, checkTurnResource } from "../../types/agents-turn";
-import { CreateAgentSessionParams } from "../../types/agents-create";
 import { checkItems, checkResponse, nullWhenMissing, requireFields } from "../../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../../client";
 import {
@@ -30,9 +28,8 @@ import {
   sdkPromise,
   sdkRequest,
   sdkResource,
-  toWire,
 } from "../../client";
-import { validateItems, validateLength, validateRange } from "../../validation";
+import { validateLength, validateRange } from "../../validation";
 
 export type ListAgentSessionSubagentsError = ErrorResponse2;
 
@@ -51,7 +48,7 @@ function _listAgentSessionSubagents(
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -73,11 +70,11 @@ function _listAgentSessionSubagents(
     async () => {
       validateLength("session_id", sessionId, { min: 0, max: 1048576 });
 
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -85,7 +82,7 @@ function _listAgentSessionSubagents(
         /**
          * The object type, which is always `list`.
          */
-        object: "list" | (string & {});
+        object: "list";
         /**
          * The resources returned in this page, in the requested sort order.
          */
@@ -106,15 +103,7 @@ function _listAgentSessionSubagents(
         method: "GET",
         path: `/agents/sessions/${encodePathSegment(sessionId, "session_id")}/subagents`,
         operationId: "listAgentSessionSubagents",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -125,12 +114,12 @@ function _listAgentSessionSubagents(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkDecode(
-        _resp,
+        response,
         () =>
           fromWire(
-            checkResponse(_resp.data, (value, path) => {
+            checkResponse(response.data, (value, path) => {
               requireFields(value, path, ["object", "data", "has_more"]);
               nullWhenMissing(value, ["first_id", "last_id"]);
               checkItems(value, path, "data", checkSubagentResource);
@@ -140,7 +129,7 @@ function _listAgentSessionSubagents(
             /**
              * The object type, which is always `list`.
              */
-            object: "list" | (string & {});
+            object: "list";
             /**
              * The resources returned in this page, in the requested sort order.
              */
@@ -188,8 +177,8 @@ export async function* listAgentSessionSubagents(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -204,7 +193,7 @@ export async function* listAgentSessionSubagentsPages(
       /**
        * The object type, which is always `list`.
        */
-      object: "list" | (string & {});
+      object: "list";
       /**
        * The resources returned in this page, in the requested sort order.
        */
@@ -234,10 +223,10 @@ export async function* listAgentSessionSubagentsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -270,31 +259,23 @@ export function retrieveAgentSessionSubagent(
         method: "GET",
         path: `/agents/sessions/${encodePathSegment(sessionId, "session_id")}/subagents/${encodePathSegment(subagentId, "subagent_id")}`,
         operationId: "retrieveAgentSessionSubagent",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSubagentResource),
+              checkResponse(response.data, checkSubagentResource),
               "SubagentResource",
             ) as SubagentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -320,11 +301,11 @@ function _listAgentSessionSubagentItems(
 
       validateLength("subagent_id", subagentId, { min: 0, max: 1048576 });
 
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -332,15 +313,7 @@ function _listAgentSessionSubagentItems(
         method: "GET",
         path: `/agents/sessions/${encodePathSegment(sessionId, "session_id")}/subagents/${encodePathSegment(subagentId, "subagent_id")}/items`,
         operationId: "listAgentSessionSubagentItems",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -351,17 +324,17 @@ function _listAgentSessionSubagentItems(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSessionItemListResource),
+              checkResponse(response.data, checkSessionItemListResource),
               "SessionItemListResource",
             ) as SessionItemListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -393,8 +366,8 @@ export async function* listAgentSessionSubagentItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -413,10 +386,10 @@ export async function* listAgentSessionSubagentItemsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -442,11 +415,11 @@ function _listAgentSessionSubagentTurns(
 
       validateLength("subagent_id", subagentId, { min: 0, max: 1048576 });
 
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -454,15 +427,7 @@ function _listAgentSessionSubagentTurns(
         method: "GET",
         path: `/agents/sessions/${encodePathSegment(sessionId, "session_id")}/subagents/${encodePathSegment(subagentId, "subagent_id")}/turns`,
         operationId: "listAgentSessionSubagentTurns",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -473,17 +438,17 @@ function _listAgentSessionSubagentTurns(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSessionTurnListResource),
+              checkResponse(response.data, checkSessionTurnListResource),
               "SessionTurnListResource",
             ) as SessionTurnListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -515,8 +480,8 @@ export async function* listAgentSessionSubagentTurns(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -535,10 +500,10 @@ export async function* listAgentSessionSubagentTurnsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -578,28 +543,23 @@ export function retrieveAgentSessionSubagentTurn(
           `/subagents/${encodePathSegment(subagentId, "subagent_id")}` +
           `/turns/${encodePathSegment(turnId, "turn_id")}`,
         operationId: "retrieveAgentSessionSubagentTurn",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkTurnResource), "TurnResource") as TurnResource,
+            fromWire(
+              checkResponse(response.data, checkTurnResource),
+              "TurnResource",
+            ) as TurnResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -628,11 +588,11 @@ function _listAgentSessionSubagentTurnItems(
 
       validateLength("turn_id", turnId, { min: 0, max: 1048576 });
 
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -643,15 +603,7 @@ function _listAgentSessionSubagentTurnItems(
           `/subagents/${encodePathSegment(subagentId, "subagent_id")}` +
           `/turns/${encodePathSegment(turnId, "turn_id")}/items`,
         operationId: "listAgentSessionSubagentTurnItems",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -662,17 +614,17 @@ function _listAgentSessionSubagentTurnItems(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSessionItemListResource),
+              checkResponse(response.data, checkSessionItemListResource),
               "SessionItemListResource",
             ) as SessionItemListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -705,8 +657,8 @@ export async function* listAgentSessionSubagentTurnItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -725,10 +677,10 @@ export async function* listAgentSessionSubagentTurnItemsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -740,24 +692,25 @@ export interface ListAgentSessionsParams {
   order?: ListOrderParam;
   after?: string;
   agentId?: string;
+  metadata?: { [key: string]: string };
 }
 
 function _listAgentSessions(
   config: ClientConfig,
-  { limit, order, after, agentId }: ListAgentSessionsParams = {},
+  { limit, order, after, agentId, metadata }: ListAgentSessionsParams = {},
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<SessionListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
-      if (agentId != null) {
+      if (agentId !== undefined) {
         validateLength("agent_id", agentId, { min: 0, max: 1048576 });
       }
 
@@ -765,15 +718,7 @@ function _listAgentSessions(
         method: "GET",
         path: `/agents/sessions`,
         operationId: "listAgentSessions",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -781,21 +726,22 @@ function _listAgentSessions(
           order: queryValue("order", order, "form", true),
           after: queryValue("after", after, "form", true),
           agent_id: queryValue("agent_id", agentId, "form", true),
+          metadata: queryValue("metadata", metadata, "deepObject", true),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSessionListResource),
+              checkResponse(response.data, checkSessionListResource),
               "SessionListResource",
             ) as SessionListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -810,6 +756,10 @@ function _listAgentSessions(
  * @param after - Return resources after this resource ID in the selected order.
  * @param agentId - Only return sessions whose root agent has this ID. Omit to
  *   return sessions for all agents.
+ * @param metadata - Exact string matches supplied as `metadata[key]=value`. All
+ *   supplied pairs must match. Up to 16 pairs, with keys from 1 to 64 characters
+ *   and values up to 512 characters. New sessions and metadata updates may take
+ *   time to appear in filtered results.
  */
 export async function* listAgentSessions(
   config: ClientConfig,
@@ -824,8 +774,8 @@ export async function* listAgentSessions(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -840,108 +790,10 @@ export async function* listAgentSessionsPages(
     const _page = await _listAgentSessions(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
-}
-
-export type CreateAgentSessionError = ErrorResponse2;
-
-export type CreateAgentSessionRequestParams = CreateAgentSessionParams & {
-  stream?: Exclude<CreateAgentSessionParams["stream"], true>;
-};
-
-/**
- * Creates a managed agent session, optionally submits initial input, and returns the session or
- * streams its events when stream is true. See [running
- * sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions).
- *
- * @param environment - An inline execution environment or a reference to an
- *   environment template.
- * @param spendControl - Optional spending limit in USD cents. Omission or null
- *   creates an unlimited session.
- * @param metadata - Up to 16 string key-value pairs, with keys up to 64 and
- *   values up to 512 characters. Omission or null defaults to an empty map.
- * @param agent - Agent configuration. With `agent_id`, supplied fields override
- *   the saved agent for this session. Without `agent_id`, `model` is required.
- * @param agentId - The ID of a saved reusable agent. Omit `agent` to use its
- *   configuration unchanged.
- * @param vaultIds - The IDs of vaults made available to the session.
- * @param input - Initial input to submit when the session is created. A string
- *   is shorthand for a single user message. Required when `environment.type` is
- *   `none`, or when `stream` is `true` for an environment that is not
- *   `self_hosted`; optional for self-hosted and non-streaming execution
- *   environments.
- * @param stream - Whether to stream session events as server-sent events.
- *   Defaults to `false`.
- */
-export function createAgentSession(
-  config: ClientConfig,
-  {
-    environment,
-    spendControl,
-    metadata,
-    agent,
-    agentId,
-    vaultIds,
-    input,
-    stream,
-  }: CreateAgentSessionRequestParams,
-  requestOptions?: RequestOptions,
-): SdkPromise<SdkResource<SessionResource>> {
-  return sdkPromise(
-    async () => {
-      if (agentId != null) {
-        validateLength("agent_id", agentId, { min: 0, max: 64 });
-      }
-
-      if (vaultIds != null) {
-        validateItems("vault_ids", vaultIds, { min: 0, max: 16384 });
-      }
-
-      return sdkRequest<SessionResource>({
-        method: "POST",
-        path: `/agents/sessions`,
-        operationId: "createAgentSession",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "429": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
-        responseDecoder: "json",
-        ...requestOptions,
-        body: {
-          environment: toWire(environment, "EnvironmentParam"),
-          spend_control: spendControl,
-          metadata,
-          agent: toWire(agent, "SessionAgentConfigParam"),
-          agent_id: agentId,
-          vault_ids: vaultIds,
-          input: toWire(input, "CreateSessionInputParam"),
-          stream,
-        },
-        config,
-      });
-    },
-    (_resp) =>
-      sdkResource(
-        sdkDecode(
-          _resp,
-          () =>
-            fromWire(
-              checkResponse(_resp.data, checkSessionResource),
-              "SessionResource",
-            ) as SessionResource,
-        ),
-        _resp.data,
-      ),
-  );
 }

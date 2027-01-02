@@ -3,11 +3,10 @@
 
 import type { OutputItemStatusResource } from "./agents-output";
 
-import type { SessionMessageRoleResource } from "./agents-session";
+import type { SessionMessageRoleResource } from "./agents-session-message";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -59,7 +58,6 @@ export interface MessageContentResourceInputImage {
 /** Checks a {@link MessageContentResourceInputImage} as the API sent it. */
 export const checkMessageContentResourceInputImage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "image_url"]);
-  checkEnum(value, path, "type", ["input_image"]);
 };
 
 /**
@@ -79,7 +77,6 @@ export interface MessageContentResourceInputText {
 /** Checks a {@link MessageContentResourceInputText} as the API sent it. */
 export const checkMessageContentResourceInputText: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["input_text"]);
 };
 
 /**
@@ -99,7 +96,6 @@ export interface MessageContentResourceOutputText {
 /** Checks a {@link MessageContentResourceOutputText} as the API sent it. */
 export const checkMessageContentResourceOutputText: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["output_text"]);
 };
 
 /**
@@ -140,8 +136,9 @@ export interface MessageItemResource {
 export const checkMessageItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "turn_id", "role", "content", "status"]);
   nullWhenMissing(value, ["id", "phase"]);
-  checkEnum(value, path, "type", ["message"]);
   checkItems(value, path, "content", checkMessageContentResource);
 };
+
+export type MessagePhaseParam2 = "commentary" | "final_answer" | (string & {});
 
 export type MessagePhaseResource = "commentary" | "final_answer" | (string & {});

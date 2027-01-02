@@ -5,7 +5,7 @@ import type { EvalItem } from "./shared-eval";
 
 import type { ReasoningEffort } from "./shared-reasoning";
 
-import { type ResponseCheck, checkEnum, checkItems, requireFields } from "../response-checks";
+import { type ResponseCheck, checkItems, requireFields } from "../response-checks";
 
 import { checkEvalItem } from "./shared-eval";
 
@@ -26,9 +26,6 @@ export interface GraderLabelModel {
    * The model to use for the evaluation. Must support structured outputs.
    */
   model: string;
-  /**
-   * Required array value serialized in the `input` wire field.
-   */
   input: EvalItem[];
   /**
    * The labels to assign to each item in the evaluation.
@@ -44,7 +41,6 @@ export interface GraderLabelModel {
 /** Checks a {@link GraderLabelModel} as the API sent it. */
 export const checkGraderLabelModel: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "model", "input", "passing_labels", "labels", "name"]);
-  checkEnum(value, path, "type", ["label_model"]);
   checkItems(value, path, "input", checkEvalItem);
 };
 
@@ -74,7 +70,6 @@ export interface GraderPython {
 /** Checks a {@link GraderPython} as the API sent it. */
 export const checkGraderPython: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "source"]);
-  checkEnum(value, path, "type", ["python"]);
 };
 
 /**
@@ -97,25 +92,10 @@ export interface GraderScoreModel {
    * The sampling parameters for the model.
    */
   samplingParams?: {
-    /**
-     * Optional `integer` value serialized in the `seed` wire field.
-     */
     seed?: number | null;
-    /**
-     * Optional `number` value serialized in the `top_p` wire field.
-     */
     topP?: number | null;
-    /**
-     * Optional `number` value serialized in the `temperature` wire field.
-     */
     temperature?: number | null;
-    /**
-     * Optional API value serialized in the `max_completions_tokens` wire field.
-     */
     maxCompletionsTokens?: number | null;
-    /**
-     * Optional API value serialized in the `reasoning_effort` wire field.
-     */
     reasoningEffort?: ReasoningEffort;
     [key: string]: any;
   };
@@ -133,7 +113,6 @@ export interface GraderScoreModel {
 /** Checks a {@link GraderScoreModel} as the API sent it. */
 export const checkGraderScoreModel: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "input", "model"]);
-  checkEnum(value, path, "type", ["score_model"]);
   checkItems(value, path, "input", checkEvalItem);
 };
 
@@ -167,7 +146,6 @@ export interface GraderStringCheck {
 /** Checks a {@link GraderStringCheck} as the API sent it. */
 export const checkGraderStringCheck: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "input", "reference", "operation"]);
-  checkEnum(value, path, "type", ["string_check"]);
 };
 
 /**
@@ -214,5 +192,4 @@ export interface GraderTextSimilarity {
 /** Checks a {@link GraderTextSimilarity} as the API sent it. */
 export const checkGraderTextSimilarity: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "input", "reference", "evaluation_metric"]);
-  checkEnum(value, path, "type", ["text_similarity"]);
 };

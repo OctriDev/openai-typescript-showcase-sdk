@@ -3,51 +3,45 @@
 
 import {
   CreateModerationRequest,
-  CreateModerationResponse,
-  checkCreateModerationResponse,
+  CreateModerationResponseValue,
+  checkCreateModerationResponseValue,
 } from "../types/moderations";
 import { ErrorResponse } from "../types/shared-error";
 import { checkResponse } from "../response-checks";
-import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../client";
-import { fromWire, sdkDecode, sdkPromise, sdkRequest, sdkResource, toWire } from "../client";
+import type { ClientConfig, RequestOptions, SdkPromise } from "../client";
+import { fromWire, sdkDecode, sdkPromise, sdkRequest, toWire } from "../client";
 
 export type CreateModerationError = ErrorResponse;
 
 export type CreateModerationParams = CreateModerationRequest;
 
 /**
- * Classifies text and image inputs for potentially harmful content. Supply `input` as a string, an
- * array of strings, or supported multimodal input; `model` defaults to `omni-moderation-latest`.
- * Use the returned results to review moderation flags, categories, and category scores.
+ * Classifies text and/or image inputs to assess whether they are potentially harmful. Supply
+ * `input` as a string, an array of strings, or an array of multimodal input objects; `model`
+ * defaults to `omni-moderation-latest`. The response includes a moderation result for the submitted
+ * input.
  *
  * Classifies if text and/or image inputs are potentially harmful. Learn more in the [moderation guide](https://developers.openai.com/api/docs/guides/moderation).
  *
  * @param input - Input (or inputs) to classify. Can be a single string, an array
  *   of strings, or an array of multi-modal input objects similar to other models.
- * @param model - The content moderation model you would like to use. Learn more
- *   in [the moderation
- *   guide](https://developers.openai.com/api/docs/guides/moderation), and learn
- *   about available models
- *   [here](https://developers.openai.com/api/docs/guides/moderation).
+ * @param model - Use `omni-moderation-latest` for [text and image
+ *   moderation](https://developers.openai.com/api/docs/guides/moderation).
+ *   Approved organizations can use `omni-moderation-csam-latest` with a single
+ *   `image_url` input.
  */
 export function createModeration(
   config: ClientConfig,
   { input, model, ..._bodyExtras }: CreateModerationParams,
   requestOptions?: RequestOptions,
-): SdkPromise<SdkResource<CreateModerationResponse>> {
+): SdkPromise<CreateModerationResponseValue> {
   return sdkPromise(
     () =>
-      sdkRequest<CreateModerationResponse>({
+      sdkRequest<CreateModerationResponseValue>({
         method: "POST",
         path: `/moderations`,
         operationId: "createModeration",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -57,17 +51,14 @@ export function createModeration(
         },
         config,
       }),
-    (_resp) =>
-      sdkResource(
-        sdkDecode(
-          _resp,
-          () =>
-            fromWire(
-              checkResponse(_resp.data, checkCreateModerationResponse),
-              "CreateModerationResponse",
-            ) as CreateModerationResponse,
-        ),
-        _resp.data,
+    (response) =>
+      sdkDecode(
+        response,
+        () =>
+          fromWire(
+            checkResponse(response.data, checkCreateModerationResponseValue),
+            "CreateModerationResponseValue",
+          ) as CreateModerationResponseValue,
       ),
   );
 }
@@ -76,9 +67,10 @@ export class ModerationsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Classifies text and image inputs for potentially harmful content. Supply `input` as a string, an
-   * array of strings, or supported multimodal input; `model` defaults to `omni-moderation-latest`.
-   * Use the returned results to review moderation flags, categories, and category scores.
+   * Classifies text and/or image inputs to assess whether they are potentially harmful. Supply
+   * `input` as a string, an array of strings, or an array of multimodal input objects; `model`
+   * defaults to `omni-moderation-latest`. The response includes a moderation result for the submitted
+   * input.
    *
    * Classifies if text and/or image inputs are potentially harmful. Learn more in the [moderation guide](https://developers.openai.com/api/docs/guides/moderation).
    */

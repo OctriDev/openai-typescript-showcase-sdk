@@ -12,7 +12,6 @@ import type { LogProbProperties } from "./misc";
 import type { RealtimeConversationItem } from "./realtime-realtime-conversation";
 
 import type {
-  RealtimeServerEventInputAudioBufferTimeoutTriggered,
   RealtimeServerEventMCPListToolsCompleted,
   RealtimeServerEventMCPListToolsFailed,
   RealtimeServerEventMCPListToolsInProgress,
@@ -30,10 +29,10 @@ import type {
   RealtimeServerEventResponseDone,
   RealtimeServerEventResponseFunctionCallArgumentsDelta,
   RealtimeServerEventResponseFunctionCallArgumentsDone,
-} from "./realtime-realtime-server-event-input-audio-buffer-timeout-triggered";
+  RealtimeServerEventResponseMCPCallArgumentsDelta,
+} from "./realtime-realtime-server-event-mcp-list-tools-completed";
 
 import type {
-  RealtimeServerEventResponseMCPCallArgumentsDelta,
   RealtimeServerEventResponseMCPCallArgumentsDone,
   RealtimeServerEventResponseMCPCallCompleted,
   RealtimeServerEventResponseMCPCallFailed,
@@ -44,7 +43,7 @@ import type {
   RealtimeServerEventResponseTextDone,
   RealtimeServerEventSessionCreated,
   RealtimeServerEventSessionUpdated,
-} from "./realtime-realtime-server-event-response-mcp-call-arguments-delta";
+} from "./realtime-realtime-server-event-response-mcp-call-arguments-done";
 
 /**
  * A `RealtimeServerEvent` of a kind this SDK does not know, kept as received.
@@ -153,9 +152,6 @@ export interface RealtimeServerEventConversationItemAdded {
    * The event type, must be `conversation.item.added`.
    */
   type: "conversation.item.added";
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
   previousItemId?: string | null;
   /**
    * A single item within a Realtime conversation.
@@ -184,9 +180,6 @@ export interface RealtimeServerEventConversationItemCreated {
    * The event type, must be `conversation.item.created`.
    */
   type: "conversation.item.created";
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
   previousItemId?: string | null;
   /**
    * A single item within a Realtime conversation.
@@ -230,9 +223,6 @@ export interface RealtimeServerEventConversationItemDone {
    * The event type, must be `conversation.item.done`.
    */
   type: "conversation.item.done";
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
   previousItemId?: string | null;
   /**
    * A single item within a Realtime conversation.
@@ -328,7 +318,7 @@ export interface RealtimeServerEventConversationItemInputAudioTranscriptionDelta
    */
   delta?: string;
   /**
-   * The log probabilities of the transcription. These can be enabled by configurating the session
+   * The log probabilities of the transcription. These can be enabled by configuring the session
    * with `"include": ["item.input_audio_transcription.logprobs"]`. Each entry in the array
    * corresponds a log probability of which token would be selected for this chunk of transcription.
    * This can help to identify if it was possible there were multiple valid options for a given
@@ -486,7 +476,7 @@ export interface RealtimeServerEventConversationItemTruncated {
 /**
  * Returned when an error occurs, which could be a client problem or a server
  * problem. Most errors are recoverable and the session will stay open, we
- * recommend to implementors to monitor and log error messages by default.
+ * recommend to implementers to monitor and log error messages by default.
  */
 export interface RealtimeServerEventError {
   /**
@@ -505,21 +495,12 @@ export interface RealtimeServerEventError {
      * The type of error (e.g., "invalid_request_error", "server_error").
      */
     type: string;
-    /**
-     * Optional `string` value serialized in the `code` wire field.
-     */
     code?: string | null;
     /**
      * A human-readable error message.
      */
     message: string;
-    /**
-     * Optional `string` value serialized in the `param` wire field.
-     */
     param?: string | null;
-    /**
-     * Optional `string` value serialized in the `event_id` wire field.
-     */
     eventId?: string | null;
     [key: string]: any;
   };
@@ -557,9 +538,6 @@ export interface RealtimeServerEventInputAudioBufferCommitted {
    * The event type, must be `input_audio_buffer.committed`.
    */
   type: "input_audio_buffer.committed";
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
   previousItemId?: string | null;
   /**
    * The ID of the user message item that will be created.
@@ -647,6 +625,45 @@ export interface RealtimeServerEventInputAudioBufferSpeechStopped {
   audioEndMs: number;
   /**
    * The ID of the user message item that will be created.
+   */
+  itemId: string;
+  [key: string]: any;
+}
+
+/**
+ * Returned when the Server VAD timeout is triggered for the input audio buffer. This is configured
+ * with `idle_timeout_ms` in the `turn_detection` settings of the session, and it indicates that
+ * there hasn't been any speech detected for the configured duration.
+ *
+ * The `audio_start_ms` and `audio_end_ms` fields indicate the segment of audio after the last
+ * model response up to the triggering time, as an offset from the beginning of audio written
+ * to the input audio buffer. This means it demarcates the segment of audio that was silent and
+ * the difference between the start and end values will roughly match the configured timeout.
+ *
+ * The empty audio will be committed to the conversation as an `input_audio` item (there will be a
+ * `input_audio_buffer.committed` event) and a model response will be generated. There may be speech
+ * that didn't trigger VAD but is still detected by the model, so the model may respond with
+ * something relevant to the conversation or a prompt to continue speaking.
+ */
+export interface RealtimeServerEventInputAudioBufferTimeoutTriggered {
+  /**
+   * The unique ID of the server event.
+   */
+  eventId: string;
+  /**
+   * The event type, must be `input_audio_buffer.timeout_triggered`.
+   */
+  type: "input_audio_buffer.timeout_triggered";
+  /**
+   * Millisecond offset of audio written to the input audio buffer that was after the playback time of the last model response.
+   */
+  audioStartMs: number;
+  /**
+   * Millisecond offset of audio written to the input audio buffer at the time the timeout was triggered.
+   */
+  audioEndMs: number;
+  /**
+   * The ID of the item associated with this segment.
    */
   itemId: string;
   [key: string]: any;

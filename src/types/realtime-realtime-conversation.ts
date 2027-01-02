@@ -41,7 +41,7 @@ export interface RealtimeConversationItemFunctionCall {
   /**
    * Identifier for the API object being returned - always `realtime.item`. Optional when creating a new item.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The type of the item. Always `function_call`.
    */
@@ -76,7 +76,7 @@ export interface RealtimeConversationItemFunctionCallOutput {
   /**
    * Identifier for the API object being returned - always `realtime.item`. Optional when creating a new item.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The type of the item. Always `function_call_output`.
    */
@@ -107,7 +107,7 @@ export interface RealtimeConversationItemMessageAssistant {
   /**
    * Identifier for the API object being returned - always `realtime.item`. Optional when creating a new item.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The type of the item. Always `message`.
    */
@@ -119,7 +119,7 @@ export interface RealtimeConversationItemMessageAssistant {
   /**
    * The role of the message sender. Always `assistant`.
    */
-  role: "assistant" | (string & {});
+  role: "assistant";
   /**
    * The content of the message.
    */
@@ -161,7 +161,7 @@ export interface RealtimeConversationItemMessageSystem {
   /**
    * Identifier for the API object being returned - always `realtime.item`. Optional when creating a new item.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The type of the item. Always `message`.
    */
@@ -173,7 +173,7 @@ export interface RealtimeConversationItemMessageSystem {
   /**
    * The role of the message sender. Always `system`.
    */
-  role: "system" | (string & {});
+  role: "system";
   /**
    * The content of the message.
    */
@@ -181,7 +181,7 @@ export interface RealtimeConversationItemMessageSystem {
     /**
      * The content type. Always `input_text` for system messages.
      */
-    type?: "input_text" | (string & {});
+    type?: "input_text";
     /**
      * The text content.
      */
@@ -202,7 +202,7 @@ export interface RealtimeConversationItemMessageUser {
   /**
    * Identifier for the API object being returned - always `realtime.item`. Optional when creating a new item.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The type of the item. Always `message`.
    */
@@ -214,7 +214,7 @@ export interface RealtimeConversationItemMessageUser {
   /**
    * The role of the message sender. Always `user`.
    */
-  role: "user" | (string & {});
+  role: "user";
   /**
    * The content of the message.
    */
@@ -270,7 +270,7 @@ export interface RealtimeConversationItemWithReference {
   /**
    * Identifier for the API object being returned - always `realtime.item`.
    */
-  object?: "realtime.item" | (string & {});
+  object?: "realtime.item";
   /**
    * The status of the item (`completed`, `incomplete`, `in_progress`). These have no effect
    * on the conversation, but are accepted for consistency with the

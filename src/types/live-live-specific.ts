@@ -12,9 +12,6 @@ export interface LiveSpecificApplyPatchParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificCodeInterpreterParam` API schema.
- */
 export interface LiveSpecificCodeInterpreterParam {
   /**
    * The tool to call. Always `code_interpreter`.
@@ -23,9 +20,6 @@ export interface LiveSpecificCodeInterpreterParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificComputerParam` API schema.
- */
 export interface LiveSpecificComputerParam {
   /**
    * The tool to call. Always `computer`.
@@ -34,9 +28,6 @@ export interface LiveSpecificComputerParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificCustomToolParam` API schema.
- */
 export interface LiveSpecificCustomToolParam {
   /**
    * The tool to call. Always `custom`.
@@ -49,9 +40,6 @@ export interface LiveSpecificCustomToolParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificFileSearchParam` API schema.
- */
 export interface LiveSpecificFileSearchParam {
   /**
    * The tool to call. Always `file_search`.
@@ -71,9 +59,6 @@ export interface LiveSpecificFunctionShellParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificImageGenParam` API schema.
- */
 export interface LiveSpecificImageGenParam {
   /**
    * The tool to call. Always `image_generation`.
@@ -82,9 +67,6 @@ export interface LiveSpecificImageGenParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificProgrammaticToolCallingParam` API schema.
- */
 export interface LiveSpecificProgrammaticToolCallingParam {
   /**
    * The tool to call. Always `programmatic_tool_calling`.
@@ -93,9 +75,6 @@ export interface LiveSpecificProgrammaticToolCallingParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificWebSearchParam` API schema.
- */
 export interface LiveSpecificWebSearchParam {
   /**
    * The tool to call. Always `web_search`.
@@ -104,9 +83,6 @@ export interface LiveSpecificWebSearchParam {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSpecificWebSearchPreviewParam` API schema.
- */
 export interface LiveSpecificWebSearchPreviewParam {
   /**
    * The tool to call. Always `web_search_preview`.

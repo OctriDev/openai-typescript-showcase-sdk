@@ -48,17 +48,11 @@ export interface LiveCommentaryAppended {
  * }
  */
 export interface LiveCommentaryAppendParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.commentary.append`.
    */
   type: "session.commentary.append";
-  /**
-   * Required API value serialized in the `delegation_id` wire field.
-   */
   delegationId: string | null;
   /**
    * Speakable context for the Live model, limited to 500 tokens. Use this for a result the model should communicate; use session.thinking.append for silent context.

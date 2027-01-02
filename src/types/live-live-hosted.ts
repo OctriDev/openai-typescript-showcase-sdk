@@ -13,9 +13,6 @@ import type { LiveInlineSkillParam } from "./live-live-inline";
 
 import type { LiveLocalEnvironmentParam } from "./live-live-local";
 
-/**
- * Typed representation of the `LiveHostedShellContainerAutoParam` API schema.
- */
 export interface LiveHostedShellContainerAutoParam {
   /**
    * Automatically creates a container for this request
@@ -25,16 +22,15 @@ export interface LiveHostedShellContainerAutoParam {
    * An optional list of uploaded files to make available to your code.
    */
   fileIds?: string[] | null;
-  /**
-   * Optional API value serialized in the `memory_limit` wire field.
-   */
   memoryLimit?: LiveContainerMemoryLimit | null;
   /**
    * Network access policy for the container.
    */
   networkPolicy?: LiveHostedShellContainerAutoParamNetworkPolicy | null;
   /**
-   * An optional list of skills referenced by id or inline data.
+   * An optional list of skills referenced by id or inline data. Across all inline skills in this
+   * list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most 70,254,592
+   * characters, including line breaks. Skill references do not count toward these limits.
    */
   skills?: LiveHostedShellContainerAutoParamSkillsItem[] | null;
   [key: string]: any;
@@ -67,9 +63,6 @@ export type LiveHostedShellContainerAutoParamSkillsItem =
   | LiveInlineSkillParam
   | UnknownLiveHostedShellContainerAutoParamSkillsItem;
 
-/**
- * Typed representation of the `LiveHostedShellNetworkPolicyAllowlistParam` API schema.
- */
 export interface LiveHostedShellNetworkPolicyAllowlistParam {
   /**
    * Allow outbound network access only to specified domains. Always `allowlist`.
@@ -86,13 +79,7 @@ export interface LiveHostedShellNetworkPolicyAllowlistParam {
  * A Responses shell tool. Use a hosted container or return local shell results with response.item.create. Domain secrets are not supported.
  */
 export interface LiveHostedShellToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "shell";
-  /**
-   * Optional API value serialized in the `environment` wire field.
-   */
   environment?: LiveHostedShellToolInputParamEnvironment | null;
   [key: string]: any;
 }

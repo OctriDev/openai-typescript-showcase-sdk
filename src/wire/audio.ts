@@ -45,7 +45,12 @@ export const wireAudio: Record<string, WireSchema | WireType> = {
     segments: { wire: "segments", type: "TranscriptionSegment" },
   },
   CreateVoiceFromConsentRequest: {
+    ["type"]: { wire: "type", is: "audio_sample" },
     audioSample: { wire: "audio_sample" },
+  },
+  CreateVoicePromptRequest: {
+    ["type"]: { wire: "type", is: "prompt" },
+    scriptHint: { wire: "script_hint" },
   },
   SpeechAudioDoneEvent: {
     ["type"]: { wire: "type", is: "speech.audio.done" },
@@ -89,14 +94,13 @@ export const wireAudio: Record<string, WireSchema | WireType> = {
   },
   CreateSpeechResponseStreamEvent: "SpeechAudioDoneEvent",
   CreateTranscriptionResponseStreamEvent: ["TranscriptTextDeltaEvent", "TranscriptTextDoneEvent"],
-  CreateVoiceRequest: "CreateVoiceFromConsentRequest",
-  CreateTranscriptionResponse: [
+  CreateVoiceRequest: ["CreateVoiceFromConsentRequest", "CreateVoicePromptRequest"],
+  CreateTranscriptionRequestChunkingStrategy: "VadConfig",
+  CreateTranscriptionResponseDiarizedJsonUsage: "TranscriptTextUsageTokens",
+  CreateTranscriptionResponseJsonUsage: "TranscriptTextUsageTokens",
+  "createTranscription response": [
     "CreateTranscriptionResponseJson",
     "CreateTranscriptionResponseDiarizedJson",
     "CreateTranscriptionResponseVerboseJson",
   ],
-  CreateTranslationResponse: "CreateTranslationResponseVerboseJson",
-  CreateTranscriptionRequestChunkingStrategy: "VadConfig",
-  CreateTranscriptionResponseDiarizedJsonUsage: "TranscriptTextUsageTokens",
-  CreateTranscriptionResponseJsonUsage: "TranscriptTextUsageTokens",
 };

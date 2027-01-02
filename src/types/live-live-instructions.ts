@@ -52,17 +52,11 @@ export interface LiveInstructionsAppended {
  * }
  */
 export interface LiveInstructionsAppendParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.instructions.append`.
    */
   type: "session.instructions.append";
-  /**
-   * Required API value serialized in the `delegation_id` wire field.
-   */
   delegationId: string | null;
   /**
    * Instruction text to append, limited to 500 tokens. This is a plain string, not an array of content parts.

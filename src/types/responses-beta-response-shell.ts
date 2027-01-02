@@ -7,13 +7,7 @@ import type { BetaFunctionShellCallOutputContent } from "./responses-beta-functi
 
 import type { BetaShellCallOutputDelta } from "./responses-beta-shared";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -62,7 +56,6 @@ export const checkBetaResponseShellCallCommandAddedStreamingEvent: ResponseCheck
     "command_index",
     "command",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_command.added"]);
   checkField(value, path, "agent", checkBetaAgentTag);
 };
 
@@ -107,7 +100,6 @@ export const checkBetaResponseShellCallCommandDeltaStreamingEvent: ResponseCheck
   path,
 ) => {
   requireFields(value, path, ["type", "sequence_number", "output_index", "command_index", "delta"]);
-  checkEnum(value, path, "type", ["response.shell_call_command.delta"]);
   checkField(value, path, "agent", checkBetaAgentTag);
 };
 
@@ -151,7 +143,6 @@ export const checkBetaResponseShellCallCommandDoneStreamingEvent: ResponseCheck 
     "command_index",
     "command",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_command.done"]);
   checkField(value, path, "agent", checkBetaAgentTag);
 };
 
@@ -203,7 +194,6 @@ export const checkBetaResponseShellCallOutputContentDeltaStreamingEvent: Respons
     "command_index",
     "delta",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_output_content.delta"]);
   checkField(value, path, "agent", checkBetaAgentTag);
 };
 
@@ -255,7 +245,6 @@ export const checkBetaResponseShellCallOutputContentDoneStreamingEvent: Response
     "command_index",
     "output",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_output_content.done"]);
   checkField(value, path, "agent", checkBetaAgentTag);
   checkItems(value, path, "output", checkBetaFunctionShellCallOutputContent);
 };

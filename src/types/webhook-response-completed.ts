@@ -26,10 +26,10 @@ export interface WebhookResponseCompleted {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `response.completed`.
    */
-  type: "response.completed" | (string & {});
+  type: "response.completed";
   [key: string]: any;
 }

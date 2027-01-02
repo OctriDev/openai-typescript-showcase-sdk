@@ -14,7 +14,7 @@ export interface Role {
   /**
    * Always `role`.
    */
-  object: "role" | (string & {});
+  object: "role";
   /**
    * Identifier for the role.
    */
@@ -62,7 +62,7 @@ export interface RoleListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Role assignments returned in the current page.
    */

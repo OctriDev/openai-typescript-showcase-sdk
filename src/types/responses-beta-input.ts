@@ -5,11 +5,13 @@ import type { BetaAgentTag } from "./responses-beta-agent";
 
 import type { BetaCompactionTriggerItemParam } from "./responses-beta-compaction";
 
+import type { Beta_EncodedAudioFormatParam } from "./responses-beta-encoded";
+
 import type { BetaFileDetailEnum, BetaFileInputDetail } from "./responses-beta-file";
 
 import type { BetaImageDetail } from "./responses-beta-image";
 
-import type { BetaItem, BetaItemReferenceParam } from "./responses-beta-item";
+import type { BetaItem, BetaItemReferenceParam, BetaItemRequest } from "./responses-beta-item";
 
 import type { BetaProgramItemParam, BetaProgramOutputItemParam } from "./responses-beta-program";
 
@@ -18,14 +20,25 @@ import type {
   BetaPromptCacheBreakpointParam,
 } from "./responses-beta-prompt";
 
+import type { Beta_RawAudioFormatParam } from "./responses-beta-raw";
+
+import type { BetaResponsesAudioInputItem } from "./responses-beta-responses";
+
+import type {
+  BetaReturnedInputAudioFormat,
+  BetaReturnedInputContent,
+} from "./responses-beta-returned";
+
 import type { BetaDetailEnum, BetaEasyInputMessage } from "./responses-beta-shared";
+
+import type { BetaVideoExecution } from "./responses-beta-video";
 
 import {
   type ResponseCheck,
   checkEach,
-  checkEnum,
   checkField,
   checkFirstFit,
+  checkItems,
   hasUnknownTag,
   requireFields,
 } from "../response-checks";
@@ -47,6 +60,106 @@ import {
   checkBetaPromptCacheBreakpointConfig,
   checkBetaPromptCacheBreakpointParam,
 } from "./responses-beta-prompt";
+
+import {
+  checkBetaReturnedInputAudioFormat,
+  checkBetaReturnedInputContent,
+} from "./responses-beta-returned";
+
+/**
+ * An audio input to the model.
+ */
+export interface BetaInputAudioContent {
+  /**
+   * The type of the input item. Always `input_audio`.
+   */
+  type: "input_audio";
+  /**
+   * The base64-encoded audio data URL.
+   */
+  audioUrl?: string;
+  /**
+   * The ID of the uploaded audio file.
+   */
+  fileId?: string;
+  format?: BetaReturnedInputAudioFormat;
+  /**
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   */
+  promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaInputAudioContent} as the API sent it. */
+export const checkBetaInputAudioContent: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  checkField(value, path, "format", checkBetaReturnedInputAudioFormat);
+  checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
+};
+
+/**
+ * Audio in a user message or tool result, supplied through the Files API. The uploaded file must be
+ * at most 100 MiB and the complete clip at most 20 minutes. Use a .wav, .mp3, .m4a, .webm, .ogg, or
+ * .pcm filename extension. Container formats may omit `format`; raw PCM requires it.
+ */
+export interface BetaInputAudioFileParam {
+  /**
+   * The type of the input item. Always `input_audio`.
+   */
+  type: "input_audio";
+  /**
+   * The ID of an uploaded audio file.
+   */
+  fileId: string;
+  /**
+   * Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM, use
+   * `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM must be mono, signed
+   * 16-bit little-endian.
+   */
+  format?: BetaInputAudioFormat;
+  promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
+  [key: string]: any;
+}
+
+/**
+ * A `BetaInputAudioFormat` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaInputAudioFormat {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaInputAudioFormat =
+  | Beta_EncodedAudioFormatParam
+  | Beta_RawAudioFormatParam
+  | UnknownBetaInputAudioFormat;
+
+export type BetaInputAudioParam = BetaInputAudioUrlParam | BetaInputAudioFileParam;
+
+/**
+ * Audio in a user message or tool result, supplied as a base64 data URL. The complete clip must be
+ * at most 20 minutes and its data URL at most 50 MiB, including the prefix and base64 payload.
+ * Remote URLs are not supported. Container formats may omit `format`; raw PCM requires it.
+ */
+export interface BetaInputAudioUrlParam {
+  /**
+   * The type of the input item. Always `input_audio`.
+   */
+  type: "input_audio";
+  /**
+   * A base64-encoded audio file in a data URL. Remote URLs are not supported.
+   */
+  audioUrl: string;
+  /**
+   * Audio format. For WAV, MP3, M4A, WebM, and Ogg, omit `sample_rate`. For raw PCM, use
+   * `audio/pcm` with an integer `sample_rate` from 8,000 to 48,000 Hz. Raw PCM must be mono, signed
+   * 16-bit little-endian.
+   */
+  format?: BetaInputAudioFormat;
+  promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
+  [key: string]: any;
+}
 
 /**
  * A `BetaInputContent` of a kind this SDK does not know, kept as received.
@@ -85,9 +198,6 @@ export interface BetaInputFileContent {
    * The type of the input item. Always `input_file`.
    */
   type: "input_file";
-  /**
-   * Optional `string` value serialized in the `file_id` wire field.
-   */
   fileId?: string | null;
   /**
    * The name of the file to be sent to the model.
@@ -98,7 +208,8 @@ export interface BetaInputFileContent {
    */
   fileData?: string;
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
   /**
@@ -118,7 +229,6 @@ export interface BetaInputFileContent {
 /** Checks a {@link BetaInputFileContent} as the API sent it. */
 export const checkBetaInputFileContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["input_file"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
 };
 
@@ -130,21 +240,9 @@ export interface BetaInputFileContentParam {
    * The type of the input item. Always `input_file`.
    */
   type: "input_file";
-  /**
-   * Optional `string` value serialized in the `file_id` wire field.
-   */
   fileId?: string | null;
-  /**
-   * Optional `string` value serialized in the `filename` wire field.
-   */
   filename?: string | null;
-  /**
-   * Optional API value serialized in the `file_data` wire field.
-   */
   fileData?: string | null;
-  /**
-   * Optional API value serialized in the `file_url` wire field.
-   */
   fileUrl?: string | null;
   /**
    * The detail level of the file to be sent to the model. Use `auto` to let the system select the
@@ -153,9 +251,6 @@ export interface BetaInputFileContentParam {
    * higher quality. Defaults to `auto`.
    */
   detail?: BetaFileDetailEnum;
-  /**
-   * Optional API value serialized in the `prompt_cache_breakpoint` wire field.
-   */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
   [key: string]: any;
 }
@@ -163,7 +258,6 @@ export interface BetaInputFileContentParam {
 /** Checks a {@link BetaInputFileContentParam} as the API sent it. */
 export const checkBetaInputFileContentParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["input_file"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointParam);
 };
 
@@ -175,20 +269,15 @@ export interface BetaInputImageContent {
    * The type of the input item. Always `input_image`.
    */
   type: "input_image";
-  /**
-   * Optional API value serialized in the `image_url` wire field.
-   */
   imageUrl?: string | null;
-  /**
-   * Optional `string` value serialized in the `file_id` wire field.
-   */
   fileId?: string | null;
   /**
    * The detail level of the image to be sent to the model. One of `high`, `low`, `auto`, or `original`. Defaults to `auto`.
    */
   detail: BetaImageDetail;
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
   [key: string]: any;
@@ -197,7 +286,6 @@ export interface BetaInputImageContent {
 /** Checks a {@link BetaInputImageContent} as the API sent it. */
 export const checkBetaInputImageContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "detail"]);
-  checkEnum(value, path, "type", ["input_image"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
 };
 
@@ -209,21 +297,9 @@ export interface BetaInputImageContentParamAutoParam {
    * The type of the input item. Always `input_image`.
    */
   type: "input_image";
-  /**
-   * Optional API value serialized in the `image_url` wire field.
-   */
   imageUrl?: string | null;
-  /**
-   * Optional `string` value serialized in the `file_id` wire field.
-   */
   fileId?: string | null;
-  /**
-   * Optional API value serialized in the `detail` wire field.
-   */
   detail?: BetaDetailEnum | null;
-  /**
-   * Optional API value serialized in the `prompt_cache_breakpoint` wire field.
-   */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
   [key: string]: any;
 }
@@ -231,7 +307,6 @@ export interface BetaInputImageContentParamAutoParam {
 /** Checks a {@link BetaInputImageContentParamAutoParam} as the API sent it. */
 export const checkBetaInputImageContentParamAutoParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["input_image"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointParam);
 };
 
@@ -256,6 +331,14 @@ export const checkBetaInputItem: ResponseCheck = (value, path) => {
     ]);
   }
 };
+
+export type BetaInputItemRequest =
+  | BetaEasyInputMessage
+  | BetaItemRequest
+  | BetaCompactionTriggerItemParam
+  | BetaItemReferenceParam
+  | BetaProgramItemParam
+  | BetaProgramOutputItemParam;
 
 /**
  * A message input to the model with a role indicating instruction following
@@ -292,7 +375,6 @@ export interface BetaInputMessage {
 export const checkBetaInputMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["role", "content"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["message"]);
   checkField(value, path, "content", checkBetaInputMessageContentList);
 };
 
@@ -303,21 +385,55 @@ export const checkBetaInputMessageContentList: ResponseCheck = (value, path) => 
   checkEach(value, path, checkBetaInputContent);
 };
 
-export type BetaInputMessageResource = BetaInputMessage & {
+/**
+ * A message input to the model with a role indicating instruction following
+ * hierarchy. Instructions given with the `developer` or `system` role take
+ * precedence over instructions given with the `user` role.
+ */
+export interface BetaInputMessageResource {
   /**
    * The unique ID of the message input.
    */
   id: string;
+  /**
+   * The agent that produced this item.
+   */
+  agent?: BetaAgentTag | null;
+  /**
+   * The type of the message input. Always set to `message`.
+   */
+  type: "message";
+  /**
+   * The role of the message input. One of `user`, `system`, or `developer`.
+   */
+  role: "user" | "system" | "developer" | (string & {});
+  /**
+   * The status of item. One of `in_progress`, `completed`, or
+   * `incomplete`. Populated when items are returned via API.
+   */
+  status?: "in_progress" | "completed" | "incomplete" | (string & {});
+  content: BetaReturnedInputContent[];
   [key: string]: any;
-};
+}
 
 /** Checks a {@link BetaInputMessageResource} as the API sent it. */
 export const checkBetaInputMessageResource: ResponseCheck = (value, path) => {
-  checkBetaInputMessage(value, path);
-  requireFields(value, path, ["id", "type"]);
+  requireFields(value, path, ["id", "type", "role", "content"]);
+  checkField(value, path, "agent", checkBetaAgentTag);
+  checkItems(value, path, "content", checkBetaReturnedInputContent);
 };
 
-export type BetaInputParam = string | BetaInputItem[];
+export type BetaInputParam = string | BetaInputItem[] | BetaResponsesAudioInputItem[];
+
+export type BetaInputParamRequest = string | BetaInputItemRequest[] | BetaResponsesAudioInputItem[];
+
+export type BetaInputRemovalReason =
+  | "organization_mismatch"
+  | "end_user_mismatch"
+  | "model_mismatch"
+  | "prefix_mismatch"
+  | "turn_boundary"
+  | (string & {});
 
 /**
  * A text input to the model.
@@ -332,7 +448,8 @@ export interface BetaInputTextContent {
    */
   text: string;
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
   [key: string]: any;
@@ -341,7 +458,6 @@ export interface BetaInputTextContent {
 /** Checks a {@link BetaInputTextContent} as the API sent it. */
 export const checkBetaInputTextContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["input_text"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
 };
 
@@ -357,9 +473,6 @@ export interface BetaInputTextContentParam {
    * The text input to the model.
    */
   text: string;
-  /**
-   * Optional API value serialized in the `prompt_cache_breakpoint` wire field.
-   */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
   [key: string]: any;
 }
@@ -367,6 +480,33 @@ export interface BetaInputTextContentParam {
 /** Checks a {@link BetaInputTextContentParam} as the API sent it. */
 export const checkBetaInputTextContentParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["input_text"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointParam);
+};
+
+/**
+ * A stored video reference with its resolved execution mode and source ID.
+ */
+export interface BetaInputVideoReference {
+  type: "input_video_reference";
+  execution: BetaVideoExecution;
+  /**
+   * The local identifier returned for client execution.
+   */
+  videoId?: string;
+  /**
+   * The uploaded file ID returned for server execution.
+   */
+  fileId?: string;
+  /**
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   */
+  promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaInputVideoReference} as the API sent it. */
+export const checkBetaInputVideoReference: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "execution"]);
+  checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
 };

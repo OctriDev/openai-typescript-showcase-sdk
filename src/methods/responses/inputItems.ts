@@ -47,7 +47,7 @@ function _listInputItems(
         method: "GET",
         path: `/responses/${encodePathSegment(responseId, "response_id")}/input_items`,
         operationId: "listInputItems",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -58,25 +58,25 @@ function _listInputItems(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkResponseItemList),
+              checkResponse(response.data, checkResponseItemList),
               "ResponseItemList",
             ) as ResponseItemList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the input items used to generate a model response. Use `limit` to set the page size and
- * `order` to choose the item order. Use `after` with an item identifier to continue through the
- * results; check `has_more` to determine whether additional items are available.
+ * Lists the input items used to generate a model response. Use `after` to continue from an item in
+ * a previous result and `order` to choose ascending or descending order. The response includes item
+ * identifiers and a `has_more` flag to indicate whether additional items are available.
  *
  * Returns a list of input items for a given response.
  *
@@ -103,8 +103,8 @@ export async function* listInputItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -119,10 +119,10 @@ export async function* listInputItemsPages(
     const _page = await _listInputItems(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -161,25 +161,25 @@ function _betaListInputItems(
         headers: { ...serializeHeaders({ "openai-beta": openaiBeta }), ...requestOptions?.headers },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkBetaResponseItemList),
+              checkResponse(response.data, checkBetaResponseItemList),
               "BetaResponseItemList",
             ) as BetaResponseItemList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the input items used to generate a model response. Use `limit` to control the number of
- * returned items and `order` to choose their sequence. Pass `after` with an item ID from a previous
- * page to continue through the list.
+ * Lists the input items used to generate a model response. Use `response_id` to select the
+ * response, and use `after`, `limit`, and `order` to paginate and arrange the items. The list
+ * response includes item data and pagination identifiers.
  *
  * Returns a list of input items for a given response.
  *
@@ -207,8 +207,8 @@ export async function* betaListInputItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -223,10 +223,10 @@ export async function* betaListInputItemsPages(
     const _page = await _betaListInputItems(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }

@@ -32,10 +32,9 @@ export type CreateVectorStoreFileBatchParams = CreateVectorStoreFileBatchRequest
 };
 
 /**
- * Creates a batch to attach files to a vector store for processing. Provide `file_ids` or `files`,
- * and optionally set a shared chunking strategy or shared attributes when using `file_ids`. Use
- * per-file settings in `files` when different files need different attributes or chunking
- * strategies.
+ * Creates a file batch to attach files to a vector store. Provide either `file_ids` for a shared
+ * batch configuration or `files` to set attributes or chunking options for individual files. The
+ * response includes the batch status and file counts so you can track processing.
  *
  * Create a vector store file batch.
  *
@@ -70,11 +69,11 @@ export function createVectorStoreFileBatch(
 ): SdkPromise<SdkResource<VectorStoreFileBatchObject>> {
   return sdkPromise(
     async () => {
-      if (fileIds != null) {
+      if (fileIds !== undefined) {
         validateItems("file_ids", fileIds, { min: 1, max: 2000 });
       }
 
-      if (files != null) {
+      if (files !== undefined) {
         validateItems("files", files, { min: 1, max: 2000 });
       }
 
@@ -82,13 +81,7 @@ export function createVectorStoreFileBatch(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/file_batches`,
         operationId: "createVectorStoreFileBatch",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -100,17 +93,17 @@ export function createVectorStoreFileBatch(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileBatchObject),
+              checkResponse(response.data, checkVectorStoreFileBatchObject),
               "VectorStoreFileBatchObject",
             ) as VectorStoreFileBatchObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -123,7 +116,9 @@ export interface GetVectorStoreFileBatchParams {
 }
 
 /**
- * Retrieves a file batch associated with a vector store. Use the batch status and file counts to check the progress and outcome of file processing.
+ * Retrieves a file batch belonging to a vector store. Provide both `vector_store_id` and `batch_id`
+ * to identify the batch and its parent store. The response includes the batch status and counts for
+ * files in each processing state.
  *
  * Retrieves a vector store file batch.
  *
@@ -142,22 +137,22 @@ export function getVectorStoreFileBatch(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/file_batches/${encodePathSegment(batchId, "batch_id")}`,
         operationId: "getVectorStoreFileBatch",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileBatchObject),
+              checkResponse(response.data, checkVectorStoreFileBatchObject),
               "VectorStoreFileBatchObject",
             ) as VectorStoreFileBatchObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -170,7 +165,10 @@ export interface CancelVectorStoreFileBatchParams {
 }
 
 /**
- * Attempts to stop processing files in a vector store file batch as soon as possible. Check the returned batch status to see whether processing has been cancelled.
+ * Cancels processing of a file batch in a vector store as soon as possible. Identify the batch with
+ * `vector_store_id` and `batch_id`. The response returns the batch's current status and file
+ * counts; cancellation is an attempt to stop processing, not a guarantee that processing has not
+ * already finished.
  *
  * Cancel a vector store file batch. This attempts to cancel the processing of files in this batch as soon as possible.
  *
@@ -189,27 +187,22 @@ export function cancelVectorStoreFileBatch(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/file_batches/${encodePathSegment(batchId, "batch_id")}/cancel`,
         operationId: "cancelVectorStoreFileBatch",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileBatchObject),
+              checkResponse(response.data, checkVectorStoreFileBatchObject),
               "VectorStoreFileBatchObject",
             ) as VectorStoreFileBatchObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -245,7 +238,7 @@ function _listFilesInVectorStoreBatch(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/file_batches/${encodePathSegment(batchId, "batch_id")}/files`,
         operationId: "listFilesInVectorStoreBatch",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -257,23 +250,24 @@ function _listFilesInVectorStoreBatch(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListVectorStoreFilesResponse),
+              checkResponse(response.data, checkListVectorStoreFilesResponse),
               "ListVectorStoreFilesResponse",
             ) as ListVectorStoreFilesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the files in a vector store file batch. Use `filter` to limit results by processing status and the cursor parameters to navigate through the batch's files.
+ * Lists files attached to a specific vector store file batch. Use `filter` to narrow results by
+ * file status and `after` or `before` to navigate the list; results are ordered by creation time.
  *
  * Returns a list of vector store files in a batch.
  *
@@ -311,8 +305,8 @@ export async function* listFilesInVectorStoreBatch(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -331,10 +325,10 @@ export async function* listFilesInVectorStoreBatchPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }

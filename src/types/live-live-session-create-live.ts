@@ -3,7 +3,7 @@
 
 import type { Session } from "./live";
 
-import type { LiveMediaSessionCreateParams } from "./live-live-media";
+import type { LiveMediaSessionCreateParamsRequest } from "./live-live-media";
 
 import type { LiveSIPTransportRequest } from "./live-live-siptransport";
 
@@ -11,7 +11,6 @@ import type { LiveWebRTCTransport } from "./live-live-web";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -32,7 +31,7 @@ export interface LiveSessionCreateRequestRequest {
   /**
    * Startup configuration for the Live session.
    */
-  session: LiveMediaSessionCreateParams;
+  session: LiveMediaSessionCreateParamsRequest;
   /**
    * WebRTC transport with an SDP offer, or SIP transport with a destination and per-call trunk credentials.
    */
@@ -105,7 +104,6 @@ export const checkLiveSessionCreateResponseTransport: ResponseCheck = (value, pa
         checkLiveWebRTCTransport,
         (value, path) => {
           requireFields(value, path, ["type"]);
-          checkEnum(value, path, "type", ["sip"]);
         },
       ]);
     }

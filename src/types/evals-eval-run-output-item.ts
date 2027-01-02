@@ -10,11 +10,10 @@ import type {
   EvalGraderTextSimilarity,
 } from "./evals-eval-shared";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -39,7 +38,7 @@ export interface EvalRunOutputItem {
   /**
    * The type of the object. Always "eval.run.output_item".
    */
-  object: "eval.run.output_item" | (string & {});
+  object: "eval.run.output_item";
   /**
    * Unique identifier for the evaluation run output item.
    */
@@ -134,9 +133,6 @@ export interface EvalRunOutputItem {
       cachedTokens: number;
       [key: string]: any;
     };
-    /**
-     * Required API value serialized in the `error` wire field.
-     */
     error: EvalApiError | null;
     /**
      * The sampling temperature used.
@@ -245,7 +241,7 @@ export interface EvalStoredCompletionsDataSourceConfig {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -262,7 +258,6 @@ export interface EvalStoredCompletionsDataSourceConfig {
 /** Checks a {@link EvalStoredCompletionsDataSourceConfig} as the API sent it. */
 export const checkEvalStoredCompletionsDataSourceConfig: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "schema"]);
-  checkEnum(value, path, "type", ["stored_completions"]);
 };
 
 /**
@@ -276,27 +271,15 @@ export interface EvalStoredCompletionsSource {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata?: Metadata | null;
-  /**
-   * Optional `string` value serialized in the `model` wire field.
-   */
   model?: string | null;
-  /**
-   * Optional `integer` value serialized in the `created_after` wire field.
-   */
   createdAfter?: number | null;
-  /**
-   * Optional `integer` value serialized in the `created_before` wire field.
-   */
   createdBefore?: number | null;
-  /**
-   * Optional `integer` value serialized in the `limit` wire field.
-   */
   limit?: number | null;
   [key: string]: any;
 }
@@ -304,7 +287,6 @@ export interface EvalStoredCompletionsSource {
 /** Checks a {@link EvalStoredCompletionsSource} as the API sent it. */
 export const checkEvalStoredCompletionsSource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["stored_completions"]);
 };
 
 /**

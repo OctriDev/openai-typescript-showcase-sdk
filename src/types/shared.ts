@@ -2,5 +2,4 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./shared-annotation";
-export * from "./shared-http-error";
-export * from "./shared-webhook-endpoint-with-secret-resource";
+export * from "./shared-mcp-protocol-error";

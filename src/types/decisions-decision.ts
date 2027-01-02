@@ -20,6 +20,39 @@ import { checkResponseUsageResource } from "./decisions";
 
 export type DecisionInput = string | DecisionInputItem[];
 
+export type DecisionInputAssistantContent = string | DecisionInputAssistantContentParts;
+
+export type DecisionInputAssistantContentParts = DecisionInputAssistantContentPartsItem[];
+
+/**
+ * A `DecisionInputAssistantContentPartsItem` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownDecisionInputAssistantContentPartsItem {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type DecisionInputAssistantContentPartsItem =
+  | DecisionInputOutputText
+  | DecisionInputRefusal
+  | UnknownDecisionInputAssistantContentPartsItem;
+
+/**
+ * An assistant message containing output text or refusals.
+ */
+export interface DecisionInputAssistantMessage {
+  role: "assistant";
+  /**
+   * A text string or an ordered list of output text and refusal parts.
+   */
+  content: DecisionInputAssistantContent;
+  /**
+   * The phase of an assistant message.
+   */
+  phase?: MessagePhaseParam | null;
+  type?: "message";
+}
+
 export type DecisionInputContent = string | DecisionInputContentParts;
 
 export type DecisionInputContentParts = DecisionInputContentPartsItem[];
@@ -35,127 +68,64 @@ export interface UnknownDecisionInputContentPartsItem {
 export type DecisionInputContentPartsItem =
   | DecisionInputText
   | DecisionInputImage
-  | DecisionInputOutputText
-  | DecisionInputRefusal
+  | DecisionInputJson
   | UnknownDecisionInputContentPartsItem;
 
-/**
- * Typed representation of the `DecisionInputCustomToolCall` API schema.
- */
 export interface DecisionInputCustomToolCall {
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string;
-  /**
-   * Optional `string` value serialized in the `namespace` wire field.
-   */
   namespace?: string | null;
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string;
-  /**
-   * Required `string` value serialized in the `input` wire field.
-   */
   input: string;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: FunctionCallStatusParam | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "custom_tool_call";
 }
 
-/**
- * Typed representation of the `DecisionInputCustomToolCallOutput` API schema.
- */
 export interface DecisionInputCustomToolCallOutput {
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string;
   /**
    * Text evidence or an ordered list of text and image parts.
    */
   output: DecisionInputToolOutputContent;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: FunctionCallStatusParam | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "custom_tool_call_output";
 }
 
+export type DecisionInputDeveloperContent = string | DecisionInputDeveloperContentParts;
+
+export type DecisionInputDeveloperContentParts = DecisionInputText[];
+
 /**
- * Typed representation of the `DecisionInputFunctionCall` API schema.
+ * A developer message containing input text.
  */
+export interface DecisionInputDeveloperMessage {
+  role: "developer";
+  /**
+   * A text string or an ordered list of input text parts.
+   */
+  content: DecisionInputDeveloperContent;
+  type?: "message";
+}
+
 export interface DecisionInputFunctionCall {
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string;
-  /**
-   * Optional `string` value serialized in the `namespace` wire field.
-   */
   namespace?: string | null;
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string;
-  /**
-   * Required `string` value serialized in the `arguments` wire field.
-   */
   arguments: string;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: FunctionCallStatusParam | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "function_call";
 }
 
-/**
- * Typed representation of the `DecisionInputFunctionCallOutput` API schema.
- */
 export interface DecisionInputFunctionCallOutput {
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string;
   /**
    * Text evidence or an ordered list of text and image parts.
    */
   output: DecisionInputToolOutputContent;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: FunctionCallStatusParam | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "function_call_output";
 }
 
@@ -178,11 +148,8 @@ export interface DecisionInputImage {
     /**
      * The breakpoint mode. Always `explicit`.
      */
-    mode: "explicit" | (string & {});
+    mode: "explicit";
   } | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "input_image";
 }
 
@@ -203,68 +170,56 @@ export type DecisionInputItem =
   | UnknownDecisionInputItem;
 
 /**
- * A user message containing input text or images, a developer or system message containing input
- * text, or an assistant message containing output text or refusals. System messages are rendered as
- * developer messages.
+ * A JSON object or an array of objects rendered as text. Nested values may be any JSON value. Limited to 32 container levels, 10,000 values, and 256 KiB of compact UTF-8 JSON.
  */
-export interface DecisionInputMessage {
-  /**
-   * Required enumerated value serialized in the `role` wire field.
-   */
-  role: "user" | "developer" | "system" | "assistant" | (string & {});
-  /**
-   * Text evidence or an ordered list of text and image parts.
-   */
-  content: DecisionInputContent;
-  /**
-   * The phase of an assistant message.
-   */
-  phase?: MessagePhaseParam | null;
-  /**
-   * Optional enumerated value serialized in the `type` wire field.
-   */
-  type?: "message";
+export interface DecisionInputJson {
+  type: "input_json";
+  data: { [key: string]: unknown | null } | { [key: string]: unknown | null }[];
 }
 
 /**
- * Typed representation of the `DecisionInputOutputText` API schema.
+ * A `DecisionInputMessage` of a kind this SDK does not know, kept as received.
  */
+export interface UnknownDecisionInputMessage {
+  role: string & {};
+  [key: string]: any;
+}
+
+export type DecisionInputMessage = {
+  type?: "message" | (string & {});
+  [key: string]: any;
+} & (
+  | DecisionInputUserMessage
+  | DecisionInputDeveloperMessage
+  | DecisionInputSystemMessage
+  | DecisionInputAssistantMessage
+  | UnknownDecisionInputMessage
+);
+
 export interface DecisionInputOutputText {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "output_text";
-  /**
-   * Required `string` value serialized in the `text` wire field.
-   */
   text: string;
 }
 
-/**
- * Typed representation of the `DecisionInputRefusal` API schema.
- */
 export interface DecisionInputRefusal {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "refusal";
-  /**
-   * Required `string` value serialized in the `refusal` wire field.
-   */
   refusal: string;
 }
 
 /**
- * Typed representation of the `DecisionInputText` API schema.
+ * A system message containing input text.
  */
+export interface DecisionInputSystemMessage {
+  role: "system";
+  /**
+   * A text string or an ordered list of input text parts.
+   */
+  content: DecisionInputDeveloperContent;
+  type?: "message";
+}
+
 export interface DecisionInputText {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "input_text";
-  /**
-   * Required `string` value serialized in the `text` wire field.
-   */
   text: string;
   /**
    * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
@@ -273,7 +228,7 @@ export interface DecisionInputText {
     /**
      * The breakpoint mode. Always `explicit`.
      */
-    mode: "explicit" | (string & {});
+    mode: "explicit";
   } | null;
 }
 
@@ -295,8 +250,51 @@ export type DecisionInputToolOutputContentPartsItem =
   | UnknownDecisionInputToolOutputContentPartsItem;
 
 /**
- * Typed representation of the `DecisionRequest` API schema.
+ * A user message containing input text, images, or JSON.
  */
+export interface DecisionInputUserMessage {
+  role: "user";
+  /**
+   * A text string or an ordered list of text, image, and JSON parts.
+   */
+  content: DecisionInputContent;
+  type?: "message";
+}
+
+/**
+ * An image provided as a base64 data URL or a publicly accessible HTTP(S) URL. File IDs are not supported.
+ */
+export interface DecisionQuestionInputImage {
+  /**
+   * A base64-encoded image in a data URL or a publicly accessible HTTP(S) image URL.
+   */
+  imageUrl: string;
+  /**
+   * The image detail level, using the selected model's image profile. Defaults to auto.
+   */
+  detail?: ImageDetailParam | null;
+  type: "input_image";
+}
+
+/**
+ * A `DecisionQuestionInputPart` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownDecisionQuestionInputPart {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type DecisionQuestionInputPart =
+  | DecisionQuestionInputText
+  | DecisionQuestionInputImage
+  | DecisionInputJson
+  | UnknownDecisionQuestionInputPart;
+
+export interface DecisionQuestionInputText {
+  type: "input_text";
+  text: string;
+}
+
 export interface DecisionRequest {
   /**
    * The model to use. Only `gpt-6-luna` is supported.
@@ -305,15 +303,11 @@ export interface DecisionRequest {
   /**
    * The input to evaluate for every question. Provide a text string or an ordered array of
    * messages, function calls and outputs, or custom tool calls and outputs. Each tool output must
-   * identify a matching call by call ID. User messages and tool outputs can contain text and
-   * images; developer and system messages can contain only input text, and assistant messages can
-   * contain output text or refusals. Images can be base64 data URLs or publicly accessible HTTP(S)
-   * URLs; at most 128 images are allowed per request. Files, audio, and item references are not
-   * supported.
+   * identify a matching call by call ID.
    */
   input: DecisionInput;
   /**
-   * Ask 1–200 questions about the input. Each question can be a predicate, choice, or score. Answers come back in the same order.
+   * Ask 1–400 questions about the input. Each question can be a predicate, choice, or score. Answers come back in the same order.
    */
   questions: QuestionParam[];
   /**
@@ -340,7 +334,7 @@ export interface DecisionRequest {
      * request. Defaults to `30m`, which is currently the only supported value. The backend may
      * retain cache entries for longer.
      */
-    ttl?: "30m" | (string & {});
+    ttl?: "30m";
     /**
      * Controls whether OpenAI automatically creates an implicit cache breakpoint. Defaults to
      * `implicit`. With `implicit`, OpenAI creates one implicit breakpoint and writes up to the
@@ -352,9 +346,6 @@ export interface DecisionRequest {
   } | null;
 }
 
-/**
- * Typed representation of the `DecisionResponse` API schema.
- */
 export interface DecisionResponse {
   /**
    * The model used.

@@ -39,7 +39,7 @@ function _listEvals(
         method: "GET",
         path: `/evals`,
         operationId: "listEvals",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -50,21 +50,20 @@ function _listEvals(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkEvalList), "EvalList") as EvalList,
+          response,
+          () => fromWire(checkResponse(response.data, checkEvalList), "EvalList") as EvalList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists evaluations for a project. Use `after` to continue from a previous result and set `order` and `order_by` to control how evaluations are sorted.
- *
- * List evaluations for a project.
+ * List evaluations for a project. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param after - Identifier for the last eval from the previous pagination
  *   request.
@@ -73,6 +72,8 @@ function _listEvals(
  *   order or `desc` for descending order.
  * @param orderBy - Evals can be ordered by creation time or last updated time.
  *   Use `created_at` for creation time or `updated_at` for last updated time.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* listEvals(
   config: ClientConfig,
@@ -87,8 +88,8 @@ export async function* listEvals(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -103,10 +104,10 @@ export async function* listEvalsPages(
     const _page = await _listEvals(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -116,16 +117,18 @@ export type CreateEvalError = ErrorResponse;
 export type CreateEvalParams = CreateEvalRequest;
 
 /**
- * Creates an evaluation with a data source configuration and testing criteria for assessing model
- * performance. Supply `data_source_config` to define the evaluation data and `testing_criteria` to
- * specify the graders; `name` and `metadata` are optional. Run the evaluation against models and
- * model configurations by creating an evaluation run.
+ * Creates an evaluation definition that you can use to test model performance with configured data
+ * sources and testing criteria. Provide `data_source_config` to define the evaluation data schema
+ * and `testing_criteria` to specify its graders; you can add a name and metadata. This operation is
+ * closing down and will be removed on November 30, 2026.
  *
  * Create the structure of an evaluation that can be used to test a model's performance. An
  * evaluation is a set of testing criteria and the config for a data source, which dictates the
  * schema of the data used in the evaluation. After creating an evaluation, you can run it on
  * different models and model parameters. We support several types of graders and datasources. For
- * more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+ * more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals). The
+ * Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param dataSourceConfig - The configuration for the data source used for the
  *   evaluation runs. Dictates the schema of the data used in the evaluation.
@@ -136,9 +139,10 @@ export type CreateEvalParams = CreateEvalRequest;
  * @param name - The name of the evaluation.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createEval(
   config: ClientConfig,
@@ -151,7 +155,7 @@ export function createEval(
         method: "POST",
         path: `/evals`,
         operationId: "createEval",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -163,10 +167,13 @@ export function createEval(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkEval), "Eval") as Eval),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkEval), "Eval") as Eval,
+        ),
+        response.data,
       ),
   );
 }
@@ -178,12 +185,12 @@ export interface GetEvalParams {
 }
 
 /**
- * Retrieves an evaluation by its identifier. Use this endpoint to inspect the evaluation's name,
- * data source configuration, and testing criteria before creating a run or updating the evaluation.
- *
- * Get an evaluation by ID.
+ * Get an evaluation by ID. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getEval(
   config: ClientConfig,
@@ -196,15 +203,18 @@ export function getEval(
         method: "GET",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}`,
         operationId: "getEval",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkEval), "Eval") as Eval),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkEval), "Eval") as Eval,
+        ),
+        response.data,
       ),
   );
 }
@@ -219,19 +229,22 @@ export interface UpdateEvalParams {
 }
 
 /**
- * Updates an evaluation's name or metadata. Supply either or both fields to change the
- * corresponding evaluation properties; the request does not replace the data source configuration
- * or testing criteria.
+ * Updates the name or metadata of an existing evaluation. Supply either or both fields to change
+ * the corresponding evaluation properties. This operation is closing down and will be removed on
+ * November 30, 2026.
  *
- * Update certain properties of an evaluation.
+ * Update certain properties of an evaluation. The Evals API shut down on November 30, 2026.
+ * [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to update.
  * @param name - Rename the evaluation.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function updateEval(
   config: ClientConfig,
@@ -244,7 +257,7 @@ export function updateEval(
         method: "POST",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}`,
         operationId: "updateEval",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -254,10 +267,13 @@ export function updateEval(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkEval), "Eval") as Eval),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkEval), "Eval") as Eval,
+        ),
+        response.data,
       ),
   );
 }
@@ -269,11 +285,12 @@ export interface DeleteEvalParams {
 }
 
 /**
- * Deletes an evaluation. Use this operation to remove an evaluation that you no longer need; deletion is unavailable while the evaluation has unfinished runs.
- *
- * Delete an evaluation.
+ * Delete an evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to delete.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function deleteEval(
   config: ClientConfig,
@@ -281,17 +298,14 @@ export function deleteEval(
   requestOptions?: RequestOptions,
 ): SdkPromise<{
   /**
-   *
    * @example "eval.deleted"
    */
   object: string;
   /**
-   *
    * @example true
    */
   deleted: boolean;
   /**
-   *
    * @example "eval_abc123"
    */
   evalId: string;
@@ -301,17 +315,14 @@ export function deleteEval(
     () =>
       sdkRequest<{
         /**
-         *
          * @example "eval.deleted"
          */
         object: string;
         /**
-         *
          * @example true
          */
         deleted: boolean;
         /**
-         *
          * @example "eval_abc123"
          */
         evalId: string;
@@ -320,33 +331,30 @@ export function deleteEval(
         method: "DELETE",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}`,
         operationId: "deleteEval",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkDecode(
-        _resp,
+        response,
         () =>
           fromWire(
-            checkResponse(_resp.data, (value, path) => {
+            checkResponse(response.data, (value, path) => {
               requireFields(value, path, ["object", "deleted", "eval_id"]);
             }),
             "deleteEval response",
           ) as {
             /**
-             *
              * @example "eval.deleted"
              */
             object: string;
             /**
-             *
              * @example true
              */
             deleted: boolean;
             /**
-             *
              * @example "eval_abc123"
              */
             evalId: string;

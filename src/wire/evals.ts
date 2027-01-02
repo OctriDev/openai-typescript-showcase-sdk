@@ -91,9 +91,6 @@ export const wireEvals: Record<string, WireSchema | WireType> = {
     reasoningEffort: { wire: "reasoning_effort" },
     topP: { wire: "top_p" },
   },
-  CreateEvalRunRequest: {
-    dataSource: { wire: "data_source", type: "CreateEvalRunRequestDataSource" },
-  },
   Eval: {
     dataSourceConfig: { wire: "data_source_config" },
     testingCriteria: { wire: "testing_criteria", type: "EvalTestingCriteriaItem" },
@@ -115,8 +112,21 @@ export const wireEvals: Record<string, WireSchema | WireType> = {
     createdAt: { wire: "created_at" },
     reportUrl: { wire: "report_url" },
     resultCounts: { wire: "result_counts" },
-    perModelUsage: { wire: "per_model_usage" },
-    perTestingCriteriaResults: { wire: "per_testing_criteria_results" },
+    perModelUsage: {
+      wire: "per_model_usage",
+      fields: {
+        modelName: { wire: "model_name" },
+        invocationCount: { wire: "invocation_count" },
+        promptTokens: { wire: "prompt_tokens" },
+        completionTokens: { wire: "completion_tokens" },
+        totalTokens: { wire: "total_tokens" },
+        cachedTokens: { wire: "cached_tokens" },
+      },
+    },
+    perTestingCriteriaResults: {
+      wire: "per_testing_criteria_results",
+      fields: { testingCriteria: { wire: "testing_criteria" } },
+    },
     dataSource: { wire: "data_source", type: "EvalRunDataSource" },
   },
   EvalRunList: {
@@ -155,6 +165,26 @@ export const wireEvals: Record<string, WireSchema | WireType> = {
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
   },
+  CreateEvalResponsesRunDataSourceRequest: {
+    ["type"]: { wire: "type", is: "responses" },
+    inputMessages: {
+      wire: "input_messages",
+      type: "CreateEvalResponsesRunDataSourceInputMessages",
+    },
+    samplingParams: {
+      wire: "sampling_params",
+      fields: {
+        reasoningEffort: { wire: "reasoning_effort" },
+        maxCompletionTokens: { wire: "max_completion_tokens" },
+        topP: { wire: "top_p" },
+        tools: { wire: "tools", type: "ToolRequest" },
+      },
+    },
+    source: { wire: "source", type: "CreateEvalResponsesRunDataSourceSource" },
+  },
+  CreateEvalRunRequestRequest: {
+    dataSource: { wire: "data_source", type: "CreateEvalRunRequestDataSourceRequest" },
+  },
   CreateEvalItem: "EvalItem",
   CreateEvalCompletionsRunDataSourceInputMessages: [
     "CreateEvalCompletionsRunDataSourceInputMessagesTemplateInputMessages",
@@ -190,10 +220,6 @@ export const wireEvals: Record<string, WireSchema | WireType> = {
     itemReference: { wire: "item_reference" },
   },
   CreateEvalResponsesRunDataSourceSource: "EvalResponsesSource",
-  CreateEvalRunRequestDataSource: [
-    "CreateEvalCompletionsRunDataSource",
-    "CreateEvalResponsesRunDataSource",
-  ],
   EvalTestingCriteriaItem: [
     "EvalGraderLabelModel",
     "EvalGraderTextSimilarity",
@@ -201,6 +227,10 @@ export const wireEvals: Record<string, WireSchema | WireType> = {
     "EvalGraderScoreModel",
   ],
   EvalRunDataSource: ["CreateEvalCompletionsRunDataSource", "CreateEvalResponsesRunDataSource"],
+  CreateEvalRunRequestDataSourceRequest: [
+    "CreateEvalCompletionsRunDataSource",
+    "CreateEvalResponsesRunDataSourceRequest",
+  ],
   "deleteEval response": {
     evalId: { wire: "eval_id" },
   },

@@ -10,7 +10,7 @@ export interface AdminApiKey {
   /**
    * The object type, which is always `organization.admin_api_key`
    */
-  object: "organization.admin_api_key" | (string & {});
+  object: "organization.admin_api_key";
   /**
    * The identifier, which can be referenced in API endpoints
    *
@@ -35,17 +35,8 @@ export interface AdminApiKey {
    * @example 1711471533
    */
   createdAt: number;
-  /**
-   * Required API value serialized in the `expires_at` wire field.
-   */
   expiresAt: number | null;
-  /**
-   * Optional API value serialized in the `last_used_at` wire field.
-   */
   lastUsedAt?: number | null;
-  /**
-   * Required object value serialized in the `owner` wire field.
-   */
   owner: {
     /**
      * Always `user`
@@ -110,33 +101,18 @@ export const checkAdminApiKeyCreateResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["value"]);
 };
 
-/**
- * Typed representation of the `ApiKeyList` API schema.
- */
 export interface ApiKeyList {
   /**
-   * Required enumerated value serialized in the `object` wire field.
-   *
    * @example "list"
    */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: AdminApiKey[];
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   *
    * @example "key_abc"
    */
   firstId?: string | null;
   /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   *
    * @example "key_xyz"
    */
   lastId?: string | null;

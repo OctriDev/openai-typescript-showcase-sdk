@@ -50,7 +50,7 @@ function _listVectorStoreFiles(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files`,
         operationId: "listVectorStoreFiles",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -62,24 +62,24 @@ function _listVectorStoreFiles(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListVectorStoreFilesResponse),
+              checkResponse(response.data, checkListVectorStoreFilesResponse),
               "ListVectorStoreFilesResponse",
             ) as ListVectorStoreFilesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists files attached to a vector store, with pagination and an optional status filter. Use
- * `after` or `before` to navigate the list, and `filter` to select files by processing status.
+ * Lists files attached to a specific vector store. Use `filter` to narrow results by file status
+ * and `after` or `before` to navigate the list; results are ordered by creation time.
  *
  * Returns a list of vector store files.
  *
@@ -116,8 +116,8 @@ export async function* listVectorStoreFiles(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -136,10 +136,10 @@ export async function* listVectorStoreFilesPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -151,9 +151,9 @@ export type CreateVectorStoreFileParams = CreateVectorStoreFileRequest & {
 };
 
 /**
- * Creates an attachment between a file and a vector store. Supply the file's `file_id` and
- * optionally configure `chunking_strategy` or attach `attributes`; use file batches for multi-file
- * ingestion. The response includes the attached file's processing status.
+ * Creates a vector store file by attaching an existing File to a vector store. Supply `file_id` and
+ * optionally configure `attributes` or a `chunking_strategy`. The response includes the file's
+ * processing status; a `completed` status indicates that the file is ready for use.
  *
  * Create a vector store file by attaching a
  * [File](https://developers.openai.com/api/reference/resources/files) to a [vector
@@ -164,9 +164,8 @@ export type CreateVectorStoreFileParams = CreateVectorStoreFileRequest & {
  *   [File](https://developers.openai.com/api/reference/resources/files) ID that
  *   the vector store should use. Useful for tools like `file_search` that can
  *   access files. For multi-file ingestion, we recommend
- *   [`file_batches`](https://developers.openai.com/api/reference/resources/vector_
- *   stores/subresources/file_batches/methods/create) to minimize per-vector-store
- *   write requests.
+ *   [`file_batches`](https://developers.openai.com/api/reference/resources/vector_stores/subresources/file_batches/methods/create)
+ *   to minimize per-vector-store write requests.
  * @param chunkingStrategy - The chunking strategy used to chunk the file(s). If
  *   not set, will use the `auto` strategy.
  * @param attributes - Set of 16 key-value pairs that can be attached to an
@@ -186,13 +185,7 @@ export function createVectorStoreFile(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files`,
         operationId: "createVectorStoreFile",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -202,17 +195,17 @@ export function createVectorStoreFile(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileObject),
+              checkResponse(response.data, checkVectorStoreFileObject),
               "VectorStoreFileObject",
             ) as VectorStoreFileObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -225,8 +218,7 @@ export interface GetVectorStoreFileParams {
 }
 
 /**
- * Retrieves a file attachment and its processing details from a vector store. Use `vector_store_id`
- * and `file_id` to identify the attachment whose status and configuration you need.
+ * Retrieves a file association from a vector store. Use the returned status to check whether file processing is complete; a `completed` status means the file is ready for use.
  *
  * Retrieves a vector store file.
  *
@@ -244,22 +236,22 @@ export function getVectorStoreFile(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "getVectorStoreFile",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileObject),
+              checkResponse(response.data, checkVectorStoreFileObject),
               "VectorStoreFileObject",
             ) as VectorStoreFileObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -272,7 +264,9 @@ export interface DeleteVectorStoreFileParams {
 }
 
 /**
- * Deletes a file attachment from a vector store without deleting the underlying file. Use the file deletion operation separately if you also need to delete the file itself.
+ * Removes a file association from a vector store without deleting the underlying File. Use this
+ * operation to detach a file while keeping it available through the Files API. To delete the File
+ * itself, use the file deletion operation.
  *
  * Delete a vector store file. This will remove the file from the vector store but the file itself
  * will not be deleted. To delete the file, use the [delete
@@ -292,21 +286,15 @@ export function deleteVectorStoreFile(
         method: "DELETE",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "deleteVectorStoreFile",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteVectorStoreFileResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteVectorStoreFileResponse)),
+        response.data,
       ),
   );
 }
@@ -319,7 +307,9 @@ export type UpdateVectorStoreFileAttributesParams = UpdateVectorStoreFileAttribu
 };
 
 /**
- * Updates the attributes attached to a file in a vector store. Supply `attributes` to replace the file's attribute set, or use `null` to clear it.
+ * Updates the attributes of a file attached to a vector store. Send `attributes` as a key-value
+ * object or null to specify the new attribute value. The response returns the updated vector store
+ * file object.
  *
  * Update attributes on a vector store file.
  *
@@ -342,13 +332,7 @@ export function updateVectorStoreFileAttributes(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "updateVectorStoreFileAttributes",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -356,17 +340,17 @@ export function updateVectorStoreFileAttributes(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileObject),
+              checkResponse(response.data, checkVectorStoreFileObject),
               "VectorStoreFileObject",
             ) as VectorStoreFileObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -379,9 +363,9 @@ export interface RetrieveVectorStoreFileContentParams {
 }
 
 /**
- * Retrieves parsed content from a file attached to a vector store. Use `vector_store_id` and
- * `file_id` to identify the file, then follow `next_page` when `has_more` indicates that additional
- * content pages are available.
+ * Retrieves the parsed content of a file attached to a vector store. Use the `next_page` value to
+ * request subsequent content pages when `has_more` is true. The file content must be ready before
+ * you retrieve it.
  *
  * Retrieve the parsed contents of a vector store file.
  *
@@ -399,27 +383,22 @@ export function retrieveVectorStoreFileContent(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/files/${encodePathSegment(fileId, "file_id")}/content`,
         operationId: "retrieveVectorStoreFileContent",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreFileContentResponse),
+              checkResponse(response.data, checkVectorStoreFileContentResponse),
               "VectorStoreFileContentResponse",
             ) as VectorStoreFileContentResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

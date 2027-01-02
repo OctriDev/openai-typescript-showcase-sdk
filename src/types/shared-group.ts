@@ -14,7 +14,7 @@ export interface Group {
   /**
    * Always `group`.
    */
-  object: "group" | (string & {});
+  object: "group";
   /**
    * Identifier for the group.
    */
@@ -46,7 +46,7 @@ export interface GroupRoleAssignment {
   /**
    * Always `group.role`.
    */
-  object: "group.role" | (string & {});
+  object: "group.role";
   /**
    * Summary information about a group returned in role assignment responses.
    */

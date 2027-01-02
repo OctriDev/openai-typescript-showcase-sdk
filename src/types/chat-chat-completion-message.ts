@@ -4,7 +4,6 @@
 import {
   type ResponseCheck,
   checkEach,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -45,7 +44,6 @@ export interface ChatCompletionMessageCustomToolCall {
 /** Checks a {@link ChatCompletionMessageCustomToolCall} as the API sent it. */
 export const checkChatCompletionMessageCustomToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "custom"]);
-  checkEnum(value, path, "type", ["custom"]);
   checkField(value, path, "custom", (value, path) => {
     requireFields(value, path, ["name", "input"]);
   });
@@ -58,88 +56,37 @@ export interface ChatCompletionMessageList {
   /**
    * The type of this object. It is always set to "list".
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * An array of chat completion message objects.
    */
   data: {
-    /**
-     * Required `string` value serialized in the `id` wire field.
-     */
     id: string;
-    /**
-     * Required enumerated value serialized in the `role` wire field.
-     */
     role: "user" | "assistant" | "tool" | "system" | "function" | "developer" | (string & {});
-    /**
-     * Required `string` value serialized in the `content` wire field.
-     */
     content: string | null;
-    /**
-     * Required array value serialized in the `content_parts` wire field.
-     */
     contentParts:
       | {
-          /**
-           * Required enumerated value serialized in the `type` wire field.
-           */
           type: "text" | "image_url" | "input_audio" | "file" | (string & {});
-          /**
-           * Optional `string` value serialized in the `text` wire field.
-           */
           text?: string | null;
-          /**
-           * Optional object value serialized in the `image_url` wire field.
-           */
           imageUrl?: {
-            /**
-             * Required `string` value serialized in the `url` wire field.
-             */
             url: string;
-            /**
-             * Optional `string` value serialized in the `detail` wire field.
-             */
             detail?: string | null;
             [key: string]: any;
           } | null;
-          /**
-           * Optional object value serialized in the `input_audio` wire field.
-           */
           inputAudio?: {
-            /**
-             * Required `string` value serialized in the `data` wire field.
-             */
             data: string;
-            /**
-             * Required `string` value serialized in the `format` wire field.
-             */
             format: string;
             [key: string]: any;
           } | null;
-          /**
-           * Optional object value serialized in the `file` wire field.
-           */
           file?: {
-            /**
-             * Optional `string` value serialized in the `file_data` wire field.
-             */
             fileData?: string | null;
-            /**
-             * Optional `string` value serialized in the `filename` wire field.
-             */
             filename?: string | null;
-            /**
-             * Optional `string` value serialized in the `file_id` wire field.
-             */
             fileId?: string | null;
             [key: string]: any;
           } | null;
           [key: string]: any;
         }[]
       | null;
-    /**
-     * Optional `string` value serialized in the `name` wire field.
-     */
     name?: string | null;
     [key: string]: any;
   }[];
@@ -211,19 +158,12 @@ export interface ChatCompletionMessageToolCall {
 /** Checks a {@link ChatCompletionMessageToolCall} as the API sent it. */
 export const checkChatCompletionMessageToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "function"]);
-  checkEnum(value, path, "type", ["function"]);
   checkField(value, path, "function", (value, path) => {
     requireFields(value, path, ["name", "arguments"]);
   });
 };
 
-/**
- * Typed representation of the `ChatCompletionMessageToolCallChunk` API schema.
- */
 export interface ChatCompletionMessageToolCallChunk {
-  /**
-   * Required `integer` value serialized in the `index` wire field.
-   */
   index: number;
   /**
    * The ID of the tool call.
@@ -232,10 +172,7 @@ export interface ChatCompletionMessageToolCallChunk {
   /**
    * The type of the tool. Currently, only `function` is supported.
    */
-  type?: "function" | (string & {});
-  /**
-   * Optional object value serialized in the `function` wire field.
-   */
+  type?: "function";
   function?: {
     /**
      * The name of the function to call.

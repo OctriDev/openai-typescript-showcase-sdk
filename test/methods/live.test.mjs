@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -27,6 +28,52 @@ import {
   rejectLiveSession,
   downloadLiveRecording,
 } from "../../dist/methods/live.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "acknowledgement_delay_ms",
+  "allowed_callers",
+  "allowed_client_events",
+  "allowed_domains",
+  "allowed_server_events",
+  "allowed_tools",
+  "audio_codec_preferences",
+  "caller_number",
+  "connector_id",
+  "container_id",
+  "data_channel",
+  "defer_loading",
+  "event_type",
+  "file_ids",
+  "gain_db",
+  "idle_timeout_s",
+  "image_url",
+  "include_input_audio",
+  "max_output_tokens",
+  "media_type",
+  "memory_limit",
+  "network_policy",
+  "parallel_tool_calls",
+  "provider_url",
+  "read_only",
+  "require_approval",
+  "response_event",
+  "safety_identifier",
+  "server_description",
+  "server_label",
+  "server_url",
+  "service_tier",
+  "skill_id",
+  "speech_eagerness",
+  "status_code",
+  "target_uri",
+  "tool_choice",
+  "tool_names",
+  "tunnel_id",
+  "vad_threshold",
+  "wake_policy",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -44,8 +91,11 @@ const CALL = {
     mediaType: "application/json",
     invoke: (bag) =>
       createLive(config, {
-        session: bag.__body?.["session"],
-        transport: bag.__body?.["transport"],
+        session: inSdkNames(bag.__body?.["session"], "LiveMediaSessionCreateParamsRequest"),
+        transport: inSdkNames(
+          bag.__body?.["transport"],
+          "LiveSessionCreateRequestTransportRequest",
+        ),
       }),
   },
   acceptLiveSession: {
@@ -53,7 +103,10 @@ const CALL = {
     endpoint: "POST /live/sessions/{session_id}/accept",
     mediaType: "application/json",
     invoke: (bag) =>
-      acceptLiveSession(config, { session: bag.__body?.["session"], sessionId: bag["session_id"] }),
+      acceptLiveSession(config, {
+        session: inSdkNames(bag.__body?.["session"], "LiveCallAcceptSessionRequest"),
+        sessionId: bag["session_id"],
+      }),
   },
   forkLiveSession: {
     route: "forkLiveSession",
@@ -62,7 +115,7 @@ const CALL = {
     invoke: (bag) =>
       forkLiveSession(config, {
         transport: bag.__body?.["transport"],
-        session: bag.__body?.["session"],
+        session: inSdkNames(bag.__body?.["session"], "LiveMediaSessionForkParamsRequest"),
         sessionId: bag["session_id"],
       }),
   },
@@ -102,7 +155,9 @@ const CALL = {
 
 test("live methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -208,7 +263,7 @@ test("live methods reach the mock server and decode its responses", async (t) =>
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -219,7 +274,7 @@ test("live methods reach the mock server and decode its responses", async (t) =>
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

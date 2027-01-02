@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -28,6 +29,90 @@ import {
   deleteConversation,
   updateConversation,
 } from "../../dist/methods/conversations.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "acknowledged_safety_checks",
+  "allowed_callers",
+  "allowed_domains",
+  "allowed_tools",
+  "approval_request_id",
+  "audio_url",
+  "call_id",
+  "caller_id",
+  "connector_id",
+  "container_id",
+  "defer_loading",
+  "display_height",
+  "display_width",
+  "domain_secrets",
+  "embedding_weight",
+  "encrypted_content",
+  "end_index",
+  "exit_code",
+  "external_web_access",
+  "file_data",
+  "file_id",
+  "file_ids",
+  "file_url",
+  "frame_count",
+  "frame_duration_ms",
+  "hybrid_search",
+  "image_height",
+  "image_settings",
+  "image_url",
+  "image_width",
+  "input_fidelity",
+  "input_image_mask",
+  "input_schema",
+  "input_tokens",
+  "max_num_results",
+  "max_output_length",
+  "max_results",
+  "media_type",
+  "memory_limit",
+  "moderation_details",
+  "moderation_stage",
+  "network_policy",
+  "output_compression",
+  "output_format",
+  "output_schema",
+  "output_tokens",
+  "partial_images",
+  "pending_safety_checks",
+  "prompt_cache_breakpoint",
+  "ranking_options",
+  "read_only",
+  "reasoning_tokens",
+  "require_approval",
+  "revised_prompt",
+  "safety_identifier",
+  "sample_rate",
+  "score_threshold",
+  "scroll_x",
+  "scroll_y",
+  "search_content_types",
+  "search_context_size",
+  "server_description",
+  "server_label",
+  "server_url",
+  "skill_id",
+  "source_website_url",
+  "start_index",
+  "svg_usage",
+  "text_weight",
+  "thumbnail_height",
+  "thumbnail_url",
+  "thumbnail_width",
+  "timeout_ms",
+  "tool_names",
+  "top_logprobs",
+  "total_tokens",
+  "tunnel_id",
+  "user_location",
+  "vector_store_ids",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -46,7 +131,7 @@ const CALL = {
     renamedKeys: ["has_more", "first_id", "last_id"],
     invoke: (bag) =>
       createConversationItems(config, {
-        items: bag.__body?.["items"],
+        items: inSdkNames(bag.__body?.["items"], "ConversationInputItemRequest"),
         conversationId: bag["conversation_id"],
         include: bag["include"],
       }),
@@ -95,7 +180,8 @@ const CALL = {
     invoke: (bag) =>
       createConversation(config, {
         metadata: bag.__body?.["metadata"],
-        items: bag.__body?.["items"],
+        safetyIdentifier: bag.__body?.["safety_identifier"],
+        items: inSdkNames(bag.__body?.["items"], "ConversationInputItemRequest"),
       }),
   },
   getConversation: {
@@ -126,7 +212,9 @@ const CALL = {
 
 test("conversations methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -232,7 +320,7 @@ test("conversations methods reach the mock server and decode its responses", asy
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -243,7 +331,7 @@ test("conversations methods reach the mock server and decode its responses", asy
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

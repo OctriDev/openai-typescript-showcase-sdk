@@ -56,15 +56,19 @@ export interface LiveDelegationItem {
   /**
    * The object type, always `delegation`.
    */
-  type: "delegation" | (string & {});
+  type: "delegation";
   /**
    * Where the Live model delegated the work: `client`, `responses`, or `decisions`.
    */
-  target: "client" | (string & {}) | "responses" | (string & {}) | "decisions" | (string & {});
+  target: "client" | "responses" | "decisions";
   /**
    * The ID of the Responses API response associated with a Responses delegation. Omitted for client delegations.
    */
   responseId?: string;
+  /**
+   * Number of camera frames sent in session.delegation.video.delta events for this client delegation. Omitted when there are no frames.
+   */
+  videoFrameCount?: number;
   [key: string]: any;
 }
 
@@ -72,13 +76,7 @@ export interface LiveDelegationItem {
  * Reasoning options for Responses requests made on behalf of the Live session.
  */
 export interface LiveDelegationReasoningInputParam {
-  /**
-   * Optional API value serialized in the `effort` wire field.
-   */
   effort?: LiveReasoningEffort | null;
-  /**
-   * Optional API value serialized in the `summary` wire field.
-   */
   summary?: LiveReasoningSummary | null;
   [key: string]: any;
 }
@@ -87,9 +85,62 @@ export interface LiveDelegationReasoningInputParam {
  * Text generation options for the Live session’s Responses backend.
  */
 export interface LiveDelegationTextInputParam {
-  /**
-   * Optional API value serialized in the `verbosity` wire field.
-   */
   verbosity?: LiveTextVerbosity | null;
+  [key: string]: any;
+}
+
+/**
+ * A chunk of a camera frame for client-owned work. Follows session.delegation.created. Concatenate the deltas for each frame in chunk order and decode as base64.
+ *
+ * @example {
+ *   "type": "session.delegation.video.delta",
+ *   "event_id": "evt_video_001",
+ *   "delegation_id": "del_abc123",
+ *   "frame_index": 0,
+ *   "offset_ms": 3400,
+ *   "mime_type": "image/jpeg",
+ *   "chunk_index": 0,
+ *   "chunk_count": 1,
+ *   "delta": "/9j/2Q=="
+ * }
+ */
+export interface LiveDelegationVideoDelta {
+  /**
+   * The unique ID of the Live server event.
+   */
+  eventId: string;
+  /**
+   * The event_id of the client command associated with this server event, when supplied.
+   */
+  clientEventId?: string;
+  type: "session.delegation.video.delta";
+  /**
+   * The client delegation ID.
+   */
+  delegationId: string;
+  /**
+   * Zero-based frame index in this delegation.
+   */
+  frameIndex: number;
+  /**
+   * Frame time in milliseconds on the media timeline.
+   */
+  offsetMs: number;
+  /**
+   * Image media type, image/jpeg or image/png.
+   */
+  mimeType: string;
+  /**
+   * Zero-based chunk index within this frame.
+   */
+  chunkIndex: number;
+  /**
+   * Total chunks in this frame.
+   */
+  chunkCount: number;
+  /**
+   * Chunk of the base64-encoded image.
+   */
+  delta: string;
   [key: string]: any;
 }

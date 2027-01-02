@@ -25,7 +25,8 @@ export type CreateContentProvenanceChecksParams = CreateContentProvenanceBody;
  * company's model, which the tool currently does not detect.
  *
  * @param file - The image or audio file to check for supported OpenAI provenance
- *   signals.
+ *   signals. Supported image formats are PNG, JPEG, WebP, and GIF (including
+ *   animated GIFs).
  */
 export function createContentProvenanceChecks(
   config: ClientConfig,
@@ -38,13 +39,7 @@ export function createContentProvenanceChecks(
         method: "POST",
         path: `/content_provenance_checks`,
         operationId: "createContentProvenanceChecks",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -54,17 +49,17 @@ export function createContentProvenanceChecks(
         contentType: "multipart/form-data",
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProvenanceResource),
+              checkResponse(response.data, checkProvenanceResource),
               "ProvenanceResource",
             ) as ProvenanceResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

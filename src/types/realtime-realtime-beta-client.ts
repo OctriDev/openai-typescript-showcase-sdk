@@ -26,7 +26,7 @@ export interface RealtimeBetaClientEventConversationItemCreate {
   /**
    * The event type, must be `conversation.item.create`.
    */
-  type: "conversation.item.create" | (string & {});
+  type: "conversation.item.create";
   /**
    * The ID of the preceding item after which the new item will be inserted.
    * If not set, the new item will be appended to the end of the conversation.
@@ -56,7 +56,7 @@ export interface RealtimeBetaClientEventConversationItemDelete {
   /**
    * The event type, must be `conversation.item.delete`.
    */
-  type: "conversation.item.delete" | (string & {});
+  type: "conversation.item.delete";
   /**
    * The ID of the item to delete.
    */
@@ -80,7 +80,7 @@ export interface RealtimeBetaClientEventConversationItemRetrieve {
   /**
    * The event type, must be `conversation.item.retrieve`.
    */
-  type: "conversation.item.retrieve" | (string & {});
+  type: "conversation.item.retrieve";
   /**
    * The ID of the item to retrieve.
    */
@@ -109,7 +109,7 @@ export interface RealtimeBetaClientEventConversationItemTruncate {
   /**
    * The event type, must be `conversation.item.truncate`.
    */
-  type: "conversation.item.truncate" | (string & {});
+  type: "conversation.item.truncate";
   /**
    * The ID of the assistant message item to truncate. Only assistant message
    * items can be truncated.
@@ -148,7 +148,7 @@ export interface RealtimeBetaClientEventInputAudioBufferAppend {
   /**
    * The event type, must be `input_audio_buffer.append`.
    */
-  type: "input_audio_buffer.append" | (string & {});
+  type: "input_audio_buffer.append";
   /**
    * Base64-encoded audio bytes. This must be in the format specified by the
    * `input_audio_format` field in the session configuration.
@@ -169,7 +169,7 @@ export interface RealtimeBetaClientEventInputAudioBufferClear {
   /**
    * The event type, must be `input_audio_buffer.clear`.
    */
-  type: "input_audio_buffer.clear" | (string & {});
+  type: "input_audio_buffer.clear";
   [key: string]: any;
 }
 
@@ -193,7 +193,7 @@ export interface RealtimeBetaClientEventInputAudioBufferCommit {
   /**
    * The event type, must be `input_audio_buffer.commit`.
    */
-  type: "input_audio_buffer.commit" | (string & {});
+  type: "input_audio_buffer.commit";
   [key: string]: any;
 }
 
@@ -212,7 +212,7 @@ export interface RealtimeBetaClientEventOutputAudioBufferClear {
   /**
    * The event type, must be `output_audio_buffer.clear`.
    */
-  type: "output_audio_buffer.clear" | (string & {});
+  type: "output_audio_buffer.clear";
   [key: string]: any;
 }
 
@@ -229,7 +229,7 @@ export interface RealtimeBetaClientEventResponseCancel {
   /**
    * The event type, must be `response.cancel`.
    */
-  type: "response.cancel" | (string & {});
+  type: "response.cancel";
   /**
    * A specific response ID to cancel - if not provided, will cancel an
    * in-progress response in the default conversation.
@@ -272,7 +272,7 @@ export interface RealtimeBetaClientEventResponseCreate {
   /**
    * The event type, must be `response.create`.
    */
-  type: "response.create" | (string & {});
+  type: "response.create";
   /**
    * Create a new Realtime response with these parameters
    */
@@ -300,7 +300,7 @@ export interface RealtimeBetaClientEventSessionUpdate {
   /**
    * The event type, must be `session.update`.
    */
-  type: "session.update" | (string & {});
+  type: "session.update";
   /**
    * A new Realtime session configuration, with an ephemeral key. Default TTL
    * for keys is one minute.
@@ -320,7 +320,7 @@ export interface RealtimeBetaClientEventTranscriptionSessionUpdate {
   /**
    * The event type, must be `transcription_session.update`.
    */
-  type: "transcription_session.update" | (string & {});
+  type: "transcription_session.update";
   /**
    * Realtime transcription session object configuration.
    */

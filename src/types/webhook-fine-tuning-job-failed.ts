@@ -26,10 +26,10 @@ export interface WebhookFineTuningJobFailed {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `fine_tuning.job.failed`.
    */
-  type: "fine_tuning.job.failed" | (string & {});
+  type: "fine_tuning.job.failed";
   [key: string]: any;
 }

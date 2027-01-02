@@ -12,7 +12,7 @@ export interface WebhookSafetyAlertCreated {
   /**
    * Always `event`.
    */
-  object: "event" | (string & {});
+  object: "event";
   /**
    * The Unix timestamp in seconds when the event was created.
    */
@@ -20,10 +20,7 @@ export interface WebhookSafetyAlertCreated {
   /**
    * Always `safety.alert.created`.
    */
-  type: "safety.alert.created" | (string & {});
-  /**
-   * Required object value serialized in the `data` wire field.
-   */
+  type: "safety.alert.created";
   data: {
     /**
      * The safety alert ID to pass to `GET /v1/safety/alerts/{id}`.

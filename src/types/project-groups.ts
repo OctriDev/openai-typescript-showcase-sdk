@@ -25,7 +25,7 @@ export interface ProjectGroup {
   /**
    * Always `project.group`.
    */
-  object: "project.group" | (string & {});
+  object: "project.group";
   /**
    * Identifier of the project.
    */
@@ -68,7 +68,7 @@ export interface ProjectGroupDeletedResource {
   /**
    * Always `project.group.deleted`.
    */
-  object: "project.group.deleted" | (string & {});
+  object: "project.group.deleted";
   /**
    * Whether the group membership in the project was removed.
    */
@@ -88,7 +88,7 @@ export interface ProjectGroupListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Project group memberships returned in the current page.
    */

@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,22 @@ import {
   deleteExternalStorage,
   validateExternalStorage,
 } from "../../dist/methods/externalStorage.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "account_name",
+  "endpoint_url",
+  "project_id",
+  "resource_group",
+  "role_arn",
+  "subscription_id",
+  "tenancy_ocid",
+  "tenant_id",
+  "workload_identity_pool_id",
+  "workload_identity_project_number",
+  "workload_identity_provider_id",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -57,7 +74,7 @@ const CALL = {
     invoke: (bag) =>
       createExternalStorage(config, {
         projectId: bag.__body?.["project_id"],
-        provider: bag.__body?.["provider"],
+        provider: inSdkNames(bag.__body?.["provider"], "CreateExternalStorageBodyProvider"),
       }),
   },
   retrieveExternalStorage: {
@@ -87,7 +104,9 @@ const CALL = {
 
 test("externalStorage methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -193,7 +212,7 @@ test("externalStorage methods reach the mock server and decode its responses", a
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -204,7 +223,7 @@ test("externalStorage methods reach the mock server and decode its responses", a
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

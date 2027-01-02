@@ -10,7 +10,7 @@ export interface SessionArtifactListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -47,7 +47,7 @@ export interface SessionArtifactResource {
   /**
    * The object type. Always `agent.session.artifact`.
    */
-  object: "agent.session.artifact" | (string & {});
+  object: "agent.session.artifact";
   /**
    * The ID of the session that owns the artifact.
    */

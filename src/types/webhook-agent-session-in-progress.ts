@@ -9,7 +9,7 @@ export type WebhookAgentSessionInProgress = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.session.in_progress`.
    */
-  type: "agent.session.in_progress" | (string & {});
+  type: "agent.session.in_progress";
   data: AgentSessionEnvironmentPayloadResource;
   [key: string]: any;
 };

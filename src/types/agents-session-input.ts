@@ -7,6 +7,10 @@ import type { FunctionCallOutputParam } from "./agents-function";
 
 import type { InputMessageParam } from "./agents-input";
 
+import type { McpApprovalResponseParam } from "./agents-mcp";
+
+import type { OutcomeParams } from "./agents-outcome";
+
 /**
  * A `SessionInputParam` of a kind this SDK does not know, kept as received.
  */
@@ -16,6 +20,9 @@ export interface UnknownSessionInputParam {
 }
 
 export type SessionInputParam =
+  | SessionInputParamAgentSessionInputSetOutcome
+  | SessionInputParamAgentSessionInputClearOutcome
+  | SessionInputParamAgentSessionInputMcpApprovalRequestResult
   | SessionInputParamAgentSessionInputComputerUseApprovalRequestResult
   | SessionInputParamAgentSessionInputMessage
   | SessionInputParamAgentSessionInputCancel
@@ -30,6 +37,16 @@ export interface SessionInputParamAgentSessionInputCancel {
    * The type of the object. Always `agent.session.input.cancel`.
    */
   type: "agent.session.input.cancel";
+}
+
+/**
+ * Stop pending evaluations and leave the writer running.
+ */
+export interface SessionInputParamAgentSessionInputClearOutcome {
+  /**
+   * The type of the object. Always `agent.session.input.clear_outcome`.
+   */
+  type: "agent.session.input.clear_outcome";
 }
 
 /**
@@ -51,6 +68,24 @@ export interface SessionInputParamAgentSessionInputComputerUseApprovalRequestRes
 }
 
 /**
+ * Responds to a pending MCP tool-call approval request.
+ */
+export interface SessionInputParamAgentSessionInputMcpApprovalRequestResult {
+  /**
+   * The type of the object. Always `agent.session.input.mcp_approval_request_result`.
+   */
+  type: "agent.session.input.mcp_approval_request_result";
+  /**
+   * The opaque approval ID from the required action.
+   */
+  requestId: string;
+  /**
+   * The user's decision for a pending MCP tool call.
+   */
+  response: McpApprovalResponseParam;
+}
+
+/**
  * Adds one or more user messages and starts a turn.
  */
 export interface SessionInputParamAgentSessionInputMessage {
@@ -62,6 +97,20 @@ export interface SessionInputParamAgentSessionInputMessage {
    * The user messages to add to the session.
    */
   input: InputMessageParam[];
+}
+
+/**
+ * Install an outcome for the current and subsequent turns, replacing any previous outcome.
+ */
+export interface SessionInputParamAgentSessionInputSetOutcome {
+  /**
+   * The type of the object. Always `agent.session.input.set_outcome`.
+   */
+  type: "agent.session.input.set_outcome";
+  /**
+   * An outcome is evaluated after successful root turns until its iteration limit is reached.
+   */
+  outcome: OutcomeParams;
 }
 
 /**
@@ -92,4 +141,22 @@ export interface SessionInputParamAgentSessionInputToolResult {
    * The error message when the call failed.
    */
   error?: string | null;
+}
+
+/**
+ * A `SessionInputTextParam` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownSessionInputTextParam {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type SessionInputTextParam = SessionInputTextParamInputText | UnknownSessionInputTextParam;
+
+export interface SessionInputTextParamInputText {
+  /**
+   * The type of the object. Always `input_text`.
+   */
+  type: "input_text";
+  text: string;
 }

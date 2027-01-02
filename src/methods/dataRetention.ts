@@ -18,7 +18,9 @@ import { encodePathSegment, sdkDecode, sdkPromise, sdkRequest, sdkResource } fro
 export type RetrieveOrganizationDataRetentionError = PermissionErrorResponse | ErrorResponse;
 
 /**
- * Retrieves the organization's data retention controls. Use this endpoint to inspect the configured retention type, such as zero data retention or modified abuse monitoring.
+ * Retrieves the data retention controls configured for the organization. Use this operation to
+ * inspect the organization's current retention setting when reviewing its data handling
+ * configuration.
  *
  * Retrieves organization data retention controls.
  */
@@ -37,10 +39,10 @@ export function retrieveOrganizationDataRetention(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkOrganizationDataRetention)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkOrganizationDataRetention)),
+        response.data,
       ),
   );
 }
@@ -50,8 +52,9 @@ export type UpdateOrganizationDataRetentionError = ErrorResponse | PermissionErr
 export type UpdateOrganizationDataRetentionParams = UpdateOrganizationDataRetentionBody;
 
 /**
- * Updates the organization's data retention controls. Set `retention_type` to one of the supported
- * retention modes; the requested setting or transition must be valid for the organization.
+ * Updates the data retention controls configured for the organization. Supply `retention_type` to
+ * set the desired retention mode from the supported options. The response returns the updated
+ * organization data retention setting.
  *
  * Updates organization data retention controls.
  *
@@ -81,10 +84,10 @@ export function updateOrganizationDataRetention(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkOrganizationDataRetention)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkOrganizationDataRetention)),
+        response.data,
       ),
   );
 }
@@ -96,7 +99,8 @@ export interface RetrieveProjectDataRetentionParams {
 }
 
 /**
- * Retrieves the data retention controls configured for a project. Use this operation to inspect the project's current retention type before changing its settings.
+ * Retrieves the data retention controls configured for a project. Use `project_id` to identify the
+ * project whose setting you want to inspect. The response includes the configured retention type.
  *
  * Retrieves project data retention controls.
  *
@@ -122,10 +126,10 @@ export function retrieveProjectDataRetention(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectDataRetention)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkProjectDataRetention)),
+        response.data,
       ),
   );
 }
@@ -137,7 +141,9 @@ export type UpdateProjectDataRetentionParams = UpdateProjectDataRetentionBody & 
 };
 
 /**
- * Updates the data retention controls for a project. Set `retention_type` to one of the supported retention settings to configure the project.
+ * Updates the data retention controls for a project. Set `retention_type` to the desired retention
+ * setting; the value must be one of the supported types. The response returns the project's
+ * configured retention type.
  *
  * Updates project data retention controls.
  *
@@ -168,10 +174,10 @@ export function updateProjectDataRetention(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectDataRetention)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkProjectDataRetention)),
+        response.data,
       ),
   );
 }
@@ -180,7 +186,9 @@ export class DataRetentionNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Retrieves the organization's data retention controls. Use this endpoint to inspect the configured retention type, such as zero data retention or modified abuse monitoring.
+   * Retrieves the data retention controls configured for the organization. Use this operation to
+   * inspect the organization's current retention setting when reviewing its data handling
+   * configuration.
    *
    * Retrieves organization data retention controls.
    */
@@ -190,8 +198,9 @@ export class DataRetentionNamespace {
     return retrieveOrganizationDataRetention(this._config, requestOptions);
   }
   /**
-   * Updates the organization's data retention controls. Set `retention_type` to one of the supported
-   * retention modes; the requested setting or transition must be valid for the organization.
+   * Updates the data retention controls configured for the organization. Supply `retention_type` to
+   * set the desired retention mode from the supported options. The response returns the updated
+   * organization data retention setting.
    *
    * Updates organization data retention controls.
    */
@@ -202,7 +211,8 @@ export class DataRetentionNamespace {
     return updateOrganizationDataRetention(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the data retention controls configured for a project. Use this operation to inspect the project's current retention type before changing its settings.
+   * Retrieves the data retention controls configured for a project. Use `project_id` to identify the
+   * project whose setting you want to inspect. The response includes the configured retention type.
    *
    * Retrieves project data retention controls.
    */
@@ -213,7 +223,9 @@ export class DataRetentionNamespace {
     return retrieveProjectDataRetention(this._config, params, requestOptions);
   }
   /**
-   * Updates the data retention controls for a project. Set `retention_type` to one of the supported retention settings to configure the project.
+   * Updates the data retention controls for a project. Set `retention_type` to the desired retention
+   * setting; the value must be one of the supported types. The response returns the project's
+   * configured retention type.
    *
    * Updates project data retention controls.
    */

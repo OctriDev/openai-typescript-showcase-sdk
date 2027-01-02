@@ -7,11 +7,12 @@ import type { LiveClientConfigParam } from "./live-live-client";
 
 import type { LiveCommentaryAppendParam } from "./live-live-commentary";
 
+import type { LiveDecisionCreateParam } from "./live-live-decision";
+
 import type {
-  LiveDecisionCreateParam,
   LiveDecisionItemCreateParam,
   LiveDecisionItemDeleteParam,
-} from "./live-live-decision";
+} from "./live-live-decision-item";
 
 import type {
   LiveInputAudioAppendEvent,
@@ -21,7 +22,10 @@ import type {
 
 import type { LiveInstructionsAppendParam } from "./live-live-instructions";
 
-import type { LiveMediaSessionForkParams } from "./live-live-media";
+import type {
+  LiveMediaSessionForkParams,
+  LiveMediaSessionForkParamsRequest,
+} from "./live-live-media";
 
 import type { LiveOutputAudioFixturePlayParam } from "./live-live-output";
 
@@ -99,6 +103,20 @@ export interface LiveForkRequest {
   transport: LiveWebRTCTransport;
 }
 
+/**
+ * Fork a stored Live session onto a new WebRTC connection. Omit session or send an empty object to inherit its configuration.
+ */
+export interface LiveForkRequestRequest {
+  /**
+   * Optional configuration overrides for the new Live session. Omit this object or send an empty object to inherit the stored session's settings.
+   */
+  session?: LiveMediaSessionForkParamsRequest;
+  /**
+   * WebRTC transport with an SDP offer for the new connection to the forked session.
+   */
+  transport: LiveWebRTCTransport;
+}
+
 export type LiveForkServerEvent = LiveServerEvent;
 
 /**
@@ -132,9 +150,6 @@ export interface LiveForkSessionConfigParam {
  * @example {"type":"session.start","session":{}}
  */
 export interface LiveForkSessionStartEvent {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.start`.

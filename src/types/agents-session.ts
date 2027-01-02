@@ -3,13 +3,25 @@
 
 import type { TokenUsageResource } from "./agents";
 
+import type { AccessProgramsResource } from "./agents-access";
+
 import type { EnvironmentResource } from "./agents-environment";
+
+import type { OutcomeInputResource } from "./agents-outcome";
+
+import type { PromptCacheOptionsResource } from "./agents-prompt";
 
 import type { SessionAgentResource } from "./agents-session-agent";
 
+import type { SessionBudgetControlResource } from "./agents-session-budget";
+
+import type { SessionExpirationResource } from "./agents-session-expiration";
+
+import type { SessionInputTextParam } from "./agents-session-input";
+
 import type { SessionRequiredActionResource } from "./agents-session-required";
 
-import type { SessionSpendControlResource } from "./agents-session-spend";
+import type { SessionReviewResource } from "./agents-session-review";
 
 import type { SessionTurnItemResource, SessionTurnTraceResource } from "./agents-session-turn";
 
@@ -21,13 +33,21 @@ import {
   requireFields,
 } from "../response-checks";
 
+import { checkAccessProgramsResource } from "./agents-access";
+
 import { checkEnvironmentResource } from "./agents-environment";
+
+import { checkOutcomeInputResource } from "./agents-outcome";
+
+import { checkPromptCacheOptionsResource } from "./agents-prompt";
 
 import { checkSessionAgentResource } from "./agents-session-agent";
 
-import { checkSessionRequiredActionResource } from "./agents-session-required";
+import { checkSessionBudgetControlResource } from "./agents-session-budget";
 
-import { checkSessionSpendControlResource } from "./agents-session-spend";
+import { checkSessionExpirationResource } from "./agents-session-expiration";
+
+import { checkSessionRequiredActionResource } from "./agents-session-required";
 
 import { checkSessionTurnItemResource, checkSessionTurnTraceResource } from "./agents-session-turn";
 
@@ -68,7 +88,7 @@ export interface SessionItemListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -101,7 +121,7 @@ export interface SessionListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -127,16 +147,47 @@ export const checkSessionListResource: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkSessionResource);
 };
 
-export type SessionMessageRoleResource = "user" | "assistant" | (string & {});
+export interface SessionOutcomeResource {
+  id: string;
+  model: string;
+  /**
+   * The evaluation criteria, optionally accompanied by reference images.
+   */
+  input: OutcomeInputResource;
+  maxIterations: number;
+  remainingIterations: number;
+}
+
+/** Checks a {@link SessionOutcomeResource} as the API sent it. */
+export const checkSessionOutcomeResource: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id", "model", "input", "max_iterations", "remaining_iterations"]);
+  checkField(value, path, "input", checkOutcomeInputResource);
+};
 
 /**
  * A Managed Agents session.
  */
 export interface SessionResource {
   /**
-   * Configured spending limit and best-effort consumption, in USD cents. Unlimited sessions omit this object.
+   * The outcome configured by input events, if any.
    */
-  spendControl?: SessionSpendControlResource;
+  outcome?: SessionOutcomeResource | null;
+  /**
+   * Access programs explicitly selected for this session. Omitted when the session uses the model default.
+   */
+  accessPrograms?: AccessProgramsResource;
+  /**
+   * Default prompt cache lifetime for turns in this session, when configured.
+   */
+  promptCacheOptions?: PromptCacheOptionsResource | null;
+  /**
+   * Review applied to eligible actions in this session. Omission means none.
+   */
+  review?: SessionReviewResource;
+  /**
+   * Spending limit and best-effort consumption, in USD cents. The limit is null for an unlimited session. Consumption is null when unavailable.
+   */
+  spendControl: SessionBudgetControlResource;
   /**
    * Custom string key-value pairs attached to the session.
    */
@@ -148,7 +199,7 @@ export interface SessionResource {
   /**
    * The object type. Always `agent.session`.
    */
-  object: "agent.session" | (string & {});
+  object: "agent.session";
   /**
    * The Unix timestamp, in seconds, when the session was created.
    */
@@ -157,6 +208,10 @@ export interface SessionResource {
    * The Unix timestamp, in seconds, when the session was last active.
    */
   lastActiveAt: number;
+  /**
+   * Inactivity timeout, or null if the session does not expire.
+   */
+  expiresAfter?: SessionExpirationResource | null;
   /**
    * The current status of the session.
    */
@@ -182,7 +237,7 @@ export interface SessionResource {
    */
   vaultIds: string[];
   /**
-   * Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+   * Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
    */
   usage: TokenUsageResource | null;
 }
@@ -190,6 +245,7 @@ export interface SessionResource {
 /** Checks a {@link SessionResource} as the API sent it. */
 export const checkSessionResource: ResponseCheck = (value, path) => {
   requireFields(value, path, [
+    "spend_control",
     "metadata",
     "id",
     "object",
@@ -202,7 +258,11 @@ export const checkSessionResource: ResponseCheck = (value, path) => {
     "vault_ids",
   ]);
   nullWhenMissing(value, ["error", "usage"]);
-  checkField(value, path, "spend_control", checkSessionSpendControlResource);
+  checkField(value, path, "outcome", checkSessionOutcomeResource);
+  checkField(value, path, "access_programs", checkAccessProgramsResource);
+  checkField(value, path, "prompt_cache_options", checkPromptCacheOptionsResource);
+  checkField(value, path, "spend_control", checkSessionBudgetControlResource);
+  checkField(value, path, "expires_after", checkSessionExpirationResource);
   checkItems(value, path, "required_actions", checkSessionRequiredActionResource);
   checkField(value, path, "agent", checkSessionAgentResource);
   checkField(value, path, "environment", checkEnvironmentResource);
@@ -214,7 +274,20 @@ export type SessionStatusResource =
   | "in_progress"
   | "requires_action"
   | "failed"
+  | "budget_reached"
   | (string & {});
+
+/**
+ * Options for a Managed Agents session event stream.
+ */
+export interface SessionStreamOptionsParam {
+  /**
+   * Whether to include obfuscation padding in events on this connection. Defaults to `true`.
+   */
+  includeObfuscation?: boolean;
+}
+
+export type SessionTextParam = string | SessionInputTextParam[];
 
 /**
  * A page of Agents API resources, with IDs for retrieving additional pages.
@@ -223,7 +296,7 @@ export interface SessionTraceListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */

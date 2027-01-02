@@ -21,7 +21,7 @@ export interface GroupDeletedResource {
   /**
    * Always `group.deleted`.
    */
-  object: "group.deleted" | (string & {});
+  object: "group.deleted";
   /**
    * Identifier of the deleted group.
    */
@@ -45,7 +45,7 @@ export interface GroupListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Groups returned in the current page.
    */

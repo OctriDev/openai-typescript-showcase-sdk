@@ -7,7 +7,6 @@ import type { BetaSkillReferenceParam } from "./responses-beta-shared";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -19,9 +18,6 @@ import { checkBetaInlineSkillParam } from "./responses-beta-inline";
 
 import { checkBetaSkillReferenceParam } from "./responses-beta-shared";
 
-/**
- * Typed representation of the `BetaContainerAutoParam` API schema.
- */
 export interface BetaContainerAutoParam {
   /**
    * Automatically creates a container for this request
@@ -31,16 +27,15 @@ export interface BetaContainerAutoParam {
    * An optional list of uploaded files to make available to your code.
    */
   fileIds?: string[];
-  /**
-   * Optional API value serialized in the `memory_limit` wire field.
-   */
   memoryLimit?: BetaContainerMemoryLimit | null;
   /**
    * Network access policy for the container.
    */
   networkPolicy?: BetaContainerAutoParamNetworkPolicy;
   /**
-   * An optional list of skills referenced by id or inline data.
+   * An optional list of skills referenced by id or inline data. Across all inline skills in this
+   * list, decoded ZIP data must total at most 50 MiB and Base64 text must total at most 70,254,592
+   * characters, including line breaks. Skill references do not count toward these limits.
    */
   skills?: BetaContainerAutoParamSkillsItem[];
   [key: string]: any;
@@ -49,7 +44,6 @@ export interface BetaContainerAutoParam {
 /** Checks a {@link BetaContainerAutoParam} as the API sent it. */
 export const checkBetaContainerAutoParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["container_auto"]);
   checkField(value, path, "network_policy", checkBetaContainerAutoParamNetworkPolicy);
   checkItems(value, path, "skills", checkBetaContainerAutoParamSkillsItem);
 };
@@ -142,12 +136,8 @@ export const checkBetaContainerFileCitationBody: ResponseCheck = (value, path) =
     "end_index",
     "filename",
   ]);
-  checkEnum(value, path, "type", ["container_file_citation"]);
 };
 
-/**
- * Typed representation of the `BetaContainerFileCitationParam` API schema.
- */
 export interface BetaContainerFileCitationParam {
   /**
    * The citation type. Always `container_file_citation`.
@@ -190,14 +180,10 @@ export const checkBetaContainerFileCitationParam: ResponseCheck = (value, path) 
     "file_id",
     "filename",
   ]);
-  checkEnum(value, path, "type", ["container_file_citation"]);
 };
 
 export type BetaContainerMemoryLimit = "1g" | "4g" | "16g" | "64g" | (string & {});
 
-/**
- * Typed representation of the `BetaContainerNetworkPolicyAllowlistParam` API schema.
- */
 export interface BetaContainerNetworkPolicyAllowlistParam {
   /**
    * Allow outbound network access only to specified domains. Always `allowlist`.
@@ -217,13 +203,9 @@ export interface BetaContainerNetworkPolicyAllowlistParam {
 /** Checks a {@link BetaContainerNetworkPolicyAllowlistParam} as the API sent it. */
 export const checkBetaContainerNetworkPolicyAllowlistParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "allowed_domains"]);
-  checkEnum(value, path, "type", ["allowlist"]);
   checkItems(value, path, "domain_secrets", checkBetaContainerNetworkPolicyDomainSecretParam);
 };
 
-/**
- * Typed representation of the `BetaContainerNetworkPolicyDisabledParam` API schema.
- */
 export interface BetaContainerNetworkPolicyDisabledParam {
   /**
    * Disable outbound network access. Always `disabled`.
@@ -235,12 +217,8 @@ export interface BetaContainerNetworkPolicyDisabledParam {
 /** Checks a {@link BetaContainerNetworkPolicyDisabledParam} as the API sent it. */
 export const checkBetaContainerNetworkPolicyDisabledParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["disabled"]);
 };
 
-/**
- * Typed representation of the `BetaContainerNetworkPolicyDomainSecretParam` API schema.
- */
 export interface BetaContainerNetworkPolicyDomainSecretParam {
   /**
    * The domain associated with the secret.
@@ -262,9 +240,6 @@ export const checkBetaContainerNetworkPolicyDomainSecretParam: ResponseCheck = (
   requireFields(value, path, ["domain", "name", "value"]);
 };
 
-/**
- * Typed representation of the `BetaContainerReferenceParam` API schema.
- */
 export interface BetaContainerReferenceParam {
   /**
    * References a container created with the /v1/containers endpoint
@@ -282,7 +257,6 @@ export interface BetaContainerReferenceParam {
 /** Checks a {@link BetaContainerReferenceParam} as the API sent it. */
 export const checkBetaContainerReferenceParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "container_id"]);
-  checkEnum(value, path, "type", ["container_reference"]);
 };
 
 /**
@@ -293,9 +267,6 @@ export interface BetaContainerReferenceResource {
    * The environment type. Always `container_reference`.
    */
   type: "container_reference";
-  /**
-   * Required `string` value serialized in the `container_id` wire field.
-   */
   containerId: string;
   [key: string]: any;
 }
@@ -303,5 +274,4 @@ export interface BetaContainerReferenceResource {
 /** Checks a {@link BetaContainerReferenceResource} as the API sent it. */
 export const checkBetaContainerReferenceResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "container_id"]);
-  checkEnum(value, path, "type", ["container_reference"]);
 };

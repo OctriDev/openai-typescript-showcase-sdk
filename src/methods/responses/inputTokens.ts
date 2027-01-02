@@ -3,13 +3,13 @@
 
 import { ErrorResponse } from "../../types/shared-error";
 import {
-  TokenCountsBody,
+  TokenCountsBodyRequest,
   TokenCountsResource,
   checkTokenCountsResource,
 } from "../../types/responses-token";
 import { BetaErrorResponse } from "../../types/responses-beta-error";
 import {
-  BetaTokenCountsBody,
+  BetaTokenCountsBodyRequest,
   BetaTokenCountsResource,
   checkBetaTokenCountsResource,
 } from "../../types/responses-beta-token";
@@ -27,47 +27,36 @@ import {
 
 export type CountResponsesInputTokensError = ErrorResponse;
 
-export type CountResponsesInputTokensParams = TokenCountsBody;
+export type CountResponsesInputTokensParams = TokenCountsBodyRequest;
 
 /**
- * Counts the input tokens for a response request. Provide the model and any input or conversation
- * context to count, and use `input_tokens` in the result to inspect the count. Do not combine
- * `previous_response_id` with `conversation`.
+ * Counts the input tokens for a Responses request without generating a response. Supply the request
+ * fields you want included in the count, such as `input`, `instructions`, `model`, and any `tools`.
  *
  * Returns input token counts of the request. Returns an object with `object` set to `response.input_tokens` and an `input_tokens` count.
  *
- * @param model - Optional `string` value serialized in the `model` wire field.
- * @param input - Optional API value serialized in the `input` wire field.
- * @param previousResponseId - Optional `string` value serialized in the
- *   `previous_response_id` wire field.
+ * @param accessPrograms - Access-program settings to use when counting input
+ *   tokens.
  * @param tools - An array of tools the model may call while generating a
  *   response. You can specify which tool to use by setting the `tool_choice`
  *   parameter.
- * @param text - Optional API value serialized in the `text` wire field.
- * @param reasoning - Optional API value serialized in the `reasoning` wire
- *   field.
  * @param truncation - The truncation strategy to use for the model response. -
  *   `auto`: If the input to this Response exceeds the model's context window size,
  *   the model will truncate the response to fit the context window by dropping
- *   items from the beginning of the conversation. - `disabled` (default): If the
+ *   items from the beginning of the conversation. On some models, trimming can
+ *   begin earlier because the API subtracts the model's maximum output allowance
+ *   from its input limit before counting tokens. - `disabled` (default): If the
  *   input size will exceed the context window size for a model, the request will
  *   fail with a 400 error.
- * @param instructions - Optional `string` value serialized in the `instructions`
- *   wire field.
  * @param personality - A model-owned style preset to apply to this request. Omit
  *   this parameter to use the model's default style. Supported values may expand
  *   over time. Values must be at most 64 characters.
- * @param conversation - Optional API value serialized in the `conversation` wire
- *   field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
- * @param parallelToolCalls - Optional `boolean` value serialized in the
- *   `parallel_tool_calls` wire field.
  */
 export function countResponsesInputTokens(
   config: ClientConfig,
   {
     model,
+    accessPrograms,
     input,
     previousResponseId,
     tools,
@@ -89,15 +78,16 @@ export function countResponsesInputTokens(
         method: "POST",
         path: `/responses/input_tokens`,
         operationId: "countResponsesInputTokens",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
           model,
+          access_programs: accessPrograms,
           input: toWire(input, "countResponsesInputTokens input"),
           previous_response_id: previousResponseId,
-          tools: toWire(tools, "Tool"),
+          tools: toWire(tools, "ResponseContextTool"),
           text,
           reasoning: toWire(reasoning, "Reasoning"),
           truncation,
@@ -109,68 +99,58 @@ export function countResponsesInputTokens(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkTokenCountsResource),
+              checkResponse(response.data, checkTokenCountsResource),
               "TokenCountsResource",
             ) as TokenCountsResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 export type BetaResponsesCountInputTokensError = BetaErrorResponse | ErrorResponse;
 
-export type BetaResponsesCountInputTokensParams = BetaTokenCountsBody & {
+export type BetaResponsesCountInputTokensParams = BetaTokenCountsBodyRequest & {
   openaiBeta?: ("responses_multi_agent=v1" | (string & {}))[];
 };
 
 /**
- * Counts the input tokens for a prospective model request. Supply the model and any input, tool,
- * text, reasoning, or conversation settings whose token contribution you want counted. Use the
- * returned count to assess the request's input size before generating a response.
+ * Counts the input tokens for a Responses request without generating a response. Supply the request
+ * configuration you plan to use, including the `model` and any relevant input, tools, or
+ * conversation context. The result contains the input token count.
  *
  * Returns input token counts of the request. Returns an object with `object` set to `response.input_tokens` and an `input_tokens` count.
  *
  * @param openaiBeta - Optional beta features to enable for this request.
- * @param model - Optional `string` value serialized in the `model` wire field.
- * @param input - Optional API value serialized in the `input` wire field.
- * @param previousResponseId - Optional `string` value serialized in the
- *   `previous_response_id` wire field.
+ * @param accessPrograms - Access-program settings to use when counting input
+ *   tokens.
  * @param tools - An array of tools the model may call while generating a
  *   response. You can specify which tool to use by setting the `tool_choice`
  *   parameter.
- * @param text - Optional API value serialized in the `text` wire field.
- * @param reasoning - Optional API value serialized in the `reasoning` wire
- *   field.
  * @param truncation - The truncation strategy to use for the model response. -
  *   `auto`: If the input to this Response exceeds the model's context window size,
  *   the model will truncate the response to fit the context window by dropping
- *   items from the beginning of the conversation. - `disabled` (default): If the
+ *   items from the beginning of the conversation. On some models, trimming can
+ *   begin earlier because the API subtracts the model's maximum output allowance
+ *   from its input limit before counting tokens. - `disabled` (default): If the
  *   input size will exceed the context window size for a model, the request will
  *   fail with a 400 error.
- * @param instructions - Optional `string` value serialized in the `instructions`
- *   wire field.
  * @param personality - A model-owned style preset to apply to this request. Omit
  *   this parameter to use the model's default style. Supported values may expand
  *   over time. Values must be at most 64 characters.
- * @param conversation - Optional API value serialized in the `conversation` wire
- *   field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
- * @param parallelToolCalls - Optional `boolean` value serialized in the
- *   `parallel_tool_calls` wire field.
  */
 export function betaResponsesCountInputTokens(
   config: ClientConfig,
   {
     openaiBeta,
     model,
+    accessPrograms,
     input,
     previousResponseId,
     tools,
@@ -199,9 +179,10 @@ export function betaResponsesCountInputTokens(
         body: {
           ..._bodyExtras,
           model,
+          access_programs: accessPrograms,
           input: toWire(input, "betaResponsesCountInputTokens input"),
           previous_response_id: previousResponseId,
-          tools: toWire(tools, "BetaTool"),
+          tools: toWire(tools, "BetaResponseContextTool"),
           text,
           reasoning: toWire(reasoning, "BetaReasoning"),
           truncation,
@@ -213,17 +194,17 @@ export function betaResponsesCountInputTokens(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkBetaTokenCountsResource),
+              checkResponse(response.data, checkBetaTokenCountsResource),
               "BetaTokenCountsResource",
             ) as BetaTokenCountsResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

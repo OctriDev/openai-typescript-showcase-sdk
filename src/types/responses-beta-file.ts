@@ -7,7 +7,7 @@ import type { BetaFilters, BetaRankingOptions } from "./responses-beta-shared";
 
 import type { BetaVectorStoreFileAttributes } from "./responses-beta-summary-text-content";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -39,12 +39,8 @@ export interface BetaFileCitationBody {
 /** Checks a {@link BetaFileCitationBody} as the API sent it. */
 export const checkBetaFileCitationBody: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "file_id", "index", "filename"]);
-  checkEnum(value, path, "type", ["file_citation"]);
 };
 
-/**
- * Typed representation of the `BetaFileCitationParam` API schema.
- */
 export interface BetaFileCitationParam {
   /**
    * The citation type. Always `file_citation`.
@@ -70,7 +66,6 @@ export interface BetaFileCitationParam {
 /** Checks a {@link BetaFileCitationParam} as the API sent it. */
 export const checkBetaFileCitationParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "index", "file_id", "filename"]);
-  checkEnum(value, path, "type", ["file_citation"]);
 };
 
 export type BetaFileDetailEnum = "auto" | "low" | "high" | (string & {});
@@ -99,7 +94,6 @@ export interface BetaFilePath {
 /** Checks a {@link BetaFilePath} as the API sent it. */
 export const checkBetaFilePath: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "file_id", "index"]);
-  checkEnum(value, path, "type", ["file_path"]);
 };
 
 /**
@@ -122,9 +116,6 @@ export interface BetaFileSearchTool {
    * Ranking options for search.
    */
   rankingOptions?: BetaRankingOptions;
-  /**
-   * Optional API value serialized in the `filters` wire field.
-   */
   filters?: BetaFilters | null;
   [key: string]: any;
 }
@@ -132,7 +123,6 @@ export interface BetaFileSearchTool {
 /** Checks a {@link BetaFileSearchTool} as the API sent it. */
 export const checkBetaFileSearchTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "vector_store_ids"]);
-  checkEnum(value, path, "type", ["file_search"]);
   checkField(value, path, "ranking_options", checkBetaRankingOptions);
   checkField(value, path, "filters", checkBetaFilters);
 };
@@ -202,5 +192,4 @@ export interface BetaFileSearchToolCall {
 export const checkBetaFileSearchToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "status", "queries"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["file_search_call"]);
 };

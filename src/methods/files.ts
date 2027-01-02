@@ -46,7 +46,7 @@ function _listFiles(
         method: "GET",
         path: `/files`,
         operationId: "listFiles",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -57,25 +57,24 @@ function _listFiles(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListFilesResponse),
+              checkResponse(response.data, checkListFilesResponse),
               "ListFilesResponse",
             ) as ListFilesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists uploaded files, with optional filtering, sorting, and cursor-based pagination. Use
- * `purpose` to filter the results, and use `after` with the last file ID from a page to retrieve
- * the next page.
+ * Lists uploaded files, optionally filtered by purpose. Use `after` to continue from a file ID, and
+ * `limit` and `order` to control the results; the response includes cursor metadata.
  *
  * Returns a list of files.
  *
@@ -102,8 +101,8 @@ export async function* listFiles(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -118,10 +117,10 @@ export async function* listFilesPages(
     const _page = await _listFiles(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -131,22 +130,19 @@ export type CreateFileError = ErrorResponse;
 export type CreateFileParams = CreateFileRequest;
 
 /**
- * Uploads a file for use across supported API endpoints. Send the file and its `purpose` as
- * multipart form data, and use `expires_after` when you want to set an expiration policy. File
- * uploads are limited to 512 MB per file and 2.5 TB of storage per project.
+ * Uploads a file for use across supported endpoints. Send the file and its `purpose` as multipart
+ * form data; individual files can be up to 512 MB, and each project can store up to 2.5 TB. Use the
+ * returned file ID to reference the upload in other requests.
  *
  * Upload a file that can be used across various endpoints. Individual files can be up to 512 MB,
  * and each project can store up to 2.5 TB of files in total. There is no organization-wide storage
  * limit. Uploads to this endpoint are rate-limited to 1,000 requests per minute per authenticated
- * user. - The Assistants API supports files up to 2 million tokens and of specific file types. See
- * the [Assistants Tools guide](https://developers.openai.com/api/docs/guides/tools) for details. -
- * The Fine-tuning API only supports `.jsonl` files. The input also has certain required formats for
- * fine-tuning
- * [chat](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
- * or
- * [completions](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
- * models. - The Batch API only supports `.jsonl` files up to 200 MB in size. The input also has a
- * specific required
+ * user. - To use a PDF as [file input](https://developers.openai.com/api/docs/guides/file-inputs)
+ * in the Responses API, set `purpose` to `user_data`. Pass the returned `id` as the `file_id` of an
+ * `input_file` content item. By default, `user_data` files persist until deleted. Set
+ * `expires_after` to delete the file automatically after a specified interval. - Uploads with the
+ * legacy `fine-tune` purpose require a `.jsonl` file. - The Batch API only supports `.jsonl` files
+ * up to 200 MB in size. The input also has a specific required
  * [format](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file). - For
  * Retrieval or `file_search` ingestion, upload files here first. If you need to attach multiple
  * uploaded files to the same vector store, use
@@ -156,11 +152,10 @@ export type CreateFileParams = CreateFileRequest;
  * us](https://help.openai.com/) if you need to increase these storage limits.
  *
  * @param file - The File object (not file name) to be uploaded.
- * @param purpose - The intended purpose of the uploaded file. One of: -
- *   `assistants`: Used in the Assistants API - `batch`: Used in the Batch API -
- *   `fine-tune`: Used for fine-tuning - `vision`: Images used for vision
- *   fine-tuning - `user_data`: Flexible file type for any purpose - `evals`: Used
- *   for eval data sets
+ * @param purpose - The intended purpose of the uploaded file. Use `user_data`
+ *   for [file inputs](https://developers.openai.com/api/docs/guides/file-inputs)
+ *   and `batch` for [Batch
+ *   API](https://developers.openai.com/api/docs/guides/batch) input files.
  * @param expiresAfter - The expiration policy for a file. By default, files with
  *   `purpose=batch` expire after 30 days and all other files are persisted until
  *   they are manually deleted.
@@ -176,7 +171,7 @@ export function createFile(
         method: "POST",
         path: `/files`,
         operationId: "createFile",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -187,13 +182,13 @@ export function createFile(
         contentType: "multipart/form-data",
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkOpenAIFile), "OpenAIFile") as OpenAIFile,
+          response,
+          () => fromWire(checkResponse(response.data, checkOpenAIFile), "OpenAIFile") as OpenAIFile,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -205,7 +200,7 @@ export interface DeleteFileParams {
 }
 
 /**
- * Deletes a file and removes it from all vector stores. Use `file_id` to identify the file to remove.
+ * Deletes a file and removes it from all vector stores. Use the file ID to identify the upload you want to remove.
  *
  * Delete a file and remove it from all vector stores.
  *
@@ -222,15 +217,15 @@ export function deleteFile(
         method: "DELETE",
         path: `/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "deleteFile",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteFileResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteFileResponse)),
+        response.data,
       ),
   );
 }
@@ -242,7 +237,7 @@ export interface RetrieveFileParams {
 }
 
 /**
- * Retrieves metadata for a specific uploaded file. Use `file_id` to identify the file whose purpose, size, status, and timestamps you need.
+ * Retrieves information about a specific uploaded file. Use the file ID to look up its metadata, including its filename, purpose, and creation time.
  *
  * Returns information about a specific file.
  *
@@ -259,18 +254,18 @@ export function retrieveFile(
         method: "GET",
         path: `/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "retrieveFile",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkOpenAIFile), "OpenAIFile") as OpenAIFile,
+          response,
+          () => fromWire(checkResponse(response.data, checkOpenAIFile), "OpenAIFile") as OpenAIFile,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -282,7 +277,8 @@ export interface DownloadFileParams {
 }
 
 /**
- * Retrieves the contents of a specific uploaded file. Use `file_id` to identify the file, and note that some file purposes or account permissions do not allow downloads.
+ * Retrieves the contents of a specific uploaded file as binary data. Use the file ID when you need
+ * to download a file whose purpose and account permissions allow access to its contents.
  *
  * Returns a response containing the contents of the specified file.
  *
@@ -299,12 +295,7 @@ export function downloadFile(
         method: "GET",
         path: `/files/${encodePathSegment(fileId, "file_id")}/content`,
         operationId: "downloadFile",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         config,
@@ -318,9 +309,8 @@ export class FilesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists uploaded files, with optional filtering, sorting, and cursor-based pagination. Use
-   * `purpose` to filter the results, and use `after` with the last file ID from a page to retrieve
-   * the next page.
+   * Lists uploaded files, optionally filtered by purpose. Use `after` to continue from a file ID, and
+   * `limit` and `order` to control the results; the response includes cursor metadata.
    *
    * Returns a list of files.
    */
@@ -337,22 +327,19 @@ export class FilesNamespace {
     return listFilesPages(this._config, params, requestOptions);
   }
   /**
-   * Uploads a file for use across supported API endpoints. Send the file and its `purpose` as
-   * multipart form data, and use `expires_after` when you want to set an expiration policy. File
-   * uploads are limited to 512 MB per file and 2.5 TB of storage per project.
+   * Uploads a file for use across supported endpoints. Send the file and its `purpose` as multipart
+   * form data; individual files can be up to 512 MB, and each project can store up to 2.5 TB. Use the
+   * returned file ID to reference the upload in other requests.
    *
    * Upload a file that can be used across various endpoints. Individual files can be up to 512 MB,
    * and each project can store up to 2.5 TB of files in total. There is no organization-wide storage
    * limit. Uploads to this endpoint are rate-limited to 1,000 requests per minute per authenticated
-   * user. - The Assistants API supports files up to 2 million tokens and of specific file types. See
-   * the [Assistants Tools guide](https://developers.openai.com/api/docs/guides/tools) for details. -
-   * The Fine-tuning API only supports `.jsonl` files. The input also has certain required formats for
-   * fine-tuning
-   * [chat](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
-   * or
-   * [completions](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
-   * models. - The Batch API only supports `.jsonl` files up to 200 MB in size. The input also has a
-   * specific required
+   * user. - To use a PDF as [file input](https://developers.openai.com/api/docs/guides/file-inputs)
+   * in the Responses API, set `purpose` to `user_data`. Pass the returned `id` as the `file_id` of an
+   * `input_file` content item. By default, `user_data` files persist until deleted. Set
+   * `expires_after` to delete the file automatically after a specified interval. - Uploads with the
+   * legacy `fine-tune` purpose require a `.jsonl` file. - The Batch API only supports `.jsonl` files
+   * up to 200 MB in size. The input also has a specific required
    * [format](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file). - For
    * Retrieval or `file_search` ingestion, upload files here first. If you need to attach multiple
    * uploaded files to the same vector store, use
@@ -365,7 +352,7 @@ export class FilesNamespace {
     return createFile(this._config, params, requestOptions);
   }
   /**
-   * Deletes a file and removes it from all vector stores. Use `file_id` to identify the file to remove.
+   * Deletes a file and removes it from all vector stores. Use the file ID to identify the upload you want to remove.
    *
    * Delete a file and remove it from all vector stores.
    */
@@ -373,7 +360,7 @@ export class FilesNamespace {
     return deleteFile(this._config, params, requestOptions);
   }
   /**
-   * Retrieves metadata for a specific uploaded file. Use `file_id` to identify the file whose purpose, size, status, and timestamps you need.
+   * Retrieves information about a specific uploaded file. Use the file ID to look up its metadata, including its filename, purpose, and creation time.
    *
    * Returns information about a specific file.
    */
@@ -384,7 +371,8 @@ export class FilesNamespace {
     return retrieveFile(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the contents of a specific uploaded file. Use `file_id` to identify the file, and note that some file purposes or account permissions do not allow downloads.
+   * Retrieves the contents of a specific uploaded file as binary data. Use the file ID when you need
+   * to download a file whose purpose and account permissions allow access to its contents.
    *
    * Returns a response containing the contents of the specified file.
    */

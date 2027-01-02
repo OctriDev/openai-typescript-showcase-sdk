@@ -5,9 +5,6 @@ import { type ResponseCheck, checkField, requireFields } from "../response-check
 
 export type Beta_MisalignmentErrorType = string;
 
-/**
- * Typed representation of the `Beta_MisalignmentSteer` API schema.
- */
 export interface Beta_MisalignmentSteer {
   /**
    * The public continuation instruction.
@@ -21,13 +18,7 @@ export const checkBeta_MisalignmentSteer: ResponseCheck = (value, path) => {
   requireFields(value, path, ["message"]);
 };
 
-/**
- * Typed representation of the `BetaMisalignmentErrorDetailsResource` API schema.
- */
 export interface BetaMisalignmentErrorDetailsResource {
-  /**
-   * Optional API value serialized in the `review_target` wire field.
-   */
   reviewTarget?: string | null;
   /**
    * An optional classification; clients must accept additional values.

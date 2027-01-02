@@ -8,6 +8,7 @@ import type { AudioTranscriptionResponse } from "./realtime-audio";
 import type {
   RealtimeAudioFormats,
   RealtimeFunctionTool,
+  RealtimeNoiseReductionStrength,
   RealtimeTruncation,
   RealtimeTurnDetection,
 } from "./realtime-realtime";
@@ -24,21 +25,16 @@ import type { VoiceIdsShared } from "./shared-voice";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
-  checkItems,
   hasUnknownTag,
   requireFields,
 } from "../response-checks";
-
-import { checkMCPTool } from "./shared-mcptool";
 
 import { checkPrompt } from "./shared-prompt";
 
 import {
   checkRealtimeAudioFormats,
-  checkRealtimeFunctionTool,
   checkRealtimeTruncation,
   checkRealtimeTurnDetection,
 } from "./realtime-realtime";
@@ -60,7 +56,7 @@ export interface RealtimeSessionCreateResponseGA {
   /**
    * The object type. Always `realtime.session`.
    */
-  object: "realtime.session" | (string & {});
+  object: "realtime.session";
   /**
    * Expiration timestamp for the session, in seconds since epoch.
    */
@@ -73,6 +69,8 @@ export interface RealtimeSessionCreateResponseGA {
   outputModalities?: ("text" | "audio" | (string & {}))[];
   /**
    * The Realtime model used for this session.
+   *
+   * @example "gpt-realtime-2.1"
    */
   model?: string;
   /**
@@ -90,23 +88,15 @@ export interface RealtimeSessionCreateResponseGA {
    * Configuration for input and output audio.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
       /**
        * The format of the input audio.
        */
       format?: RealtimeAudioFormats;
       /**
-       * Configuration for input audio transcription, defaults to off and can be set to `null` to
-       * turn off once on. Input audio transcription is not native to the model, since the model
-       * consumes audio directly. Transcription runs asynchronously through [the
-       * /audio/transcriptions
-       * endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-       * and should be treated as guidance of input audio content rather than precisely what the
-       * model heard. The client can optionally set the language and prompt for transcription, these
-       * offer additional guidance to the transcription service.
+       * Optional input transcription runs separately from the voice model. The transcript
+       * may differ from what the model heard. Set this field to `null` to turn transcription off.
+       * See [Realtime transcription](https://developers.openai.com/api/docs/guides/realtime-transcription) for model and language options.
        */
       transcription?: AudioTranscriptionResponse | null;
       /**
@@ -121,10 +111,16 @@ export interface RealtimeSessionCreateResponseGA {
          * microphones.
          */
         type?: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
       } | null;
       /**
-       * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null` to turn off, in which case the client must manually trigger model response.
+       * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to `null` to turn off, in which case the client must manually trigger model response.
        *
        * Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech.
        *
@@ -134,15 +130,12 @@ export interface RealtimeSessionCreateResponseGA {
        * model will score a low probability of turn end and wait longer for the user to continue
        * speaking. This can be useful for more natural conversations, but may have a higher latency.
        *
-       * For `gpt-realtime-whisper` transcription sessions, turn detection must be
-       * set to `null`; VAD is not supported.
+       * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection must be
+       * set to `null`. These models do not support VAD.
        */
       turnDetection?: RealtimeTurnDetection | null;
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * The format of the output audio.
@@ -194,7 +187,7 @@ export interface RealtimeSessionCreateResponseGA {
    */
   toolChoice?: RealtimeSessionCreateResponseGAToolChoice;
   /**
-   * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+   * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
    */
   reasoning?: RealtimeReasoning;
   /**
@@ -203,7 +196,7 @@ export interface RealtimeSessionCreateResponseGA {
    * limit output tokens, or `inf` for the maximum available tokens for a
    * given model. Defaults to `inf`.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   /**
    * When the number of tokens in a conversation exceeds the model's input token limit, the
    * conversation be truncated, meaning messages (starting from the oldest) will not be included in
@@ -222,7 +215,10 @@ export interface RealtimeSessionCreateResponseGA {
   truncation?: RealtimeTruncation;
   /**
    * Reference to a prompt template and its variables.
-   * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+   *
+   * This field is deprecated in favor of
+   * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+   * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
    */
   prompt?: Prompt | null;
   [key: string]: any;
@@ -231,7 +227,6 @@ export interface RealtimeSessionCreateResponseGA {
 /** Checks a {@link RealtimeSessionCreateResponseGA} as the API sent it. */
 export const checkRealtimeSessionCreateResponseGA: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "object"]);
-  checkEnum(value, path, "type", ["realtime"]);
   checkField(value, path, "audio", (value, path) => {
     checkField(value, path, "input", (value, path) => {
       checkField(value, path, "format", checkRealtimeAudioFormats);
@@ -241,7 +236,6 @@ export const checkRealtimeSessionCreateResponseGA: ResponseCheck = (value, path)
       checkField(value, path, "format", checkRealtimeAudioFormats);
     });
   });
-  checkItems(value, path, "tools", checkRealtimeSessionCreateResponseGAToolsItem);
   checkField(value, path, "tool_choice", checkRealtimeSessionCreateResponseGAToolChoice);
   checkField(value, path, "truncation", checkRealtimeTruncation);
   checkField(value, path, "prompt", checkPrompt);
@@ -272,16 +266,8 @@ export const checkRealtimeSessionCreateResponseGAToolChoice: ResponseCheck = (va
 
 export type RealtimeSessionCreateResponseGAToolsItem = RealtimeFunctionTool | MCPTool;
 
-/** Checks a {@link RealtimeSessionCreateResponseGAToolsItem} as the API sent it. */
-export const checkRealtimeSessionCreateResponseGAToolsItem: ResponseCheck = (value, path) => {
-  if (typeof value === "object") {
-    checkFirstFit(value, path, [checkRealtimeFunctionTool, checkMCPTool]);
-  }
-};
-
 export type RealtimeSessionCreateResponseGATracing =
   | "auto"
-  | (string & {})
   | {
       /**
        * The name of the workflow to attach to this trace. This is used to

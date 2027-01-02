@@ -3,9 +3,6 @@
 
 import type { PublicProjectResidency } from "./projects-shared";
 
-/**
- * Typed representation of the `ProjectCreateRequest` API schema.
- */
 export interface ProjectCreateRequest {
   /**
    * The friendly name of the project, this name appears in reports.

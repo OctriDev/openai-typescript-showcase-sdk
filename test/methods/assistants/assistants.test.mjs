@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,27 @@ import {
   modifyAssistant,
   deleteAssistant,
 } from "../../../dist/methods/assistants/assistants.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "chunk_overlap_tokens",
+  "chunking_strategy",
+  "code_interpreter",
+  "file_ids",
+  "file_search",
+  "json_schema",
+  "max_chunk_size_tokens",
+  "max_num_results",
+  "ranking_options",
+  "reasoning_effort",
+  "response_format",
+  "score_threshold",
+  "tool_resources",
+  "top_p",
+  "vector_store_ids",
+  "vector_stores",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -61,12 +83,15 @@ const CALL = {
         description: bag.__body?.["description"],
         instructions: bag.__body?.["instructions"],
         reasoningEffort: bag.__body?.["reasoning_effort"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "CreateAssistantRequestToolsItem"),
         toolResources: bag.__body?.["tool_resources"],
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
         topP: bag.__body?.["top_p"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
       }),
   },
   getAssistant: {
@@ -88,12 +113,15 @@ const CALL = {
         name: bag.__body?.["name"],
         description: bag.__body?.["description"],
         instructions: bag.__body?.["instructions"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "ModifyAssistantRequestToolsItem"),
         toolResources: bag.__body?.["tool_resources"],
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
         topP: bag.__body?.["top_p"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
         assistantId: bag["assistant_id"],
       }),
   },
@@ -107,7 +135,9 @@ const CALL = {
 
 test("assistants/assistants methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -213,7 +243,7 @@ test("assistants/assistants methods reach the mock server and decode its respons
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -224,7 +254,7 @@ test("assistants/assistants methods reach the mock server and decode its respons
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

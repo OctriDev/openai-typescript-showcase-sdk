@@ -23,7 +23,7 @@ export interface RetrieveSafetyCaseParams {
 }
 
 /**
- * Retrieves a safety case by its identifier. Use `id` to specify the safety case you want to inspect; it can contain at most 128 characters.
+ * Retrieves a safety case by its identifier. Use `id` to select the case; the identifier must be no longer than 128 characters and the case must be accessible to the caller.
  *
  * Get a safety case by ID.
  *
@@ -42,29 +42,23 @@ export function retrieveSafetyCase(
         method: "GET",
         path: `/safety/cases/${encodePathSegment(id, "id")}`,
         operationId: "retrieveSafetyCase",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSafetyCaseResource),
+              checkResponse(response.data, checkSafetyCaseResource),
               "SafetyCaseResource",
             ) as SafetyCaseResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -93,28 +87,23 @@ export function retrieveSafetyAlert(
         method: "GET",
         path: `/safety/alerts/${encodePathSegment(id, "id")}`,
         operationId: "retrieveSafetyAlert",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkSafetyAlertResource),
+              checkResponse(response.data, checkSafetyAlertResource),
               "SafetyAlertResource",
             ) as SafetyAlertResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -123,7 +112,7 @@ export class SafetyNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Retrieves a safety case by its identifier. Use `id` to specify the safety case you want to inspect; it can contain at most 128 characters.
+   * Retrieves a safety case by its identifier. Use `id` to select the case; the identifier must be no longer than 128 characters and the case must be accessible to the caller.
    *
    * Get a safety case by ID.
    */

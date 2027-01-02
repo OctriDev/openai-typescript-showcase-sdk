@@ -25,7 +25,6 @@ import type { BetaTextContent } from "./responses-beta-text";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -83,9 +82,6 @@ export interface BetaMessage {
    * The content of the message
    */
   content: BetaMessageContentItem[];
-  /**
-   * Optional API value serialized in the `phase` wire field.
-   */
   phase?: BetaMessagePhase2 | null;
   [key: string]: any;
 }
@@ -94,7 +90,6 @@ export interface BetaMessage {
 export const checkBetaMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "status", "role", "content"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["message"]);
   checkItems(value, path, "content", checkBetaMessageContentItem);
 };
 

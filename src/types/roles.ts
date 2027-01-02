@@ -33,7 +33,7 @@ export interface PublicRoleListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Roles returned in the current page.
    */
@@ -82,7 +82,7 @@ export interface RoleDeletedResource {
   /**
    * Always `role.deleted`.
    */
-  object: "role.deleted" | (string & {});
+  object: "role.deleted";
   /**
    * Identifier of the deleted role.
    */

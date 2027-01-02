@@ -7,29 +7,11 @@ import { type ResponseCheck, checkItems, requireFields } from "../response-check
 
 import { checkProjectServiceAccount } from "./projects-shared";
 
-/**
- * Typed representation of the `ProjectServiceAccountListResponse` API schema.
- */
 export interface ProjectServiceAccountListResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: ProjectServiceAccount[];
-  /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   */
   firstId?: string | null;
-  /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }

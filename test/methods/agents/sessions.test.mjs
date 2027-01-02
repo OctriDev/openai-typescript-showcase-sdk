@@ -26,7 +26,6 @@ import {
   retrieveAgentSessionSubagentTurn,
   listAgentSessionSubagentTurnItems,
   listAgentSessions,
-  createAgentSession,
 } from "../../../dist/methods/agents/sessions.js";
 
 // Assigned once the mock server has a port. Declared at module scope because
@@ -96,6 +95,7 @@ const CALL = {
     endpoint: "GET /agents/sessions/{session_id}/subagents/{subagent_id}/turns/{turn_id}",
     mediaType: null,
     renamedKeys: [
+      "prompt_cache_options",
       "session_id",
       "agent_id",
       "subagent_id",
@@ -136,29 +136,16 @@ const CALL = {
         order: bag["order"],
         after: bag["after"],
         agentId: bag["agent_id"],
-      }),
-  },
-  createAgentSession: {
-    route: "createAgentSession",
-    endpoint: "POST /agents/sessions",
-    mediaType: "application/json",
-    invoke: (bag) =>
-      createAgentSession(config, {
-        environment: bag.__body?.["environment"],
-        spendControl: bag.__body?.["spend_control"],
-        metadata: bag.__body?.["metadata"],
-        agent: bag.__body?.["agent"],
-        agentId: bag.__body?.["agent_id"],
-        vaultIds: bag.__body?.["vault_ids"],
-        input: bag.__body?.["input"],
-        stream: bag.__body?.["stream"],
+        metadata: bag["metadata"],
       }),
   },
 };
 
 test("agents/sessions methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -264,7 +251,7 @@ test("agents/sessions methods reach the mock server and decode its responses", a
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -275,7 +262,7 @@ test("agents/sessions methods reach the mock server and decode its responses", a
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

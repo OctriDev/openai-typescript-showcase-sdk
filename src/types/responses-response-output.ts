@@ -5,13 +5,7 @@ import type { OutputItem } from "./responses-output";
 
 import type { Annotation } from "./shared-annotation";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkAnnotation } from "./shared-annotation";
 
@@ -46,7 +40,6 @@ export interface ResponseOutputItemAddedEvent {
 /** Checks a {@link ResponseOutputItemAddedEvent} as the API sent it. */
 export const checkResponseOutputItemAddedEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item", "sequence_number"]);
-  checkEnum(value, path, "type", ["response.output_item.added"]);
   checkField(value, path, "item", checkOutputItem);
 };
 
@@ -76,7 +69,6 @@ export interface ResponseOutputItemDoneEvent {
 /** Checks a {@link ResponseOutputItemDoneEvent} as the API sent it. */
 export const checkResponseOutputItemDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item", "sequence_number"]);
-  checkEnum(value, path, "type", ["response.output_item.done"]);
   checkField(value, path, "item", checkOutputItem);
 };
 
@@ -126,6 +118,5 @@ export const checkResponseOutputTextAnnotationAddedEvent: ResponseCheck = (value
     "sequence_number",
   ]);
   nullWhenMissing(value, ["annotation"]);
-  checkEnum(value, path, "type", ["response.output_text.annotation.added"]);
   checkField(value, path, "annotation", checkAnnotation);
 };

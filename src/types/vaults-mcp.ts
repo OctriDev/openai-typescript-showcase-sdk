@@ -3,7 +3,6 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -87,7 +86,6 @@ export const checkMcpOauthTokenEndpointAuthResourceClientSecretBasic: ResponseCh
   path,
 ) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["client_secret_basic"]);
 };
 
 /**
@@ -106,7 +104,6 @@ export const checkMcpOauthTokenEndpointAuthResourceClientSecretPost: ResponseChe
   path,
 ) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["client_secret_post"]);
 };
 
 /**
@@ -122,5 +119,4 @@ export interface McpOauthTokenEndpointAuthResourceNone {
 /** Checks a {@link McpOauthTokenEndpointAuthResourceNone} as the API sent it. */
 export const checkMcpOauthTokenEndpointAuthResourceNone: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["none"]);
 };

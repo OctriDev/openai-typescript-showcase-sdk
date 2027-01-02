@@ -7,15 +7,65 @@ import type {
   SpecificProgrammaticToolCallingParam,
 } from "./responses-specific";
 
-import type { ToolChoiceFunction, ToolChoiceMCP, ToolChoiceOptions } from "./shared-tool";
+import type { ApplyPatchToolParam } from "./shared-apply";
+
+import type { CodeInterpreterTool } from "./shared-code";
+
+import type { ComputerTool, ComputerUsePreviewTool } from "./shared-computer";
+
+import type { CustomToolParam } from "./shared-custom";
+
+import type { FileSearchTool } from "./shared-file";
+
+import type { FunctionCallItemStatus, FunctionShellToolParam } from "./shared-function-shared";
+
+import type { FunctionTool } from "./shared-function-tool";
+
+import type { ImageGenTool } from "./shared-image";
+
+import type { ProgrammaticToolCallingParam } from "./shared-mcp-protocol-error";
+
+import type { MCPTool } from "./shared-mcptool";
+
+import type {
+  ToolChoiceFunction,
+  ToolChoiceMCP,
+  ToolChoiceOptions,
+  ToolSearchExecutionType,
+  ToolSearchOutputNamespaceToolParam,
+  ToolSearchToolParam,
+} from "./shared-tool";
+
+import type { WebSearchPreviewTool, WebSearchTool } from "./shared-web";
 
 import {
   type ResponseCheck,
   checkEnum,
   checkFirstFit,
+  checkItems,
   hasUnknownTag,
   requireFields,
 } from "../response-checks";
+
+import { checkApplyPatchToolParam } from "./shared-apply";
+
+import { checkCodeInterpreterTool } from "./shared-code";
+
+import { checkComputerTool, checkComputerUsePreviewTool } from "./shared-computer";
+
+import { checkCustomToolParam } from "./shared-custom";
+
+import { checkFileSearchTool } from "./shared-file";
+
+import { checkFunctionShellToolParam } from "./shared-function-shared";
+
+import { checkFunctionTool } from "./shared-function-tool";
+
+import { checkImageGenTool } from "./shared-image";
+
+import { checkMCPTool } from "./shared-mcptool";
+
+import { checkProgrammaticToolCallingParam } from "./shared-mcp-protocol-error";
 
 import {
   checkSpecificApplyPatchParam,
@@ -23,7 +73,14 @@ import {
   checkSpecificProgrammaticToolCallingParam,
 } from "./responses-specific";
 
-import { checkToolChoiceFunction, checkToolChoiceMCP } from "./shared-tool";
+import {
+  checkToolChoiceFunction,
+  checkToolChoiceMCP,
+  checkToolSearchOutputNamespaceToolParam,
+  checkToolSearchToolParam,
+} from "./shared-tool";
+
+import { checkWebSearchPreviewTool, checkWebSearchTool } from "./shared-web";
 
 /**
  * Constrains the tools available to the model to a pre-defined set.
@@ -61,7 +118,6 @@ export interface ToolChoiceAllowed {
 /** Checks a {@link ToolChoiceAllowed} as the API sent it. */
 export const checkToolChoiceAllowed: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "mode", "tools"]);
-  checkEnum(value, path, "type", ["allowed_tools"]);
 };
 
 /**
@@ -82,7 +138,6 @@ export interface ToolChoiceCustom {
 /** Checks a {@link ToolChoiceCustom} as the API sent it. */
 export const checkToolChoiceCustom: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name"]);
-  checkEnum(value, path, "type", ["custom"]);
 };
 
 /**
@@ -184,4 +239,100 @@ export const checkToolChoiceTypes: ResponseCheck = (value, path) => {
     "image_generation",
     "code_interpreter",
   ]);
+};
+
+export interface ToolSearchOutputItemParam {
+  id?: string | null;
+  callId?: string | null;
+  /**
+   * The item type. Always `tool_search_output`.
+   */
+  type: "tool_search_output";
+  /**
+   * Whether tool search was executed by the server or by the client.
+   */
+  execution?: ToolSearchExecutionType;
+  /**
+   * The loaded tool definitions returned by the tool search output.
+   */
+  tools: ToolSearchOutputTool[];
+  status?: FunctionCallItemStatus | null;
+  [key: string]: any;
+}
+
+/** Checks a {@link ToolSearchOutputItemParam} as the API sent it. */
+export const checkToolSearchOutputItemParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "tools"]);
+  checkItems(value, path, "tools", checkToolSearchOutputTool);
+};
+
+/**
+ * A `ToolSearchOutputTool` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownToolSearchOutputTool {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type ToolSearchOutputTool =
+  | FunctionTool
+  | FileSearchTool
+  | ComputerTool
+  | ComputerUsePreviewTool
+  | WebSearchTool
+  | MCPTool
+  | CodeInterpreterTool
+  | ProgrammaticToolCallingParam
+  | ImageGenTool
+  | FunctionShellToolParam
+  | CustomToolParam
+  | ToolSearchOutputNamespaceToolParam
+  | ToolSearchToolParam
+  | WebSearchPreviewTool
+  | ApplyPatchToolParam
+  | UnknownToolSearchOutputTool;
+
+/** Checks a {@link ToolSearchOutputTool} as the API sent it. */
+export const checkToolSearchOutputTool: ResponseCheck = (value, path) => {
+  if (
+    !hasUnknownTag(value, "type", [
+      "function",
+      "file_search",
+      "computer",
+      "computer_use_preview",
+      "web_search",
+      "web_search_2025_08_26",
+      "mcp",
+      "code_interpreter",
+      "programmatic_tool_calling",
+      "image_generation",
+      "shell",
+      "custom",
+      "namespace",
+      "tool_search",
+      "web_search_preview",
+      "web_search_preview_2025_03_11",
+      "apply_patch",
+    ])
+  ) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        checkFunctionTool,
+        checkFileSearchTool,
+        checkComputerTool,
+        checkComputerUsePreviewTool,
+        checkWebSearchTool,
+        checkMCPTool,
+        checkCodeInterpreterTool,
+        checkProgrammaticToolCallingParam,
+        checkImageGenTool,
+        checkFunctionShellToolParam,
+        checkCustomToolParam,
+        checkToolSearchOutputNamespaceToolParam,
+        checkToolSearchToolParam,
+        checkWebSearchPreviewTool,
+        checkApplyPatchToolParam,
+      ]);
+    }
+  }
 };

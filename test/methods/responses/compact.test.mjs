@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -19,6 +20,106 @@ import {
 import { configureClient } from "../../../dist/client.js";
 import { SdkHttpError, SdkNetworkError, SdkResponseDecodeError } from "../../../dist/errors.js";
 import { compactResponses, betaResponsesCompact } from "../../../dist/methods/responses/compact.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "acknowledged_safety_checks",
+  "agent_name",
+  "allowed_callers",
+  "allowed_domains",
+  "allowed_tools",
+  "approval_request_id",
+  "audio_url",
+  "call_id",
+  "caller_id",
+  "connector_id",
+  "container_id",
+  "context_compression",
+  "current_time",
+  "defer_loading",
+  "display_height",
+  "display_width",
+  "domain_secrets",
+  "duration_seconds",
+  "embedding_weight",
+  "encrypted_content",
+  "end_index",
+  "end_seconds",
+  "exit_code",
+  "external_web_access",
+  "file_data",
+  "file_id",
+  "file_ids",
+  "file_url",
+  "frame_count",
+  "frame_duration_ms",
+  "generate_summary",
+  "has_audio",
+  "hybrid_search",
+  "image_height",
+  "image_settings",
+  "image_url",
+  "image_width",
+  "input_fidelity",
+  "input_image_mask",
+  "input_schema",
+  "input_tokens",
+  "max_num_results",
+  "max_output_length",
+  "max_results",
+  "media_type",
+  "memory_limit",
+  "moderation_details",
+  "moderation_stage",
+  "network_policy",
+  "output_compression",
+  "output_format",
+  "output_schema",
+  "output_tokens",
+  "partial_images",
+  "pending_safety_checks",
+  "previous_response_id",
+  "prompt_cache_breakpoint",
+  "prompt_cache_key",
+  "prompt_cache_options",
+  "prompt_cache_retention",
+  "ranking_options",
+  "read_only",
+  "reasoning_tokens",
+  "require_approval",
+  "revised_prompt",
+  "safety_identifier",
+  "sample_rate",
+  "score_threshold",
+  "scroll_x",
+  "scroll_y",
+  "search_content_types",
+  "search_context_size",
+  "server_description",
+  "server_label",
+  "server_url",
+  "service_tier",
+  "skill_id",
+  "source_fps",
+  "source_website_url",
+  "start_index",
+  "start_seconds",
+  "svg_usage",
+  "text_weight",
+  "thumbnail_height",
+  "thumbnail_url",
+  "thumbnail_width",
+  "timeout_ms",
+  "timestamp_seconds",
+  "tool_names",
+  "top_logprobs",
+  "total_tokens",
+  "tunnel_id",
+  "user_location",
+  "vector_store_ids",
+  "video_id",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -34,13 +135,17 @@ const CALL = {
     route: "compactResponses",
     endpoint: "POST /responses/compact",
     mediaType: "application/json",
-    renamedKeys: ["created_at"],
+    renamedKeys: ["safety_identifier", "created_at", "service_tier"],
     invoke: (bag) =>
       compactResponses(config, {
         model: bag.__body?.["model"],
-        input: bag.__body?.["input"],
+        input: inSdkNames(bag.__body?.["input"], "InputParamRequest"),
         previousResponseId: bag.__body?.["previous_response_id"],
         instructions: bag.__body?.["instructions"],
+        safetyIdentifier: bag.__body?.["safety_identifier"],
+        tools: inSdkNames(bag.__body?.["tools"], "Tool"),
+        reasoning: inSdkNames(bag.__body?.["reasoning"], "Reasoning"),
+        image: inSdkNames(bag.__body?.["image"], "ImageOptionsParam"),
         promptCacheKey: bag.__body?.["prompt_cache_key"],
         promptCacheRetention: bag.__body?.["prompt_cache_retention"],
         promptCacheOptions: bag.__body?.["prompt_cache_options"],
@@ -51,13 +156,17 @@ const CALL = {
     route: "betaResponsesCompact",
     endpoint: "POST /responses/compact?beta=true",
     mediaType: "application/json",
-    renamedKeys: ["created_at"],
+    renamedKeys: ["safety_identifier", "created_at", "service_tier"],
     invoke: (bag) =>
       betaResponsesCompact(config, {
         model: bag.__body?.["model"],
-        input: bag.__body?.["input"],
+        input: inSdkNames(bag.__body?.["input"], "BetaInputParamRequest"),
         previousResponseId: bag.__body?.["previous_response_id"],
         instructions: bag.__body?.["instructions"],
+        safetyIdentifier: bag.__body?.["safety_identifier"],
+        tools: inSdkNames(bag.__body?.["tools"], "BetaTool"),
+        reasoning: inSdkNames(bag.__body?.["reasoning"], "BetaReasoning"),
+        image: inSdkNames(bag.__body?.["image"], "BetaImageOptionsParam"),
         promptCacheKey: bag.__body?.["prompt_cache_key"],
         promptCacheRetention: bag.__body?.["prompt_cache_retention"],
         promptCacheOptions: bag.__body?.["prompt_cache_options"],
@@ -69,7 +178,9 @@ const CALL = {
 
 test("responses/compact methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -175,7 +286,7 @@ test("responses/compact methods reach the mock server and decode its responses",
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -186,7 +297,7 @@ test("responses/compact methods reach the mock server and decode its responses",
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

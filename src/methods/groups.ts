@@ -44,7 +44,7 @@ function _listGroups(
 ): SdkPromise<SdkResource<GroupListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -68,24 +68,25 @@ function _listGroups(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupListResource),
+              checkResponse(response.data, checkGroupListResource),
               "GroupListResource",
             ) as GroupListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists groups in the organization, with controls for page size, cursor position, and sort order.
- * Use `after` with a group ID from the previous page to continue through the results.
+ * Lists groups in the organization, with cursor-based pagination and configurable sorting. Use
+ * `limit` to set the page size and `order` to sort groups in ascending or descending order. Pass
+ * the last group's ID as `after` to fetch the next page.
  *
  * Lists all groups in the organization.
  *
@@ -110,8 +111,8 @@ export async function* listGroups(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -126,10 +127,10 @@ export async function* listGroupsPages(
     const _page = await _listGroups(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -139,7 +140,9 @@ export type CreateGroupError = ErrorResponse | PermissionErrorResponse;
 export type CreateGroupParams = CreateGroupBody;
 
 /**
- * Creates a new group in the organization. Provide a human-readable `name` between 1 and 255 characters; the response includes the group's generated ID and management details.
+ * Creates a new group in the organization. Supply `name` as the group's human-readable display
+ * name, using between 1 and 255 characters. The response returns the created group with its
+ * identifier and creation details.
  *
  * Creates a new group in the organization.
  *
@@ -175,17 +178,17 @@ export function createGroup(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupResponse),
+              checkResponse(response.data, checkGroupResponse),
               "GroupResponse",
             ) as GroupResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -197,7 +200,8 @@ export interface RetrieveGroupParams {
 }
 
 /**
- * Retrieves a group from the organization by its ID. Use `group_id` to identify the group whose name, creation time, management status, and type you need.
+ * Retrieves details about a group in the organization. Use `group_id` to identify the group whose
+ * details you need, including its name, type, creation time, and SCIM management status.
  *
  * Retrieves a group.
  *
@@ -225,17 +229,17 @@ export function retrieveGroup(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupResponse),
+              checkResponse(response.data, checkGroupResponse),
               "GroupResponse",
             ) as GroupResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -247,9 +251,7 @@ export type UpdateGroupParams = UpdateGroupBody & {
 };
 
 /**
- * Updates a group's display name in the organization. Supply `name` as a string between 1 and 255
- * characters. The response includes the group's identifier, updated name, creation timestamp, and
- * SCIM management status.
+ * Updates a group’s display name in the organization. Supply `name` as the new name; it must contain 1 to 255 characters. A 200 response returns the updated group details.
  *
  * Updates a group's information.
  *
@@ -285,17 +287,17 @@ export function updateGroup(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupResourceWithSuccess),
+              checkResponse(response.data, checkGroupResourceWithSuccess),
               "GroupResourceWithSuccess",
             ) as GroupResourceWithSuccess,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -307,7 +309,7 @@ export interface DeleteGroupParams {
 }
 
 /**
- * Deletes a group from the organization. Use the group's identifier to select which group to remove. The response confirms the deleted group by its identifier and deletion status.
+ * Deletes a group from the organization. Use `group_id` to identify the group to remove. A 200 response confirms deletion and returns the deleted group’s identifier.
  *
  * Deletes a group from the organization.
  *
@@ -334,10 +336,10 @@ export function deleteGroup(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkGroupDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkGroupDeletedResource)),
+        response.data,
       ),
   );
 }
@@ -346,8 +348,9 @@ export class GroupsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists groups in the organization, with controls for page size, cursor position, and sort order.
-   * Use `after` with a group ID from the previous page to continue through the results.
+   * Lists groups in the organization, with cursor-based pagination and configurable sorting. Use
+   * `limit` to set the page size and `order` to sort groups in ascending or descending order. Pass
+   * the last group's ID as `after` to fetch the next page.
    *
    * Lists all groups in the organization.
    */
@@ -364,7 +367,9 @@ export class GroupsNamespace {
     return listGroupsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a new group in the organization. Provide a human-readable `name` between 1 and 255 characters; the response includes the group's generated ID and management details.
+   * Creates a new group in the organization. Supply `name` as the group's human-readable display
+   * name, using between 1 and 255 characters. The response returns the created group with its
+   * identifier and creation details.
    *
    * Creates a new group in the organization.
    */
@@ -375,7 +380,8 @@ export class GroupsNamespace {
     return createGroup(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a group from the organization by its ID. Use `group_id` to identify the group whose name, creation time, management status, and type you need.
+   * Retrieves details about a group in the organization. Use `group_id` to identify the group whose
+   * details you need, including its name, type, creation time, and SCIM management status.
    *
    * Retrieves a group.
    */
@@ -386,9 +392,7 @@ export class GroupsNamespace {
     return retrieveGroup(this._config, params, requestOptions);
   }
   /**
-   * Updates a group's display name in the organization. Supply `name` as a string between 1 and 255
-   * characters. The response includes the group's identifier, updated name, creation timestamp, and
-   * SCIM management status.
+   * Updates a group’s display name in the organization. Supply `name` as the new name; it must contain 1 to 255 characters. A 200 response returns the updated group details.
    *
    * Updates a group's information.
    */
@@ -399,7 +403,7 @@ export class GroupsNamespace {
     return updateGroup(this._config, params, requestOptions);
   }
   /**
-   * Deletes a group from the organization. Use the group's identifier to select which group to remove. The response confirms the deleted group by its identifier and deletion status.
+   * Deletes a group from the organization. Use `group_id` to identify the group to remove. A 200 response confirms deletion and returns the deleted group’s identifier.
    *
    * Deletes a group from the organization.
    */

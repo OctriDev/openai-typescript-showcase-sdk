@@ -10,13 +10,10 @@ import type {
 
 import type { AssistantsApiResponseFormatOption } from "./assistants-assistants";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import type { ReasoningEffort } from "./shared-reasoning";
 
-/**
- * Typed representation of the `ModifyAssistantRequest` API schema.
- */
 export interface ModifyAssistantRequest {
   /**
    * ID of the model to use. You can use the [List
@@ -25,21 +22,9 @@ export interface ModifyAssistantRequest {
    * overview](https://developers.openai.com/api/docs/models) for descriptions of them.
    */
   model?: string | AssistantSupportedModels;
-  /**
-   * Optional API value serialized in the `reasoning_effort` wire field.
-   */
   reasoningEffort?: ReasoningEffort;
-  /**
-   * Optional API value serialized in the `name` wire field.
-   */
   name?: string | null;
-  /**
-   * Optional API value serialized in the `description` wire field.
-   */
   description?: string | null;
-  /**
-   * Optional API value serialized in the `instructions` wire field.
-   */
   instructions?: string | null;
   /**
    * A list of tool enabled on the assistant. There can be a maximum of 128 tools per assistant. Tools can be of types `code_interpreter`, `file_search`, or `function`.
@@ -51,9 +36,6 @@ export interface ModifyAssistantRequest {
    * `file_search` tool requires a list of vector store IDs.
    */
   toolResources?: {
-    /**
-     * Optional object value serialized in the `code_interpreter` wire field.
-     */
     codeInterpreter?: {
       /**
        * Overrides the list of [file](https://developers.openai.com/api/reference/resources/files)
@@ -63,9 +45,6 @@ export interface ModifyAssistantRequest {
       fileIds?: string[];
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `file_search` wire field.
-     */
     fileSearch?: {
       /**
        * Overrides the [vector
@@ -80,23 +59,14 @@ export interface ModifyAssistantRequest {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata?: Metadata | null;
-  /**
-   * Optional API value serialized in the `temperature` wire field.
-   */
   temperature?: number | null;
-  /**
-   * Optional API value serialized in the `top_p` wire field.
-   */
   topP?: number | null;
-  /**
-   * Optional API value serialized in the `response_format` wire field.
-   */
   responseFormat?: AssistantsApiResponseFormatOption | null;
 }
 
@@ -114,14 +84,11 @@ export type ModifyAssistantRequestToolsItem =
   | AssistantToolsFunction
   | UnknownModifyAssistantRequestToolsItem;
 
-/**
- * Typed representation of the `ModifyMessageRequest` API schema.
- */
 export interface ModifyMessageRequest {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -129,14 +96,11 @@ export interface ModifyMessageRequest {
   metadata?: Metadata | null;
 }
 
-/**
- * Typed representation of the `ModifyRunRequest` API schema.
- */
 export interface ModifyRunRequest {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -144,9 +108,6 @@ export interface ModifyRunRequest {
   metadata?: Metadata | null;
 }
 
-/**
- * Typed representation of the `ModifyThreadRequest` API schema.
- */
 export interface ModifyThreadRequest {
   /**
    * A set of resources that are made available to the assistant's tools in this thread. The
@@ -154,9 +115,6 @@ export interface ModifyThreadRequest {
    * list of file IDs, while the `file_search` tool requires a list of vector store IDs.
    */
   toolResources?: {
-    /**
-     * Optional object value serialized in the `code_interpreter` wire field.
-     */
     codeInterpreter?: {
       /**
        * A list of [file](https://developers.openai.com/api/reference/resources/files) IDs made
@@ -166,9 +124,6 @@ export interface ModifyThreadRequest {
       fileIds?: string[];
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `file_search` wire field.
-     */
     fileSearch?: {
       /**
        * The [vector store](https://developers.openai.com/api/reference/resources/vector_stores)
@@ -182,7 +137,7 @@ export interface ModifyThreadRequest {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.

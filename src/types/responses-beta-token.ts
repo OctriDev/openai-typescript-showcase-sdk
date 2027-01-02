@@ -3,94 +3,100 @@
 
 import type { BetaConversationParam } from "./responses-beta-conversation";
 
-import type { BetaInputItem } from "./responses-beta-input";
+import type { BetaInputItemRequest } from "./responses-beta-input";
 
 import type { BetaReasoning } from "./responses-beta-reasoning";
 
+import type { BetaResponseContextTool } from "./responses-beta-response-beta-responses-count-input-tokens";
+
 import type { BetaResponseTextParam } from "./responses-beta-response-text";
+
+import type {
+  BetaResponsesCustomToolCallOutputItemParam,
+  BetaResponsesFunctionCallOutputItemParam,
+} from "./responses-beta-responses";
 
 import type {
   BetaPersonalityEnum,
   BetaTruncationEnum,
 } from "./responses-beta-responses-count-input-tokens";
 
-import type { BetaTool, BetaToolChoiceParam } from "./responses-beta-tool";
+import type { BetaCyberAccessProgramEnum } from "./responses-beta-shared";
+
+import type { BetaToolChoiceParam } from "./responses-beta-tool";
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
 /**
- * Typed representation of the `BetaTokenCountsBody` API schema.
+ * Access-program settings to use when counting input tokens.
  */
-export interface BetaTokenCountsBody {
+export interface BetaTokenCountAccessProgramsParam {
   /**
-   * Optional `string` value serialized in the `model` wire field.
+   * The Cyber mode to use when counting input tokens. Use the same mode as your generation request.
+   * Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses
+   * Standard and does not automatically select a Daybreak mode from the model or workspace access.
+   * Selecting a mode for counting does not authorize generation or grant access to that mode. A
+   * generation request independently applies its model and access requirements.
    */
+  cyber?: BetaCyberAccessProgramEnum;
+}
+
+/**
+ * A `BetaTokenCountsBodyInputItemRequest` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaTokenCountsBodyInputItemRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaTokenCountsBodyInputItemRequest =
+  | BetaInputItemRequest
+  | BetaResponsesFunctionCallOutputItemParam
+  | BetaResponsesCustomToolCallOutputItemParam
+  | UnknownBetaTokenCountsBodyInputItemRequest;
+
+export interface BetaTokenCountsBodyRequest {
   model?: string | null;
   /**
-   * Optional API value serialized in the `input` wire field.
+   * Access-program settings to use when counting input tokens.
    */
-  input?: string | BetaInputItem[] | null;
-  /**
-   * Optional `string` value serialized in the `previous_response_id` wire field.
-   */
+  accessPrograms?: BetaTokenCountAccessProgramsParam;
+  input?: string | BetaTokenCountsBodyInputItemRequest[] | null;
   previousResponseId?: string | null;
   /**
    * An array of tools the model may call while generating a response. You can specify which tool to use by setting the `tool_choice` parameter.
    */
-  tools?: BetaTool[] | null;
-  /**
-   * Optional API value serialized in the `text` wire field.
-   */
+  tools?: BetaResponseContextTool[] | null;
   text?: BetaResponseTextParam | null;
-  /**
-   * Optional API value serialized in the `reasoning` wire field.
-   */
   reasoning?: BetaReasoning | null;
   /**
-   * The truncation strategy to use for the model response. - `auto`: If the input to this Response
-   * exceeds the model's context window size, the model will truncate the response to fit the
-   * context window by dropping items from the beginning of the conversation. - `disabled`
-   * (default): If the input size will exceed the context window size for a model, the request will
-   * fail with a 400 error.
+   * The truncation strategy to use for the model response.
+   * - `auto`: If the input to this Response exceeds the model's context window size, the model will
+   *   truncate the response to fit the context window by dropping items from the beginning of the
+   *   conversation. On some models, trimming can begin earlier because the API subtracts the
+   *   model's maximum output allowance from its input limit before counting tokens.
+   * - `disabled` (default): If the input size will exceed the context window size for a model, the request will fail with a 400 error.
    */
   truncation?: BetaTruncationEnum;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
   instructions?: string | null;
   /**
    * A model-owned style preset to apply to this request. Omit this parameter to use the model's
    * default style. Supported values may expand over time. Values must be at most 64 characters.
    */
   personality?: BetaPersonalityEnum;
-  /**
-   * Optional API value serialized in the `conversation` wire field.
-   */
   conversation?: BetaConversationParam | null;
-  /**
-   * Optional API value serialized in the `tool_choice` wire field.
-   */
   toolChoice?: BetaToolChoiceParam | null;
-  /**
-   * Optional `boolean` value serialized in the `parallel_tool_calls` wire field.
-   */
   parallelToolCalls?: boolean | null;
   [key: string]: any;
 }
 
 /**
- * Typed representation of the `BetaTokenCountsResource` API schema.
+ * Token counts
  *
  * @example {"object":"response.input_tokens","input_tokens":123}
  */
 export interface BetaTokenCountsResource {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "response.input_tokens" | (string & {});
-  /**
-   * Required `integer` value serialized in the `input_tokens` wire field.
-   */
+  object: "response.input_tokens";
   inputTokens: number;
   [key: string]: any;
 }

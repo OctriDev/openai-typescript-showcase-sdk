@@ -3,15 +3,13 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
+import type { BetaExperimentalReasoningParam } from "./responses-beta-experimental";
+
+import type { BetaInputRemovalReason } from "./responses-beta-input";
+
 import type { BetaSummaryTextContent } from "./responses-beta-summary-text-content";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -23,29 +21,74 @@ import { checkBetaSummaryTextContent } from "./responses-beta-summary-text-conte
  */
 export interface BetaReasoning {
   /**
-   * Controls the reasoning execution mode for the request.
+   * Controls the reasoning execution mode for the request. Some models
+   * support only `standard`. With those models, omit `reasoning.mode`
+   * to use the default. See
+   * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
    *
    * When returned on a response, this is the effective execution mode.
    */
   mode?: BetaReasoningModeEnum;
-  /**
-   * Optional API value serialized in the `effort` wire field.
-   */
   effort?: BetaReasoningEffort;
   /**
-   * Optional API value serialized in the `summary` wire field.
+   * Experimental reasoning capabilities.
    */
+  experimental?: BetaExperimentalReasoningParam;
   summary?: "auto" | "concise" | "detailed" | (string & {}) | null;
-  /**
-   * Optional API value serialized in the `context` wire field.
-   */
   context?: "auto" | "current_turn" | "all_turns" | (string & {}) | null;
-  /**
-   * Optional API value serialized in the `generate_summary` wire field.
-   */
   generateSummary?: "auto" | "concise" | "detailed" | (string & {}) | null;
   [key: string]: any;
 }
+
+export type BetaReasoningContextEffectiveEnum = "current_turn" | "all_turns" | (string & {});
+
+/**
+ * The UTC deadline for the current turn of persistent reasoning.
+ */
+export interface BetaReasoningDeadline {
+  /**
+   * The agent that produced this item.
+   */
+  agent?: BetaAgentTag;
+  type: "reasoning_deadline";
+  id: string;
+  /**
+   * RFC 3339 timestamp in UTC.
+   */
+  deadline: string;
+  /**
+   * `activated` starts persistent reasoning, `turn_start` renews it for a new user turn after a final answer, and `updated` records an explicit renewal.
+   */
+  reason: BetaReasoningDeadlineReason;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaReasoningDeadline} as the API sent it. */
+export const checkBetaReasoningDeadline: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "id", "deadline", "reason"]);
+  checkField(value, path, "agent", checkBetaAgentTag);
+};
+
+export interface BetaReasoningDeadlineItemParam {
+  type: "reasoning_deadline";
+  /**
+   * @example "rd_123"
+   */
+  id: string;
+  /**
+   * RFC 3339 timestamp in UTC.
+   */
+  deadline: string;
+  reason: BetaReasoningDeadlineReason;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaReasoningDeadlineItemParam} as the API sent it. */
+export const checkBetaReasoningDeadlineItemParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "id", "deadline", "reason"]);
+};
+
+export type BetaReasoningDeadlineReason = "activated" | "turn_start" | "updated" | (string & {});
 
 export type BetaReasoningEffort =
   | "none"
@@ -57,6 +100,32 @@ export type BetaReasoningEffort =
   | "max"
   | (string & {})
   | null;
+
+export type BetaReasoningEffortEnum =
+  | "none"
+  | "minimal"
+  | "low"
+  | "medium"
+  | "high"
+  | "xhigh"
+  | "max"
+  | (string & {});
+
+export interface BetaReasoningInputTransformation {
+  type: "reasoning";
+  /**
+   * The original reasoning item ID.
+   */
+  id: string;
+  action: "removed";
+  reason: BetaInputRemovalReason;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaReasoningInputTransformation} as the API sent it. */
+export const checkBetaReasoningInputTransformation: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "id", "action", "reason"]);
+};
 
 /**
  * A description of the chain of thought used by a reasoning model while generating
@@ -77,9 +146,6 @@ export interface BetaReasoningItem {
    * The unique identifier of the reasoning content.
    */
   id: string;
-  /**
-   * Optional `string` value serialized in the `encrypted_content` wire field.
-   */
   encryptedContent?: string | null;
   /**
    * Reasoning summary content.
@@ -101,12 +167,13 @@ export interface BetaReasoningItem {
 export const checkBetaReasoningItem: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "summary", "type"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["reasoning"]);
   checkItems(value, path, "summary", checkBetaSummaryTextContent);
   checkItems(value, path, "content", checkBetaReasoningTextContent);
 };
 
 export type BetaReasoningModeEnum = string;
+
+export type BetaReasoningSummaryEnum = "concise" | "detailed" | "auto" | (string & {});
 
 /**
  * Reasoning text from the model.
@@ -126,5 +193,4 @@ export interface BetaReasoningTextContent {
 /** Checks a {@link BetaReasoningTextContent} as the API sent it. */
 export const checkBetaReasoningTextContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["reasoning_text"]);
 };

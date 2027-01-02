@@ -3,9 +3,6 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `TranscriptionSegment` API schema.
- */
 export interface TranscriptionSegment {
   /**
    * Unique identifier of the segment.
@@ -73,7 +70,7 @@ export interface VoiceConsentResource {
   /**
    * The object type, which is always `audio.voice_consent`.
    */
-  object: "audio.voice_consent" | (string & {});
+  object: "audio.voice_consent";
   /**
    * The consent recording identifier.
    *

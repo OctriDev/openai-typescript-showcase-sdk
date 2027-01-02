@@ -19,9 +19,6 @@ export const checkHostedToolPermission: ResponseCheck = (value, path) => {
   requireFields(value, path, ["enabled"]);
 };
 
-/**
- * Typed representation of the `HostedToolPermissionUpdate` API schema.
- */
 export interface HostedToolPermissionUpdate {
   /**
    * Whether to enable the hosted tool for the project.
@@ -73,9 +70,6 @@ export const checkProjectHostedToolPermissions: ResponseCheck = (value, path) =>
   checkField(value, path, "code_interpreter", checkHostedToolPermission);
 };
 
-/**
- * Typed representation of the `ProjectHostedToolPermissionsUpdateRequest` API schema.
- */
 export interface ProjectHostedToolPermissionsUpdateRequest {
   /**
    * The file search permission update.

@@ -8,10 +8,7 @@ export interface CodeInterpreterFileOutput {
   /**
    * The type of the code interpreter file output. Always `files`.
    */
-  type: "files" | (string & {});
-  /**
-   * Required array value serialized in the `files` wire field.
-   */
+  type: "files";
   files: {
     /**
      * The MIME type of the file.
@@ -33,7 +30,7 @@ export interface CodeInterpreterTextOutput {
   /**
    * The type of the code interpreter text output. Always `logs`.
    */
-  type: "logs" | (string & {});
+  type: "logs";
   /**
    * The logs of the code interpreter tool call.
    */

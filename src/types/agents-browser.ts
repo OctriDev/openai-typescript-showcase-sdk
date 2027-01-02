@@ -3,7 +3,6 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkItems,
   hasUnknownTag,
@@ -105,7 +104,6 @@ export const checkBrowserAuthenticationHistoryRequestKindResourceBrowserAuthenti
   (value, path) => {
     requireFields(value, path, ["type", "fields", "options"]);
     nullWhenMissing(value, ["reason", "credential_origin"]);
-    checkEnum(value, path, "type", ["browser_authentication"]);
     checkItems(value, path, "fields", checkBrowserAuthenticationFieldResource);
     checkItems(value, path, "options", checkBrowserAuthenticationOptionResource);
   };
@@ -137,17 +135,8 @@ export const checkBrowserAuthenticationOptionResource: ResponseCheck = (value, p
  * A credential-free history record of the emitted login request.
  */
 export interface BrowserAuthenticationRequestItemResource {
-  /**
-   * Required `string` value serialized in the `turn_id` wire field.
-   */
   turnId: string;
-  /**
-   * Required `string` value serialized in the `request_id` wire field.
-   */
   requestId: string;
-  /**
-   * Required API value serialized in the `request` wire field.
-   */
   request: BrowserAuthenticationHistoryRequestKindResource;
   /**
    * The stable history item ID.
@@ -163,7 +152,6 @@ export interface BrowserAuthenticationRequestItemResource {
 export const checkBrowserAuthenticationRequestItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["turn_id", "request_id", "request", "id", "type"]);
   checkField(value, path, "request", checkBrowserAuthenticationHistoryRequestKindResource);
-  checkEnum(value, path, "type", ["computer_use_approval_request"]);
 };
 
 export type BrowserOriginAccessDecisionParam = "approve" | "deny" | "cancel" | (string & {});

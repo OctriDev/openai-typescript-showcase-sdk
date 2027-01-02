@@ -26,10 +26,10 @@ export interface WebhookBatchCancelled {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `batch.cancelled`.
    */
-  type: "batch.cancelled" | (string & {});
+  type: "batch.cancelled";
   [key: string]: any;
 }

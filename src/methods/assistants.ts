@@ -4,7 +4,7 @@
 export * from "./assistants/assistants";
 export * from "./assistants/threads";
 export * from "./assistants/modifyMessage";
-export * from "./assistants/getRunStep";
+export * from "./assistants/listRunSteps";
 import type { ClientConfig, RequestOptions, StreamRequestOptions } from "../client";
 
 import type {
@@ -52,7 +52,6 @@ import type {
   DeleteMessageParams,
   GetRunParams,
   ListRunsParams,
-  ListRunStepsParams,
   ModifyMessageParams,
   ModifyRunParams,
 } from "./assistants/modifyMessage";
@@ -64,31 +63,34 @@ import {
   getRun,
   listRuns,
   listRunsPages,
-  listRunSteps,
-  listRunStepsPages,
   modifyMessage,
   modifyRun,
 } from "./assistants/modifyMessage";
 import type {
   GetRunStepParams,
+  ListRunStepsParams,
   SubmitAssistantsToolOutputsToRunParams,
   SubmitAssistantsToolOutputsToRunStreamParams,
-} from "./assistants/getRunStep";
+} from "./assistants/listRunSteps";
 import {
   getRunStep,
+  listRunSteps,
+  listRunStepsPages,
   submitAssistantsToolOutputsToRun,
   submitAssistantsToolOutputsToRunStream,
-} from "./assistants/getRunStep";
+} from "./assistants/listRunSteps";
 
 export class AssistantsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists assistant configurations available to the authenticated user. Use `after` or `before` to
-   * navigate the list, and `limit` and `order` to control page size and sorting. This operation is
-   * closing down and will be removed on a date not specified here.
+   * Lists assistants available to your account, returning a cursor-paginated collection. Use `limit`
+   * to set the page size, `order` to sort by creation time, and `after` or `before` to navigate the
+   * list. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Returns a list of assistants.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Returns a list of assistants.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.
@@ -106,12 +108,14 @@ export class AssistantsNamespace {
     return listAssistantsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates an assistant configuration with a model and optional instructions, tools, and response
-   * settings. Supply `model` and add only the configuration fields you need; numeric sampling
-   * settings and text lengths have schema limits. This operation is closing down and will be removed
-   * on a date not specified here.
+   * Creates an assistant configured with a model and optional instructions, tools, and other
+   * settings. Provide `model` and set any optional configuration fields you need, such as `tools`,
+   * `temperature`, or `response_format`. This operation is closing down and will be removed on August
+   * 26, 2026.
    *
-   * Create an assistant with a model and instructions.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create an assistant with a model and instructions.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.
@@ -123,11 +127,13 @@ export class AssistantsNamespace {
     return createAssistant(this._config, params, requestOptions);
   }
   /**
-   * Retrieves an assistant configuration by its identifier. Use `assistant_id` to select the
-   * assistant whose model, instructions, tools, and other settings you need to inspect. This
-   * operation is closing down and will be removed on a date not specified here.
+   * Retrieves an assistant by its identifier, including its model, instructions, tools, and
+   * configuration. Provide the `assistant_id` for the assistant you want to inspect. This operation
+   * is closing down and will be removed on August 26, 2026.
    *
-   * Retrieves an assistant.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Retrieves an assistant.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.
@@ -139,11 +145,13 @@ export class AssistantsNamespace {
     return getAssistant(this._config, params, requestOptions);
   }
   /**
-   * Updates an assistant's model, instructions, tools, or other configuration. Supply only the fields
-   * you want to change; fields not included in the request are not specified for update. This
-   * operation is closing down and will be removed on a date not specified here.
+   * Updates the configuration of an existing assistant. Supply the `assistant_id` and any settings
+   * you want to modify; all body fields are optional. This operation is closing down and will be
+   * removed on August 26, 2026.
    *
-   * Modifies an assistant.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Modifies an assistant.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.
@@ -155,11 +163,11 @@ export class AssistantsNamespace {
     return modifyAssistant(this._config, params, requestOptions);
   }
   /**
-   * Deletes an assistant configuration identified by `assistant_id`. Use this operation when the
-   * assistant is no longer needed; the response confirms the deletion. This operation is closing down
-   * and will be removed on a date not specified here.
+   * Deletes an assistant by its identifier. Provide the `assistant_id` of the assistant to remove. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Delete an assistant.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Delete an assistant.
    *
    * @deprecated This operation is deprecated and may be removed in a future
    *   release.
@@ -171,11 +179,16 @@ export class AssistantsNamespace {
     return deleteAssistant(this._config, params, requestOptions);
   }
   /**
-   * Creates a thread that can contain messages and resources for assistant tools. Provide `messages`
-   * to seed the thread, or `tool_resources` to make files or vector stores available to tools. You
-   * can also attach structured `metadata` to the thread.
+   * Creates a thread, optionally preloaded with messages, metadata, and tool resources. Supply
+   * `messages` to start the thread with content; each message requires a `role` and `content`. This
+   * operation is closing down and will be removed on August 26, 2026.
    *
-   * Create a thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createThread(
     params: CreateThreadParams = {},
@@ -184,12 +197,16 @@ export class AssistantsNamespace {
     return createThread(this._config, params, requestOptions);
   }
   /**
-   * Creates a thread and starts an assistant run in one request. Supply `assistant_id` and optionally
-   * configure the thread, model, tools, sampling, and token limits; `stream` returns run events as
-   * server-sent events. The run can remain queued or in progress, so check its status to track
-   * completion.
+   * Creates a thread and starts an assistant run in a single request. Supply `assistant_id` and
+   * optionally configure the thread, model, instructions, tools, token limits, and generation
+   * settings. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Create a thread and run it in one request.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a thread and run it in one request.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createThreadAndRun(
     params: CreateThreadAndRunParams,
@@ -198,12 +215,16 @@ export class AssistantsNamespace {
     return createThreadAndRun(this._config, params, requestOptions);
   }
   /**
-   * Creates a thread and starts an assistant run in one request. Supply `assistant_id` and optionally
-   * configure the thread, model, tools, sampling, and token limits; `stream` returns run events as
-   * server-sent events. The run can remain queued or in progress, so check its status to track
-   * completion.
+   * Creates a thread and starts an assistant run in a single request. Supply `assistant_id` and
+   * optionally configure the thread, model, instructions, tools, token limits, and generation
+   * settings. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Create a thread and run it in one request.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a thread and run it in one request.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createThreadAndRunStream(
     params: CreateThreadAndRunStreamParams,
@@ -212,9 +233,16 @@ export class AssistantsNamespace {
     return createThreadAndRunStream(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a thread and its associated details. Use the thread's identifier to fetch its creation timestamp, tool resources, and metadata.
+   * Retrieves a thread by its identifier, including its creation timestamp, metadata, and tool
+   * resources. Use `thread_id` to select the thread to retrieve. This operation is closing down and
+   * will be removed on August 26, 2026.
    *
-   * Retrieves a thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Retrieves a thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getThread(
     params: GetThreadParams,
@@ -223,11 +251,16 @@ export class AssistantsNamespace {
     return getThread(this._config, params, requestOptions);
   }
   /**
-   * Updates the configurable details of a thread. Supply `metadata` to attach structured key-value
-   * pairs, or `tool_resources` to provide resources for the assistant's tools. The thread identifier
-   * selects which thread to update.
+   * Updates a thread's metadata and tool resources. Use `thread_id` to select the thread and provide
+   * the settings to update in the request body. This operation is closing down and will be removed on
+   * August 26, 2026.
    *
-   * Modifies a thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Modifies a thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   modifyThread(
     params: ModifyThreadParams,
@@ -236,9 +269,14 @@ export class AssistantsNamespace {
     return modifyThread(this._config, params, requestOptions);
   }
   /**
-   * Deletes a thread. Use the thread's identifier to select the thread to remove; the response confirms the deletion.
+   * Deletes a thread by its identifier. Use `thread_id` to select the thread to remove. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Delete a thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Delete a thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   deleteThread(
     params: DeleteThreadParams,
@@ -247,11 +285,16 @@ export class AssistantsNamespace {
     return deleteThread(this._config, params, requestOptions);
   }
   /**
-   * Lists messages belonging to a thread. Use `run_id` to filter by the run that generated the
-   * messages and `order` to control their creation-time order. Use `after` or `before` cursors to
-   * navigate the results.
+   * Lists messages belonging to a thread, with options to filter by run, set the sort order, and
+   * navigate the results using cursors. Use `limit`, `order`, `after`, and `before` to control the
+   * returned page. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Returns a list of messages for a given thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Returns a list of messages for a given thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   listMessages(
     params: ListMessagesParams,
@@ -266,11 +309,16 @@ export class AssistantsNamespace {
     return listMessagesPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a message in a thread. Provide the message `role` and `content`, and optionally include
-   * file attachments or metadata. Use this operation to add a user or assistant message to an
-   * existing conversation thread.
+   * Creates a message in a thread, with optional file attachments and metadata. Provide `role` and
+   * `content`; use `user` for user-generated messages or `assistant` to insert an assistant message.
+   * This operation is closing down and will be removed on August 26, 2026.
    *
-   * Create a message.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a message.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createMessage(
     params: CreateMessageParams,
@@ -279,9 +327,16 @@ export class AssistantsNamespace {
     return createMessage(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a message from a thread. Provide both identifiers to select the thread and the message whose role, content, status, and associated details you need.
+   * Retrieves a message from a thread, including its role, content, status, and attachments. Use
+   * `thread_id` and `message_id` to identify the message. This operation is closing down and will be
+   * removed on August 26, 2026.
    *
-   * Retrieve a message.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Retrieve a message.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getMessage(
     params: GetMessageParams,
@@ -290,11 +345,16 @@ export class AssistantsNamespace {
     return getMessage(this._config, params, requestOptions);
   }
   /**
-   * Updates the metadata attached to a message in a thread. Provide the thread and message
-   * identifiers to select the message, then supply metadata key-value pairs to change. Use this
-   * operation when you need to update message metadata without changing its content.
+   * Updates metadata on a message in a thread. Use `thread_id` and `message_id` to identify the
+   * message, and provide the metadata key-value pairs to attach. This operation is closing down and
+   * will be removed on August 26, 2026.
    *
-   * Modifies a message.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Modifies a message.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   modifyMessage(
     params: ModifyMessageParams,
@@ -303,9 +363,15 @@ export class AssistantsNamespace {
     return modifyMessage(this._config, params, requestOptions);
   }
   /**
-   * Deletes a message from a thread. Provide both identifiers to select the thread and the message to remove; the response confirms the deletion.
+   * Deletes a message from a thread. Use `thread_id` and `message_id` to identify the thread and the
+   * message to remove. This operation is closing down and will be removed on August 26, 2026.
    *
-   * Deletes a message.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Deletes a message.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   deleteMessage(
     params: DeleteMessageParams,
@@ -314,11 +380,16 @@ export class AssistantsNamespace {
     return deleteMessage(this._config, params, requestOptions);
   }
   /**
-   * Lists runs belonging to a thread. Use `order` to sort runs by creation time and `after` or
-   * `before` to navigate through the results. The returned run statuses show whether each run is
-   * queued, active, completed, or in another state.
+   * Lists runs belonging to a thread. Use `limit`, `order`, `after`, and `before` to control the page
+   * size, sort order, and cursor position. The Assistants API shut down on August 26, 2026; migrate
+   * to Responses and Conversations.
    *
-   * Returns a list of runs belonging to a thread.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Returns a list of runs belonging to a thread.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   listRuns(params: ListRunsParams, requestOptions?: RequestOptions): ReturnType<typeof listRuns> {
     return listRuns(this._config, params, requestOptions);
@@ -330,12 +401,16 @@ export class AssistantsNamespace {
     return listRunsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a run on a thread using the specified assistant. Supply `assistant_id` and optionally
-   * override the assistant’s model, instructions, tools, or generation settings for this run. If the
-   * run requires tool outputs, submit them with POST
-   * /threads/{thread_id}/runs/{run_id}/submit_tool_outputs.
+   * Creates a run for a thread using the specified assistant. Supply `assistant_id` and optionally
+   * configure instructions, tools, sampling, or additional messages for this run. The Assistants API
+   * shut down on August 26, 2026; migrate to Responses and Conversations.
    *
-   * Create a run.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a run.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createRun(
     params: CreateRunParams,
@@ -344,12 +419,16 @@ export class AssistantsNamespace {
     return createRun(this._config, params, requestOptions);
   }
   /**
-   * Creates a run on a thread using the specified assistant. Supply `assistant_id` and optionally
-   * override the assistant’s model, instructions, tools, or generation settings for this run. If the
-   * run requires tool outputs, submit them with POST
-   * /threads/{thread_id}/runs/{run_id}/submit_tool_outputs.
+   * Creates a run for a thread using the specified assistant. Supply `assistant_id` and optionally
+   * configure instructions, tools, sampling, or additional messages for this run. The Assistants API
+   * shut down on August 26, 2026; migrate to Responses and Conversations.
    *
-   * Create a run.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Create a run.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createRunStream(
     params: CreateRunStreamParams,
@@ -358,19 +437,31 @@ export class AssistantsNamespace {
     return createRunStream(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a run associated with a thread. Use the thread and run IDs to inspect the run’s current status, timestamps, and any required action or error.
+   * Retrieves a run associated with a thread. Use the thread and run IDs to identify the run and
+   * inspect its current status and execution details. The Assistants API shut down on August 26,
+   * 2026; migrate to Responses and Conversations.
    *
-   * Retrieves a run.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Retrieves a run.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRun(params: GetRunParams, requestOptions?: RequestOptions): ReturnType<typeof getRun> {
     return getRun(this._config, params, requestOptions);
   }
   /**
-   * Updates the metadata attached to a run. Send the key-value pairs you want associated with the
-   * run; the metadata object supports up to 16 pairs, with string values and keys of up to 64
-   * characters.
+   * Updates the metadata attached to a run. Send the metadata object to replace the run's current
+   * metadata; keys can be up to 64 characters and values up to 512 characters. The Assistants API
+   * shut down on August 26, 2026; migrate to Responses and Conversations.
    *
-   * Modifies a run.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Modifies a run.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   modifyRun(
     params: ModifyRunParams,
@@ -379,9 +470,16 @@ export class AssistantsNamespace {
     return modifyRun(this._config, params, requestOptions);
   }
   /**
-   * Cancels a run that is in progress on a thread. Use this operation when you need to stop the run before it completes; the returned run object reports its current status.
+   * Cancels a run that is currently in progress. Provide the thread and run IDs to identify the run;
+   * runs in other states cannot be cancelled through this operation. The Assistants API shut down on
+   * August 26, 2026; migrate to Responses and Conversations.
    *
-   * Cancels a run that is `in_progress`.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Cancels a run that is `in_progress`.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   cancelRun(
     params: CancelRunParams,
@@ -390,9 +488,17 @@ export class AssistantsNamespace {
     return cancelRun(this._config, params, requestOptions);
   }
   /**
-   * Lists the steps belonging to a run on a thread. Use cursor parameters to page through the steps, and set `order` to control their order by creation time.
+   * Lists the execution steps belonging to a run. Use `limit`, `order`, `after`, and `before` to
+   * control the page size, sort order, and cursor position; `include[]` can request file search
+   * result content. The Assistants API shut down on August 26, 2026; migrate to Responses and
+   * Conversations.
    *
-   * Returns a list of run steps belonging to a run.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Returns a list of run steps belonging to a run.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   listRunSteps(
     params: ListRunStepsParams,
@@ -407,9 +513,16 @@ export class AssistantsNamespace {
     return listRunStepsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a specific step from a run on a thread. Use `include[]` to request file search result content when the step contains file search tool calls.
+   * Retrieves an execution step from a run. Use the thread, run, and step IDs to identify the step,
+   * and include file search result content with `include[]` when needed. The Assistants API shut down
+   * on August 26, 2026; migrate to Responses and Conversations.
    *
-   * Retrieves a run step.
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — Retrieves a run step.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRunStep(
     params: GetRunStepParams,
@@ -418,13 +531,18 @@ export class AssistantsNamespace {
     return getRunStep(this._config, params, requestOptions);
   }
   /**
-   * Submits tool outputs for a run that is waiting for tool results. Provide the outputs for all
-   * completed tool calls in one request so the run can continue. Set `stream` to receive run events
-   * as server-sent events.
+   * Submits completed tool call outputs to a run that is waiting for tool results. Submit every
+   * output in one request, using the tool call IDs from the run's required action. The Assistants API
+   * shut down on August 26, 2026; migrate to Responses and Conversations.
    *
-   * When a run has the `status: "requires_action"` and `required_action.type` is
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — When a run has the `status: "requires_action"` and `required_action.type` is
    * `submit_tool_outputs`, this endpoint can be used to submit the outputs from the tool calls once
    * they're all completed. All outputs must be submitted in a single request.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   submitToolOutputsToRun(
     params: SubmitAssistantsToolOutputsToRunParams,
@@ -433,13 +551,18 @@ export class AssistantsNamespace {
     return submitAssistantsToolOutputsToRun(this._config, params, requestOptions);
   }
   /**
-   * Submits tool outputs for a run that is waiting for tool results. Provide the outputs for all
-   * completed tool calls in one request so the run can continue. Set `stream` to receive run events
-   * as server-sent events.
+   * Submits completed tool call outputs to a run that is waiting for tool results. Submit every
+   * output in one request, using the tool call IDs from the run's required action. The Assistants API
+   * shut down on August 26, 2026; migrate to Responses and Conversations.
    *
-   * When a run has the `status: "requires_action"` and `required_action.type` is
+   * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+   * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+   * — When a run has the `status: "requires_action"` and `required_action.type` is
    * `submit_tool_outputs`, this endpoint can be used to submit the outputs from the tool calls once
    * they're all completed. All outputs must be submitted in a single request.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   submitToolOutputsToRunStream(
     params: SubmitAssistantsToolOutputsToRunStreamParams,

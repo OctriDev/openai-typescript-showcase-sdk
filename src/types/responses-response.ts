@@ -3,5 +3,6 @@
 
 export * from "./responses-response-shared";
 export * from "./responses-response-in-progress-event";
+export * from "./responses-response-count-responses-input-tokens";
 export * from "./responses-response-list-input-items";
 export * from "./responses-response-create-response";

@@ -14,7 +14,7 @@ export interface ResponseItemList {
   /**
    * The type of object returned, must be `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * A list of items used to generate this response.
    */

@@ -2,7 +2,6 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./audio-create-transcription";
-export * from "./audio-vad-config";
 export * from "./audio-create-speech";
 export * from "./audio-create-translation";
 export * from "./audio-create-voice-consent";
@@ -11,3 +10,4 @@ export * from "./audio-shared";
 export * from "./audio-update-voice-consent";
 export * from "./audio-delete-voice-consent";
 export * from "./audio-list-voice-consents";
+export * from "./audio-delete-voice";

@@ -30,10 +30,7 @@ export interface RealtimeBetaServerEventConversationItemCreated {
   /**
    * The event type, must be `conversation.item.created`.
    */
-  type: "conversation.item.created" | (string & {});
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
+  type: "conversation.item.created";
   previousItemId?: string | null;
   /**
    * A single item within a Realtime conversation.
@@ -55,7 +52,7 @@ export interface RealtimeBetaServerEventConversationItemDeleted {
   /**
    * The event type, must be `conversation.item.deleted`.
    */
-  type: "conversation.item.deleted" | (string & {});
+  type: "conversation.item.deleted";
   /**
    * The ID of the item that was deleted.
    */
@@ -84,7 +81,7 @@ export interface RealtimeBetaServerEventConversationItemInputAudioTranscriptionC
    * The event type, must be
    * `conversation.item.input_audio_transcription.completed`.
    */
-  type: "conversation.item.input_audio_transcription.completed" | (string & {});
+  type: "conversation.item.input_audio_transcription.completed";
   /**
    * The ID of the user message item containing the audio.
    */
@@ -136,7 +133,7 @@ export interface RealtimeBetaServerEventConversationItemInputAudioTranscriptionD
   /**
    * The event type, must be `conversation.item.input_audio_transcription.delta`.
    */
-  type: "conversation.item.input_audio_transcription.delta" | (string & {});
+  type: "conversation.item.input_audio_transcription.delta";
   /**
    * The ID of the item.
    */
@@ -170,7 +167,7 @@ export interface RealtimeBetaServerEventConversationItemInputAudioTranscriptionF
    * The event type, must be
    * `conversation.item.input_audio_transcription.failed`.
    */
-  type: "conversation.item.input_audio_transcription.failed" | (string & {});
+  type: "conversation.item.input_audio_transcription.failed";
   /**
    * The ID of the user message item.
    */
@@ -215,7 +212,7 @@ export interface RealtimeBetaServerEventConversationItemInputAudioTranscriptionS
   /**
    * The event type, must be `conversation.item.input_audio_transcription.segment`.
    */
-  type: "conversation.item.input_audio_transcription.segment" | (string & {});
+  type: "conversation.item.input_audio_transcription.segment";
   /**
    * The ID of the item containing the input audio content.
    */
@@ -258,7 +255,7 @@ export interface RealtimeBetaServerEventConversationItemRetrieved {
   /**
    * The event type, must be `conversation.item.retrieved`.
    */
-  type: "conversation.item.retrieved" | (string & {});
+  type: "conversation.item.retrieved";
   /**
    * A single item within a Realtime conversation.
    */
@@ -282,7 +279,7 @@ export interface RealtimeBetaServerEventConversationItemTruncated {
   /**
    * The event type, must be `conversation.item.truncated`.
    */
-  type: "conversation.item.truncated" | (string & {});
+  type: "conversation.item.truncated";
   /**
    * The ID of the assistant message item that was truncated.
    */
@@ -311,7 +308,7 @@ export interface RealtimeBetaServerEventError {
   /**
    * The event type, must be `error`.
    */
-  type: "error" | (string & {});
+  type: "error";
   /**
    * Details of the error.
    */
@@ -320,21 +317,12 @@ export interface RealtimeBetaServerEventError {
      * The type of error (e.g., "invalid_request_error", "server_error").
      */
     type: string;
-    /**
-     * Optional `string` value serialized in the `code` wire field.
-     */
     code?: string | null;
     /**
      * A human-readable error message.
      */
     message: string;
-    /**
-     * Optional `string` value serialized in the `param` wire field.
-     */
     param?: string | null;
-    /**
-     * Optional `string` value serialized in the `event_id` wire field.
-     */
     eventId?: string | null;
     [key: string]: any;
   };
@@ -353,7 +341,7 @@ export interface RealtimeBetaServerEventInputAudioBufferCleared {
   /**
    * The event type, must be `input_audio_buffer.cleared`.
    */
-  type: "input_audio_buffer.cleared" | (string & {});
+  type: "input_audio_buffer.cleared";
   [key: string]: any;
 }
 
@@ -371,10 +359,7 @@ export interface RealtimeBetaServerEventInputAudioBufferCommitted {
   /**
    * The event type, must be `input_audio_buffer.committed`.
    */
-  type: "input_audio_buffer.committed" | (string & {});
-  /**
-   * Optional `string` value serialized in the `previous_item_id` wire field.
-   */
+  type: "input_audio_buffer.committed";
   previousItemId?: string | null;
   /**
    * The ID of the user message item that will be created.
@@ -403,7 +388,7 @@ export interface RealtimeBetaServerEventInputAudioBufferSpeechStarted {
   /**
    * The event type, must be `input_audio_buffer.speech_started`.
    */
-  type: "input_audio_buffer.speech_started" | (string & {});
+  type: "input_audio_buffer.speech_started";
   /**
    * Milliseconds from the start of all audio written to the buffer during the
    * session when speech was first detected. This will correspond to the
@@ -431,7 +416,7 @@ export interface RealtimeBetaServerEventInputAudioBufferSpeechStopped {
   /**
    * The event type, must be `input_audio_buffer.speech_stopped`.
    */
-  type: "input_audio_buffer.speech_stopped" | (string & {});
+  type: "input_audio_buffer.speech_stopped";
   /**
    * Milliseconds since the session started when speech stopped. This will
    * correspond to the end of audio sent to the model, and thus includes the
@@ -456,7 +441,7 @@ export interface RealtimeBetaServerEventMCPListToolsCompleted {
   /**
    * The event type, must be `mcp_list_tools.completed`.
    */
-  type: "mcp_list_tools.completed" | (string & {});
+  type: "mcp_list_tools.completed";
   /**
    * The ID of the MCP list tools item.
    */
@@ -475,7 +460,7 @@ export interface RealtimeBetaServerEventMCPListToolsFailed {
   /**
    * The event type, must be `mcp_list_tools.failed`.
    */
-  type: "mcp_list_tools.failed" | (string & {});
+  type: "mcp_list_tools.failed";
   /**
    * The ID of the MCP list tools item.
    */
@@ -494,7 +479,7 @@ export interface RealtimeBetaServerEventMCPListToolsInProgress {
   /**
    * The event type, must be `mcp_list_tools.in_progress`.
    */
-  type: "mcp_list_tools.in_progress" | (string & {});
+  type: "mcp_list_tools.in_progress";
   /**
    * The ID of the MCP list tools item.
    */
@@ -516,7 +501,7 @@ export interface RealtimeBetaServerEventRateLimitsUpdated {
   /**
    * The event type, must be `rate_limits.updated`.
    */
-  type: "rate_limits.updated" | (string & {});
+  type: "rate_limits.updated";
   /**
    * List of rate limit information.
    */
@@ -553,7 +538,7 @@ export interface RealtimeBetaServerEventResponseAudioDelta {
   /**
    * The event type, must be `response.output_audio.delta`.
    */
-  type: "response.output_audio.delta" | (string & {});
+  type: "response.output_audio.delta";
   /**
    * The ID of the response.
    */
@@ -574,5 +559,37 @@ export interface RealtimeBetaServerEventResponseAudioDelta {
    * Base64-encoded audio data delta.
    */
   delta: string;
+  [key: string]: any;
+}
+
+/**
+ * Returned when the model-generated audio is done. Also emitted when a Response
+ * is interrupted, incomplete, or cancelled.
+ */
+export interface RealtimeBetaServerEventResponseAudioDone {
+  /**
+   * The unique ID of the server event.
+   */
+  eventId: string;
+  /**
+   * The event type, must be `response.output_audio.done`.
+   */
+  type: "response.output_audio.done";
+  /**
+   * The ID of the response.
+   */
+  responseId: string;
+  /**
+   * The ID of the item.
+   */
+  itemId: string;
+  /**
+   * The index of the output item in the response.
+   */
+  outputIndex: number;
+  /**
+   * The index of the content part in the item's content array.
+   */
+  contentIndex: number;
   [key: string]: any;
 }

@@ -2,12 +2,12 @@
 // This file is machine-generated from your OpenAPI spec.
 
 /**
- * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+ * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
  */
 export interface RealtimeReasoning {
   /**
    * Constrains effort on reasoning for reasoning-capable Realtime models such as
-   * `gpt-realtime-2`.
+   * `gpt-realtime-2.1`.
    */
   effort?: RealtimeReasoningEffort;
   [key: string]: any;

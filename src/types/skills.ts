@@ -29,21 +29,9 @@ export interface CreateSkillVersionBody {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `DeletedSkillResource` API schema.
- */
 export interface DeletedSkillResource {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "skill.deleted" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
+  object: "skill.deleted";
   deleted: boolean;
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
   [key: string]: any;
 }
@@ -53,21 +41,9 @@ export const checkDeletedSkillResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "deleted", "id"]);
 };
 
-/**
- * Typed representation of the `DeletedSkillVersionResource` API schema.
- */
 export interface DeletedSkillVersionResource {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "skill.version.deleted" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
+  object: "skill.version.deleted";
   deleted: boolean;
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
   /**
    * The deleted skill version.
@@ -92,25 +68,16 @@ export interface SetDefaultSkillVersionBody {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `SkillListResource` API schema.
- */
 export interface SkillListResource {
   /**
    * The type of object returned, must be `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * A list of items
    */
   data: SkillResource[];
-  /**
-   * Required `string` value serialized in the `first_id` wire field.
-   */
   firstId: string | null;
-  /**
-   * Required `string` value serialized in the `last_id` wire field.
-   */
   lastId: string | null;
   /**
    * Whether there are more items available.
@@ -126,9 +93,6 @@ export const checkSkillListResource: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkSkillResource);
 };
 
-/**
- * Typed representation of the `SkillResource` API schema.
- */
 export interface SkillResource {
   /**
    * Unique identifier for the skill.
@@ -137,7 +101,7 @@ export interface SkillResource {
   /**
    * The object type, which is `skill`.
    */
-  object: "skill" | (string & {});
+  object: "skill";
   /**
    * Name of the skill.
    */
@@ -174,25 +138,16 @@ export const checkSkillResource: ResponseCheck = (value, path) => {
   ]);
 };
 
-/**
- * Typed representation of the `SkillVersionListResource` API schema.
- */
 export interface SkillVersionListResource {
   /**
    * The type of object returned, must be `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * A list of items
    */
   data: SkillVersionResource[];
-  /**
-   * Required `string` value serialized in the `first_id` wire field.
-   */
   firstId: string | null;
-  /**
-   * Required `string` value serialized in the `last_id` wire field.
-   */
   lastId: string | null;
   /**
    * Whether there are more items available.
@@ -208,14 +163,11 @@ export const checkSkillVersionListResource: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkSkillVersionResource);
 };
 
-/**
- * Typed representation of the `SkillVersionResource` API schema.
- */
 export interface SkillVersionResource {
   /**
    * The object type, which is `skill.version`.
    */
-  object: "skill.version" | (string & {});
+  object: "skill.version";
   /**
    * Unique identifier for the skill version.
    */

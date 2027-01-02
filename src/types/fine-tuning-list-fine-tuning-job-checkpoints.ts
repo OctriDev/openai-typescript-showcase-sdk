@@ -27,33 +27,12 @@ export interface FineTuningJobCheckpoint {
    * Metrics at the step number during the fine-tuning job.
    */
   metrics: {
-    /**
-     * Optional `number` value serialized in the `step` wire field.
-     */
     step?: number;
-    /**
-     * Optional `number` value serialized in the `train_loss` wire field.
-     */
     trainLoss?: number;
-    /**
-     * Optional `number` value serialized in the `train_mean_token_accuracy` wire field.
-     */
     trainMeanTokenAccuracy?: number;
-    /**
-     * Optional `number` value serialized in the `valid_loss` wire field.
-     */
     validLoss?: number;
-    /**
-     * Optional `number` value serialized in the `valid_mean_token_accuracy` wire field.
-     */
     validMeanTokenAccuracy?: number;
-    /**
-     * Optional `number` value serialized in the `full_valid_loss` wire field.
-     */
     fullValidLoss?: number;
-    /**
-     * Optional `number` value serialized in the `full_valid_mean_token_accuracy` wire field.
-     */
     fullValidMeanTokenAccuracy?: number;
     [key: string]: any;
   };
@@ -64,7 +43,7 @@ export interface FineTuningJobCheckpoint {
   /**
    * The object type, which is always "fine_tuning.job.checkpoint".
    */
-  object: "fine_tuning.job.checkpoint" | (string & {});
+  object: "fine_tuning.job.checkpoint";
   [key: string]: any;
 }
 
@@ -81,29 +60,11 @@ export const checkFineTuningJobCheckpoint: ResponseCheck = (value, path) => {
   ]);
 };
 
-/**
- * Typed representation of the `ListFineTuningJobCheckpointsResponse` API schema.
- */
 export interface ListFineTuningJobCheckpointsResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: FineTuningJobCheckpoint[];
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   */
+  object: "list";
   firstId?: string | null;
-  /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }

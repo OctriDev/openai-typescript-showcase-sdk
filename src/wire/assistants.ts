@@ -77,7 +77,8 @@ export const wireAssistants: Record<string, WireSchema | WireType> = {
     assistantId: { wire: "assistant_id" },
     reasoningEffort: { wire: "reasoning_effort" },
     additionalInstructions: { wire: "additional_instructions" },
-    additionalMessages: { wire: "additional_messages" },
+    additionalMessages: { wire: "additional_messages", type: "CreateMessageRequest" },
+    tools: { wire: "tools", type: "CreateRunRequestToolsItem" },
     topP: { wire: "top_p" },
     maxPromptTokens: { wire: "max_prompt_tokens" },
     maxCompletionTokens: { wire: "max_completion_tokens" },
@@ -92,6 +93,7 @@ export const wireAssistants: Record<string, WireSchema | WireType> = {
   CreateThreadAndRunRequest: {
     assistantId: { wire: "assistant_id" },
     thread: { wire: "thread", type: "CreateThreadRequest" },
+    tools: { wire: "tools", type: "CreateThreadAndRunRequestToolsItem" },
     toolResources: {
       wire: "tool_resources",
       fields: {

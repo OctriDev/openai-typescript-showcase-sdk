@@ -5,5 +5,6 @@ export * from "./client";
 export * from "./errors";
 export * from "./methods";
 export { SdkDownload } from "./download";
+export * from "./webhooks";
 export * from "./OpenAI";
 export type * from "./types";

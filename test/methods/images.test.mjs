@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,23 @@ import {
   createImageStream,
   createImageVariation,
 } from "../../dist/methods/images.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "encrypted_edit_state",
+  "file_id",
+  "frame_count",
+  "frame_duration_ms",
+  "image_url",
+  "input_fidelity",
+  "output_compression",
+  "output_format",
+  "partial_images",
+  "previous_request_id",
+  "response_format",
+  "safety_identifier",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -40,27 +58,35 @@ const CALL = {
     route: "createImageEdit",
     endpoint: "POST /images/edits",
     mediaType: "application/json",
-    invoke: (bag) => createImageEdit(config, { body: bag.__body }),
+    invoke: (bag) =>
+      createImageEdit(config, { body: inSdkNames(bag.__body, "EditImageBodyJsonParam") }),
   },
   "createImageEdit as multipart/form-data": {
     route: "createImageEdit",
     endpoint: "POST /images/edits",
     mediaType: "multipart/form-data",
     invoke: (bag) =>
-      createImageEdit(config, { body: bag.__body, contentType: "multipart/form-data" }),
+      createImageEdit(config, {
+        body: inSdkNames(bag.__body, "CreateImageEditRequest"),
+        contentType: "multipart/form-data",
+      }),
   },
   createImageEditStream: {
     route: "createImageEdit",
     endpoint: "POST /images/edits",
     mediaType: "application/json",
-    invoke: (bag) => createImageEditStream(config, { body: bag.__body }),
+    invoke: (bag) =>
+      createImageEditStream(config, { body: inSdkNames(bag.__body, "EditImageBodyJsonParam") }),
   },
   "createImageEditStream as multipart/form-data": {
     route: "createImageEdit",
     endpoint: "POST /images/edits",
     mediaType: "multipart/form-data",
     invoke: (bag) =>
-      createImageEditStream(config, { body: bag.__body, contentType: "multipart/form-data" }),
+      createImageEditStream(config, {
+        body: inSdkNames(bag.__body, "CreateImageEditRequest"),
+        contentType: "multipart/form-data",
+      }),
   },
   createImage: {
     route: "createImage",
@@ -70,6 +96,10 @@ const CALL = {
       createImage(config, {
         prompt: bag.__body?.["prompt"],
         model: bag.__body?.["model"],
+        frameCount: bag.__body?.["frame_count"],
+        frameDurationMs: bag.__body?.["frame_duration_ms"],
+        complexity: bag.__body?.["complexity"],
+        svg: bag.__body?.["svg"],
         n: bag.__body?.["n"],
         quality: bag.__body?.["quality"],
         responseFormat: bag.__body?.["response_format"],
@@ -94,6 +124,10 @@ const CALL = {
         prompt: bag.__body?.["prompt"],
         model: bag.__body?.["model"],
         stream: bag.__body?.["stream"],
+        frameCount: bag.__body?.["frame_count"],
+        frameDurationMs: bag.__body?.["frame_duration_ms"],
+        complexity: bag.__body?.["complexity"],
+        svg: bag.__body?.["svg"],
         n: bag.__body?.["n"],
         quality: bag.__body?.["quality"],
         responseFormat: bag.__body?.["response_format"],
@@ -112,7 +146,7 @@ const CALL = {
     route: "createImageVariation",
     endpoint: "POST /images/variations",
     mediaType: "multipart/form-data",
-    renamedKeys: ["safety_identifier", "output_format"],
+    renamedKeys: ["safety_identifier", "output_format", "svg_usage"],
     invoke: (bag) =>
       createImageVariation(config, {
         image: bag.__body?.["image"],
@@ -127,7 +161,9 @@ const CALL = {
 
 test("images methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -233,7 +269,7 @@ test("images methods reach the mock server and decode its responses", async (t) 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -244,7 +280,7 @@ test("images methods reach the mock server and decode its responses", async (t) 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

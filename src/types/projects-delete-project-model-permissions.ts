@@ -10,7 +10,7 @@ export interface ProjectModelPermissionsDeleteResponse {
   /**
    * The object type, which is always `project.model_permissions.deleted`.
    */
-  object: "project.model_permissions.deleted" | (string & {});
+  object: "project.model_permissions.deleted";
   /**
    * Whether the project model permissions were deleted.
    */

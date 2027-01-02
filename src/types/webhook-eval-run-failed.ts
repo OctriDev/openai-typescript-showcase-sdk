@@ -26,10 +26,10 @@ export interface WebhookEvalRunFailed {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `eval.run.failed`.
    */
-  type: "eval.run.failed" | (string & {});
+  type: "eval.run.failed";
   [key: string]: any;
 }
