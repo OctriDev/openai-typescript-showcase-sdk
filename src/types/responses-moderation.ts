@@ -5,7 +5,6 @@ import type { ModerationResultBody } from "./shared-moderation";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -58,7 +57,6 @@ export interface ModerationErrorBody {
 /** Checks a {@link ModerationErrorBody} as the API sent it. */
 export const checkModerationErrorBody: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "code", "message"]);
-  checkEnum(value, path, "type", ["error"]);
 };
 
 /**

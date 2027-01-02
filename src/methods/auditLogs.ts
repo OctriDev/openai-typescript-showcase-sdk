@@ -75,7 +75,7 @@ function _listAuditLogs(
         method: "GET",
         path: `/organization/audit_logs`,
         operationId: "listAuditLogs",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -92,17 +92,17 @@ function _listAuditLogs(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListAuditLogsResponse),
+              checkResponse(response.data, checkListAuditLogsResponse),
               "ListAuditLogsResponse",
             ) as ListAuditLogsResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -116,8 +116,7 @@ function _listAuditLogs(
  * @param eventTypes - Return only events with a `type` in one of these values.
  *   For example, `project.created`. For all options, see the documentation for the
  *   [audit log
- *   object](https://developers.openai.com/api/reference/resources/admin/subresourc
- *   es/organization/subresources/audit_logs).
+ *   object](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/audit_logs).
  * @param actorIds - Return only events performed by these actors. Can be a user
  *   ID, a service account ID, or an api key tracking ID.
  * @param actorEmails - Return only events performed by users with these emails.
@@ -153,8 +152,8 @@ export async function* listAuditLogs(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -169,10 +168,10 @@ export async function* listAuditLogsPages(
     const _page = await _listAuditLogs(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }

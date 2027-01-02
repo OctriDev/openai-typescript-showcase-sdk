@@ -14,7 +14,7 @@ export interface User {
   /**
    * The object type, which is always `organization.user`
    */
-  object: "organization.user" | (string & {});
+  object: "organization.user";
   /**
    * The identifier, which can be referenced in API endpoints
    */
@@ -47,37 +47,13 @@ export interface User {
    * Nested user details.
    */
   user?: {
-    /**
-     * Required enumerated value serialized in the `object` wire field.
-     */
-    object: "user" | (string & {});
-    /**
-     * Required `string` value serialized in the `id` wire field.
-     */
+    object: "user";
     id: string;
-    /**
-     * Optional `string` value serialized in the `email` wire field.
-     */
     email?: string | null;
-    /**
-     * Optional `string` value serialized in the `name` wire field.
-     */
     name?: string | null;
-    /**
-     * Optional `string` value serialized in the `picture` wire field.
-     */
     picture?: string | null;
-    /**
-     * Optional `boolean` value serialized in the `enabled` wire field.
-     */
     enabled?: boolean | null;
-    /**
-     * Optional `boolean` value serialized in the `banned` wire field.
-     */
     banned?: boolean | null;
-    /**
-     * Optional API value serialized in the `banned_at` wire field.
-     */
     bannedAt?: number | null;
     [key: string]: any;
   };
@@ -109,25 +85,10 @@ export interface User {
    * Projects associated with the user, if included.
    */
   projects?: {
-    /**
-     * Required enumerated value serialized in the `object` wire field.
-     */
-    object: "list" | (string & {});
-    /**
-     * Required array value serialized in the `data` wire field.
-     */
+    object: "list";
     data: {
-      /**
-       * Optional `string` value serialized in the `id` wire field.
-       */
       id?: string | null;
-      /**
-       * Optional `string` value serialized in the `name` wire field.
-       */
       name?: string | null;
-      /**
-       * Optional `string` value serialized in the `role` wire field.
-       */
       role?: string | null;
       [key: string]: any;
     }[];
@@ -154,7 +115,7 @@ export interface UserRoleAssignment {
   /**
    * Always `user.role`.
    */
-  object: "user.role" | (string & {});
+  object: "user.role";
   /**
    * Represents an individual `user` within an organization.
    */

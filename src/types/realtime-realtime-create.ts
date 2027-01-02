@@ -40,7 +40,7 @@ export interface RealtimeCreateClientSecretRequest {
      * the `created_at` time of the client secret to produce an expiration timestamp. Only
      * `created_at` is currently supported.
      */
-    anchor?: "created_at" | (string & {});
+    anchor?: "created_at";
     /**
      * The number of seconds from the anchor point to the expiration. Select a value between `10` and `7200` (2 hours). This default to 600 seconds (10 minutes) if not specified.
      */

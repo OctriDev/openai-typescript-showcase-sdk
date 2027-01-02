@@ -5,23 +5,14 @@ import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
 import type { BetaMessageRole } from "./responses-beta-message";
 
-import type { BetaTool } from "./responses-beta-tool";
+import type { BetaReplayTool } from "./responses-beta-shared";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-agent";
 
-import { checkBetaTool } from "./responses-beta-tool";
+import { checkBetaReplayTool } from "./responses-beta-shared";
 
-/**
- * Typed representation of the `BetaAdditionalTools` API schema.
- */
 export interface BetaAdditionalTools {
   /**
    * The agent that produced this item.
@@ -42,7 +33,7 @@ export interface BetaAdditionalTools {
   /**
    * The additional tool definitions made available at this item.
    */
-  tools: BetaTool[];
+  tools: BetaReplayTool[];
   [key: string]: any;
 }
 
@@ -50,21 +41,11 @@ export interface BetaAdditionalTools {
 export const checkBetaAdditionalTools: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "role", "tools"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["additional_tools"]);
-  checkItems(value, path, "tools", checkBetaTool);
+  checkItems(value, path, "tools", checkBetaReplayTool);
 };
 
-/**
- * Typed representation of the `BetaAdditionalToolsItemParam` API schema.
- */
 export interface BetaAdditionalToolsItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The item type. Always `additional_tools`.
@@ -73,11 +54,11 @@ export interface BetaAdditionalToolsItemParam {
   /**
    * The role that provided the additional tools. Only `developer` is supported.
    */
-  role: "developer" | (string & {});
+  role: "developer";
   /**
    * A list of additional tools made available at this item.
    */
-  tools: BetaTool[];
+  tools: BetaReplayTool[];
   [key: string]: any;
 }
 
@@ -85,6 +66,5 @@ export interface BetaAdditionalToolsItemParam {
 export const checkBetaAdditionalToolsItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "role", "tools"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["additional_tools"]);
-  checkItems(value, path, "tools", checkBetaTool);
+  checkItems(value, path, "tools", checkBetaReplayTool);
 };

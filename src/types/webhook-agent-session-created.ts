@@ -9,7 +9,7 @@ export type WebhookAgentSessionCreated = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.session.created`.
    */
-  type: "agent.session.created" | (string & {});
+  type: "agent.session.created";
   data: AgentSessionCreatedPayloadResource;
   [key: string]: any;
 };

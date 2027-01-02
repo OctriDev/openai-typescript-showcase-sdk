@@ -42,7 +42,7 @@ function _listUserRoleAssignments(
 ): SdkPromise<SdkResource<RoleListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -66,17 +66,17 @@ function _listUserRoleAssignments(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRoleListResource),
+              checkResponse(response.data, checkRoleListResource),
               "RoleListResource",
             ) as RoleListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -108,8 +108,8 @@ export async function* listUserRoleAssignments(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -128,10 +128,10 @@ export async function* listUserRoleAssignmentsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -173,17 +173,17 @@ export function assignUserRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkUserRoleAssignment),
+              checkResponse(response.data, checkUserRoleAssignment),
               "UserRoleAssignment",
             ) as UserRoleAssignment,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -222,17 +222,17 @@ export function retrieveUserRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssignedRoleDetails),
+              checkResponse(response.data, checkAssignedRoleDetails),
               "AssignedRoleDetails",
             ) as AssignedRoleDetails,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -271,10 +271,10 @@ export function unassignUserRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedRoleAssignmentResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedRoleAssignmentResource)),
+        response.data,
       ),
   );
 }

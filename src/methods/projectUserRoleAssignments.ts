@@ -43,7 +43,7 @@ function _listProjectUserRoleAssignments(
 ): SdkPromise<SdkResource<RoleListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -67,17 +67,17 @@ function _listProjectUserRoleAssignments(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRoleListResource),
+              checkResponse(response.data, checkRoleListResource),
               "RoleListResource",
             ) as RoleListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -109,8 +109,8 @@ export async function* listProjectUserRoleAssignments(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -129,10 +129,10 @@ export async function* listProjectUserRoleAssignmentsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -176,17 +176,17 @@ export function assignProjectUserRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkUserRoleAssignment),
+              checkResponse(response.data, checkUserRoleAssignment),
               "UserRoleAssignment",
             ) as UserRoleAssignment,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -200,7 +200,7 @@ export interface RetrieveProjectUserRoleParams {
 }
 
 /**
- * Retrieves a project role assigned to a user. Use `project_id`, `user_id`, and `role_id` to identify the role assignment and its project context.
+ * Retrieves a project role assignment for a user. Use `project_id`, `user_id`, and `role_id` to identify the assignment and inspect its permissions and assignment details.
  *
  * Retrieves a project role assigned to a user.
  *
@@ -229,17 +229,17 @@ export function retrieveProjectUserRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssignedRoleDetails),
+              checkResponse(response.data, checkAssignedRoleDetails),
               "AssignedRoleDetails",
             ) as AssignedRoleDetails,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -281,10 +281,10 @@ export function unassignProjectUserRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedRoleAssignmentResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedRoleAssignmentResource)),
+        response.data,
       ),
   );
 }
@@ -317,7 +317,7 @@ export class ProjectUserRoleAssignmentsNamespace {
     return assignProjectUserRole(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a project role assigned to a user. Use `project_id`, `user_id`, and `role_id` to identify the role assignment and its project context.
+   * Retrieves a project role assignment for a user. Use `project_id`, `user_id`, and `role_id` to identify the assignment and inspect its permissions and assignment details.
    *
    * Retrieves a project role assigned to a user.
    */

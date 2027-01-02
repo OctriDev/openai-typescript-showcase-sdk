@@ -47,7 +47,7 @@ function _listVectorStores(
         method: "GET",
         path: `/vector_stores`,
         operationId: "listVectorStores",
-        errors: { "429": "ErrorResponse", "503": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -58,25 +58,25 @@ function _listVectorStores(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListVectorStoresResponse),
+              checkResponse(response.data, checkListVectorStoresResponse),
               "ListVectorStoresResponse",
             ) as ListVectorStoresResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists vector stores, which are collections of processed files that you can use with the
- * `file_search` tool. Use the cursor parameters to move forward or backward through the results,
- * and set `order` to control sorting by creation time.
+ * Lists vector stores, which are collections of processed files available to the `file_search`
+ * tool. Use `after` or `before` to navigate the list and `limit` and `order` to control the page
+ * size and sort direction.
  *
  * Returns a list of vector stores.
  *
@@ -106,8 +106,8 @@ export async function* listVectorStores(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -122,10 +122,10 @@ export async function* listVectorStoresPages(
     const _page = await _listVectorStores(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -135,9 +135,10 @@ export type CreateVectorStoreError = ErrorResponse;
 export type CreateVectorStoreParams = CreateVectorStoreRequest;
 
 /**
- * Creates a vector store to collect processed files for use with the `file_search` tool. Supply
- * `file_ids` to add files at creation, and optionally set a name, description, expiration policy,
- * chunking strategy, or metadata.
+ * Creates a vector store for processed files that can be used by the `file_search` tool. Supply
+ * `file_ids` to add files during creation, and use `name`, `description`, `metadata`, or
+ * `expires_after` to configure the store. The response includes the new vector store and its
+ * processing status.
  *
  * Create a vector store.
  *
@@ -154,9 +155,8 @@ export type CreateVectorStoreParams = CreateVectorStoreRequest;
  *   non-empty.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  */
 export function createVectorStore(
   config: ClientConfig,
@@ -172,7 +172,7 @@ export function createVectorStore(
 ): SdkPromise<SdkResource<VectorStoreObject>> {
   return sdkPromise(
     async () => {
-      if (fileIds != null) {
+      if (fileIds !== undefined) {
         validateItems("file_ids", fileIds, { max: 500 });
       }
 
@@ -180,7 +180,7 @@ export function createVectorStore(
         method: "POST",
         path: `/vector_stores`,
         operationId: "createVectorStore",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -194,17 +194,17 @@ export function createVectorStore(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreObject),
+              checkResponse(response.data, checkVectorStoreObject),
               "VectorStoreObject",
             ) as VectorStoreObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -216,7 +216,7 @@ export interface GetVectorStoreParams {
 }
 
 /**
- * Retrieves a vector store by its ID. Use this operation to inspect the store's status, file counts, usage, expiration details, and metadata.
+ * Retrieves a vector store by its ID. Use the `vector_store_id` path parameter to identify the store whose status, file counts, and other details you need.
  *
  * Retrieves a vector store.
  *
@@ -233,22 +233,22 @@ export function getVectorStore(
         method: "GET",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}`,
         operationId: "getVectorStore",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreObject),
+              checkResponse(response.data, checkVectorStoreObject),
               "VectorStoreObject",
             ) as VectorStoreObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -260,19 +260,18 @@ export type ModifyVectorStoreParams = UpdateVectorStoreRequest & {
 };
 
 /**
- * Updates a vector store's name, expiration policy, or metadata. Provide only the properties you want to change; omitted properties are not part of the update.
+ * Updates a vector store's name, metadata, or expiration policy. Send only the properties you want
+ * to change, and use `vector_store_id` to select the store. The response contains the updated
+ * vector store object.
  *
  * Modifies a vector store.
  *
  * @param vectorStoreId - The ID of the vector store to modify.
  * @param name - The name of the vector store.
- * @param expiresAfter - Optional API value serialized in the `expires_after`
- *   wire field.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  */
 export function modifyVectorStore(
   config: ClientConfig,
@@ -285,12 +284,7 @@ export function modifyVectorStore(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}`,
         operationId: "modifyVectorStore",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -300,17 +294,17 @@ export function modifyVectorStore(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreObject),
+              checkResponse(response.data, checkVectorStoreObject),
               "VectorStoreObject",
             ) as VectorStoreObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -322,7 +316,7 @@ export interface DeleteVectorStoreParams {
 }
 
 /**
- * Deletes a vector store. Use this operation when you no longer need the store or its associated collection of processed files.
+ * Deletes a vector store. Use the `vector_store_id` path parameter to identify the store to remove. The response confirms whether the store was deleted.
  *
  * Delete a vector store.
  *
@@ -339,15 +333,15 @@ export function deleteVectorStore(
         method: "DELETE",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}`,
         operationId: "deleteVectorStore",
-        errors: { "404": "ErrorResponse", "409": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteVectorStoreResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteVectorStoreResponse)),
+        response.data,
       ),
   );
 }

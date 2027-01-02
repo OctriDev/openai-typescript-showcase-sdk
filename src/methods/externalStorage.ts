@@ -3,9 +3,11 @@
 
 import {
   CreateExternalStorageBody,
+  ExternalStorageCreateResource,
   ExternalStorageDeletedResource,
   ExternalStorageListResource,
   ExternalStorageOrder,
+  checkExternalStorageCreateResource,
   checkExternalStorageDeletedResource,
   checkExternalStorageListResource,
 } from "../types/external-storage";
@@ -42,7 +44,7 @@ function _listExternalStorage(
 ): SdkPromise<SdkResource<ExternalStorageListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
@@ -50,7 +52,7 @@ function _listExternalStorage(
         method: "GET",
         path: `/organization/external_storage`,
         operationId: "listExternalStorage",
-        errors: { "400": "ErrorResponse", "403": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -62,25 +64,25 @@ function _listExternalStorage(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkExternalStorageListResource),
+              checkResponse(response.data, checkExternalStorageListResource),
               "ExternalStorageListResource",
             ) as ExternalStorageListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
  * Lists the organization's customer-managed external storage configurations. Use `project_id` to
- * scope the results to a project, and `after` and `limit` to navigate the list. Set `order` to
- * control the sort direction.
+ * filter by project, `after` to continue from a configuration ID, and `order` and `limit` to
+ * control the results.
  *
  * List the organization's customer-managed external storage configurations.
  *
@@ -99,8 +101,8 @@ export async function* listExternalStorage(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -115,10 +117,10 @@ export async function* listExternalStoragePages(
     const _page = await _listExternalStorage(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -128,33 +130,24 @@ export type CreateExternalStorageError = ErrorResponse;
 export type CreateExternalStorageParams = CreateExternalStorageBody;
 
 /**
- * Creates a customer-managed external storage configuration for a project. Supply `project_id` and
- * a `provider` object containing the configuration fields required by the selected storage
- * provider. The response includes the configuration's identifier, geography, and status.
+ * Creates a customer-managed external storage configuration for an organization. Supply
+ * `project_id` and a `provider` configuration containing the required provider-specific settings.
+ * The configuration response includes its ID, provider details, geography, and status.
  *
  * Register one customer-managed external storage configuration.
- *
- * @param projectId - Required `string` value serialized in the `project_id` wire
- *   field.
- * @param provider - Required API value serialized in the `provider` wire field.
  */
 export function createExternalStorage(
   config: ClientConfig,
   { projectId, provider, ..._bodyExtras }: CreateExternalStorageParams,
   requestOptions?: RequestOptions,
-): SdkPromise<SdkResource<ExternalStorageResponse>> {
+): SdkPromise<SdkResource<ExternalStorageCreateResource>> {
   return sdkPromise(
     () =>
-      sdkRequest<ExternalStorageResponse>({
+      sdkRequest<ExternalStorageCreateResource>({
         method: "POST",
         path: `/organization/external_storage`,
         operationId: "createExternalStorage",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "404": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -164,17 +157,17 @@ export function createExternalStorage(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkExternalStorageResponse),
-              "ExternalStorageResponse",
-            ) as ExternalStorageResponse,
+              checkResponse(response.data, checkExternalStorageCreateResource),
+              "ExternalStorageCreateResource",
+            ) as ExternalStorageCreateResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -201,22 +194,22 @@ export function retrieveExternalStorage(
         method: "GET",
         path: `/organization/external_storage/${encodePathSegment(externalStorageId, "external_storage_id")}`,
         operationId: "retrieveExternalStorage",
-        errors: { "400": "ErrorResponse", "403": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkExternalStorageResponse),
+              checkResponse(response.data, checkExternalStorageResponse),
               "ExternalStorageResponse",
             ) as ExternalStorageResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -229,9 +222,9 @@ export interface DeleteExternalStorageParams {
 
 /**
  * Deletes a customer-managed external storage configuration. Use `external_storage_id` to identify
- * the configuration to disconnect. Deleting a project's last configuration restores
- * organization-default retention if customer-managed retention was active; cloud storage is
- * unchanged.
+ * the configuration to disconnect. Removing a project's last configuration restores
+ * organization-default retention when customer-managed retention was active; repeating the deletion
+ * completes any interrupted retention update, and cloud storage is unchanged.
  *
  * Disconnect a customer-managed external storage configuration. Removing the project's last
  * configuration restores organization-default retention if customer-managed retention was active.
@@ -248,15 +241,17 @@ export function deleteExternalStorage(
         method: "DELETE",
         path: `/organization/external_storage/${encodePathSegment(externalStorageId, "external_storage_id")}`,
         operationId: "deleteExternalStorage",
-        errors: { "400": "ErrorResponse", "403": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkExternalStorageDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkExternalStorageDeletedResource),
+        ),
+        response.data,
       ),
   );
 }
@@ -269,8 +264,8 @@ export interface ValidateExternalStorageParams {
 
 /**
  * Validates a customer-managed external storage configuration. Use `external_storage_id` to select
- * the configuration whose provider setup you want to validate. The response returns the
- * configuration and its status.
+ * the configuration to validate. The response returns the configuration with its current status so
+ * you can inspect the validation result.
  *
  * Validate one customer-managed external storage configuration.
  */
@@ -285,27 +280,22 @@ export function validateExternalStorage(
         method: "POST",
         path: `/organization/external_storage/${encodePathSegment(externalStorageId, "external_storage_id")}/validate`,
         operationId: "validateExternalStorage",
-        errors: {
-          "400": "ErrorResponse",
-          "403": "ErrorResponse",
-          "404": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkExternalStorageResponse),
+              checkResponse(response.data, checkExternalStorageResponse),
               "ExternalStorageResponse",
             ) as ExternalStorageResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -315,8 +305,8 @@ export class ExternalStorageNamespace {
 
   /**
    * Lists the organization's customer-managed external storage configurations. Use `project_id` to
-   * scope the results to a project, and `after` and `limit` to navigate the list. Set `order` to
-   * control the sort direction.
+   * filter by project, `after` to continue from a configuration ID, and `order` and `limit` to
+   * control the results.
    *
    * List the organization's customer-managed external storage configurations.
    */
@@ -333,9 +323,9 @@ export class ExternalStorageNamespace {
     return listExternalStoragePages(this._config, params, requestOptions);
   }
   /**
-   * Creates a customer-managed external storage configuration for a project. Supply `project_id` and
-   * a `provider` object containing the configuration fields required by the selected storage
-   * provider. The response includes the configuration's identifier, geography, and status.
+   * Creates a customer-managed external storage configuration for an organization. Supply
+   * `project_id` and a `provider` configuration containing the required provider-specific settings.
+   * The configuration response includes its ID, provider details, geography, and status.
    *
    * Register one customer-managed external storage configuration.
    */
@@ -358,9 +348,9 @@ export class ExternalStorageNamespace {
   }
   /**
    * Deletes a customer-managed external storage configuration. Use `external_storage_id` to identify
-   * the configuration to disconnect. Deleting a project's last configuration restores
-   * organization-default retention if customer-managed retention was active; cloud storage is
-   * unchanged.
+   * the configuration to disconnect. Removing a project's last configuration restores
+   * organization-default retention when customer-managed retention was active; repeating the deletion
+   * completes any interrupted retention update, and cloud storage is unchanged.
    *
    * Disconnect a customer-managed external storage configuration. Removing the project's last
    * configuration restores organization-default retention if customer-managed retention was active.
@@ -374,8 +364,8 @@ export class ExternalStorageNamespace {
   }
   /**
    * Validates a customer-managed external storage configuration. Use `external_storage_id` to select
-   * the configuration whose provider setup you want to validate. The response returns the
-   * configuration and its status.
+   * the configuration to validate. The response returns the configuration with its current status so
+   * you can inspect the validation result.
    *
    * Validate one customer-managed external storage configuration.
    */

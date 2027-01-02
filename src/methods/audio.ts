@@ -32,18 +32,25 @@ import {
   listVoiceConsentsPages,
   updateVoiceConsent,
 } from "./audio/voiceConsents";
-import { createVoice } from "./audio/voices";
-import { CreateVoiceRequest } from "../types/audio";
+import type { CreateVoiceParams, DeleteVoiceParams } from "./audio/voices";
+import { createVoice, deleteVoice } from "./audio/voices";
 
 export class AudioNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Generates audio from text using a selected text-to-speech model and voice. Provide `model`,
-   * `input`, and `voice`, then choose an output format or streaming mode as needed. The response
-   * contains audio data or streamed audio events.
+   * Generates audio from input text using a selected voice and speech model. Provide `model`,
+   * `input`, and `voice`, then choose an output format or streaming mode if needed. The listed Speech
+   * API models are scheduled to shut down on January 6, 2027; use the Realtime API for new
+   * integrations.
    *
    * Generates audio from the input text. Returns the audio file content, or a stream of audio events.
+   * The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, `gpt-4o-mini-tts-2025-03-20`, and
+   * `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.
+   * These examples use the existing Speech API; for new integrations, migrate to
+   * `gpt-realtime-2.1-mini` through the [Realtime
+   * API](https://developers.openai.com/api/docs/guides/realtime). See the [deprecation
+   * schedule](https://developers.openai.com/api/docs/deprecations) for migration details.
    */
   createSpeech(
     params: CreateSpeechParams,
@@ -52,11 +59,18 @@ export class AudioNamespace {
     return createSpeech(this._config, params, requestOptions);
   }
   /**
-   * Generates audio from text using a selected text-to-speech model and voice. Provide `model`,
-   * `input`, and `voice`, then choose an output format or streaming mode as needed. The response
-   * contains audio data or streamed audio events.
+   * Generates audio from input text using a selected voice and speech model. Provide `model`,
+   * `input`, and `voice`, then choose an output format or streaming mode if needed. The listed Speech
+   * API models are scheduled to shut down on January 6, 2027; use the Realtime API for new
+   * integrations.
    *
    * Generates audio from the input text. Returns the audio file content, or a stream of audio events.
+   * The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, `gpt-4o-mini-tts-2025-03-20`, and
+   * `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.
+   * These examples use the existing Speech API; for new integrations, migrate to
+   * `gpt-realtime-2.1-mini` through the [Realtime
+   * API](https://developers.openai.com/api/docs/guides/realtime). See the [deprecation
+   * schedule](https://developers.openai.com/api/docs/deprecations) for migration details.
    */
   createSpeechStream(
     params: CreateSpeechStreamParams,
@@ -65,14 +79,17 @@ export class AudioNamespace {
     return createSpeechStream(this._config, params, requestOptions);
   }
   /**
-   * Transcribes an audio file and returns the transcript in a selected format or as a stream of
-   * transcript events. Provide the audio `file` and `model`, then use options such as `language`,
-   * `prompt`, or `timestamp_granularities` to guide or shape the output. Use multipart form data and
-   * include enough file metadata for the audio format to be identified.
+   * Transcribes an audio file into text in the input language. Provide the audio `file` and
+   * transcription `model`, then select a response format and optional language, speaker, or timestamp
+   * settings. Use `gpt-transcribe` for file transcription; the legacy models used for diarization and
+   * timestamp examples are scheduled to shut down on February 26, 2027.
    *
-   * Transcribes audio into the input language. Returns a transcription object in `json`,
-   * `diarized_json`, or `verbose_json` format, plain text in `text`, `srt`, or `vtt` format, or a
-   * stream of transcript events. Supported formats depend on the model.
+   * Transcribes audio into the input language. Use `gpt-transcribe` for files. The legacy models used
+   * for diarization and timestamp examples are scheduled to [shut down on February 26,
+   * 2027](https://developers.openai.com/api/docs/deprecations). These formats require the indicated
+   * legacy models. Returns a transcription object in `json`, `diarized_json`, or `verbose_json`
+   * format, plain text in `text`, `srt`, or `vtt` format, or a stream of transcript events. Supported
+   * formats depend on the model.
    */
   createTranscription(
     params: CreateTranscriptionParams,
@@ -81,14 +98,17 @@ export class AudioNamespace {
     return createTranscription(this._config, params, requestOptions);
   }
   /**
-   * Transcribes an audio file and returns the transcript in a selected format or as a stream of
-   * transcript events. Provide the audio `file` and `model`, then use options such as `language`,
-   * `prompt`, or `timestamp_granularities` to guide or shape the output. Use multipart form data and
-   * include enough file metadata for the audio format to be identified.
+   * Transcribes an audio file into text in the input language. Provide the audio `file` and
+   * transcription `model`, then select a response format and optional language, speaker, or timestamp
+   * settings. Use `gpt-transcribe` for file transcription; the legacy models used for diarization and
+   * timestamp examples are scheduled to shut down on February 26, 2027.
    *
-   * Transcribes audio into the input language. Returns a transcription object in `json`,
-   * `diarized_json`, or `verbose_json` format, plain text in `text`, `srt`, or `vtt` format, or a
-   * stream of transcript events. Supported formats depend on the model.
+   * Transcribes audio into the input language. Use `gpt-transcribe` for files. The legacy models used
+   * for diarization and timestamp examples are scheduled to [shut down on February 26,
+   * 2027](https://developers.openai.com/api/docs/deprecations). These formats require the indicated
+   * legacy models. Returns a transcription object in `json`, `diarized_json`, or `verbose_json`
+   * format, plain text in `text`, `srt`, or `vtt` format, or a stream of transcript events. Supported
+   * formats depend on the model.
    */
   createTranscriptionStream(
     params: CreateTranscriptionStreamParams,
@@ -97,11 +117,19 @@ export class AudioNamespace {
     return createTranscriptionStream(this._config, params, requestOptions);
   }
   /**
-   * Translates an audio file into English and returns the result in a selected format. Provide the
-   * `file` and `model`, then optionally use `prompt` to guide the translation style. Send the file as
-   * multipart form data with metadata that lets the service identify its audio format.
+   * Translates an audio file into English using the legacy translation model. Provide the `file` and
+   * set `model` to `whisper-1`; you can also choose an output format and add an English prompt. This
+   * operation is closing down and will be removed on February 26, 2027; use
+   * `/v1/realtime/translations` with `gpt-realtime-translate` for streaming translation.
    *
-   * Translates audio into English.
+   * Translates audio into English. This endpoint supports only `whisper-1`. The endpoint and model
+   * are deprecated and scheduled to shut down on February 26, 2027. Migrate to
+   * `/v1/realtime/translations` with `gpt-realtime-translate` for streaming translation. This
+   * requires a separate integration. See the [deprecation
+   * schedule](https://developers.openai.com/api/docs/deprecations) for details.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createTranslation(
     params: CreateTranslationParams,
@@ -110,10 +138,9 @@ export class AudioNamespace {
     return createTranslation(this._config, params, requestOptions);
   }
   /**
-   * Creates a voice consent recording by uploading its audio file with a label and language tag.
-   * Provide `name`, `recording`, and `language`, and send the recording as multipart form data in a
-   * supported audio format. The response includes the new recording's identifier and creation
-   * timestamp.
+   * Creates a voice consent recording by uploading an audio file and its consent phrase details.
+   * Provide `name`, `recording`, and `language` as multipart form data; the recording must be no
+   * larger than 10 MiB and use a supported audio MIME type.
    *
    * Upload a voice consent recording.
    */
@@ -124,9 +151,7 @@ export class AudioNamespace {
     return createVoiceConsent(this._config, params, requestOptions);
   }
   /**
-   * Lists voice consent recordings used to authorize creation of custom voices. Use the `after`
-   * cursor to continue from a previous page and `limit` to control the number of records returned.
-   * The response includes pagination cursors and indicates whether more records are available.
+   * Lists voice consent recordings used to authorize creation of custom voices. Use `after` to continue from a cursor and `limit` to control the number of recordings returned.
    *
    * Returns a list of voice consent recordings.
    */
@@ -143,7 +168,7 @@ export class AudioNamespace {
     return listVoiceConsentsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a voice consent recording by its identifier. Use `consent_id` to select the recording whose metadata you need.
+   * Retrieves a voice consent recording used to authorize creation of a custom voice. Use `consent_id` to identify the recording whose metadata you need.
    *
    * Retrieves a voice consent recording.
    */
@@ -154,7 +179,7 @@ export class AudioNamespace {
     return getVoiceConsent(this._config, params, requestOptions);
   }
   /**
-   * Updates the metadata for a voice consent recording. Supply the required `name` field to change its label; this operation does not update the recording itself.
+   * Updates the metadata label of a voice consent recording. Supply the new `name` in the request body; the recording itself is not replaced.
    *
    * Updates a voice consent recording (metadata only).
    */
@@ -165,7 +190,8 @@ export class AudioNamespace {
     return updateVoiceConsent(this._config, params, requestOptions);
   }
   /**
-   * Deletes a voice consent recording. Use `consent_id` to identify the recording to remove.
+   * Deletes a voice consent recording used to authorize creation of a custom voice. Use `consent_id`
+   * to identify the recording to remove. The response confirms whether the recording was deleted.
    *
    * Deletes a voice consent recording.
    */
@@ -176,21 +202,40 @@ export class AudioNamespace {
     return deleteVoiceConsent(this._config, params, requestOptions);
   }
   /**
-   * Creates a custom voice for audio output from an audio sample and a previously uploaded consent
-   * recording. Send `name`, `audio_sample`, and `consent` as multipart form data; `type` defaults to
-   * `audio_sample` when omitted. Custom voices are limited to eligible customers.
+   * Creates a custom voice from a text prompt or from a consent recording and an audio sample. Choose
+   * `type: "prompt"` for prompt-based creation or `type: "audio_sample"` to provide an audio file and
+   * consent recording ID; the latter type defaults to `audio_sample` when omitted. Prompt-created
+   * voices are supported only in Live, and the response does not include preview audio.
    *
-   * Create a custom voice you can use for audio output (for example, in Text-to-Speech and the
-   * Realtime API). This requires an audio sample and a previously uploaded consent recording. Send
-   * `name`, `audio_sample`, and the `consent` recording ID as multipart form data. The optional
-   * `type` defaults to `audio_sample`. Returns the saved voice's metadata. See the [custom voices
-   * guide](https://developers.openai.com/api/docs/guides/text-to-speech#custom-voices) for
-   * requirements and best practices. Custom voices are limited to eligible customers.
+   * Creates a voice from a text prompt or from a consent recording and an audio sample. For
+   * prompt-based creation, send `type: "prompt"` with a `name` and `prompt` as JSON or multipart form
+   * data. For creation from an audio sample, send `type: "audio_sample"` with a `name`,
+   * `audio_sample`, and `consent` recording ID as multipart form data. The type defaults to
+   * `audio_sample` when omitted. Returns the saved voice's metadata. Voices created from text prompts
+   * are supported only in Live, not in Realtime or the speech endpoint. The response does not include
+   * preview audio.
    */
   createVoice(
-    body: CreateVoiceRequest,
+    params: CreateVoiceParams,
     requestOptions?: RequestOptions,
   ): ReturnType<typeof createVoice> {
-    return createVoice(this._config, body, requestOptions);
+    return createVoice(this._config, params, requestOptions);
+  }
+  /**
+   * Deletes a voice created from a text prompt or an audio sample. Use `voice_id` to identify the
+   * voice, and ensure you have voice write permission and access to its project. Deleting a voice
+   * does not delete its consent recording; deleting an already deleted voice returns a 404.
+   *
+   * Deletes a voice created from a text prompt or an audio sample. Requires voice write permission
+   * and access to the voice's project. Access to voices created from recordings is limited to
+   * eligible customers. See the [custom voices
+   * guide](https://developers.openai.com/api/docs/guides/custom-voices). Deleting a voice does not
+   * delete its consent recording. Deleting an already deleted voice returns a 404 error.
+   */
+  deleteVoice(
+    params: DeleteVoiceParams,
+    requestOptions?: RequestOptions,
+  ): ReturnType<typeof deleteVoice> {
+    return deleteVoice(this._config, params, requestOptions);
   }
 }

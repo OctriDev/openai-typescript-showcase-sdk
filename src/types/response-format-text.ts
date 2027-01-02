@@ -9,7 +9,7 @@ export interface ResponseFormatTextGrammar {
   /**
    * The type of response format being defined. Always `grammar`.
    */
-  type: "grammar" | (string & {});
+  type: "grammar";
   /**
    * The custom grammar for the model to follow.
    */
@@ -25,6 +25,6 @@ export interface ResponseFormatTextPython {
   /**
    * The type of response format being defined. Always `python`.
    */
-  type: "python" | (string & {});
+  type: "python";
   [key: string]: any;
 }

@@ -3,7 +3,7 @@
 
 import type { AssistantObject } from "./assistants-assistant";
 
-import type { MessageObject } from "./assistants-message-object";
+import type { MessageObject } from "./assistants-message-shared";
 
 import type { RunObject } from "./assistants-run-shared";
 
@@ -13,41 +13,26 @@ import { type ResponseCheck, checkItems, requireFields } from "../response-check
 
 import { checkAssistantObject } from "./assistants-assistant";
 
-import { checkMessageObject } from "./assistants-message-object";
+import { checkMessageObject } from "./assistants-message-shared";
 
 import { checkRunObject } from "./assistants-run-shared";
 
 import { checkRunStepObject } from "./assistants-run-step-details-tool-calls-code-object";
 
-/**
- * Typed representation of the `ListAssistantsResponse` API schema.
- */
 export interface ListAssistantsResponse {
   /**
-   * Required `string` value serialized in the `object` wire field.
-   *
    * @example "list"
    */
   object: string;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: AssistantObject[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "asst_abc123"
    */
   firstId: string;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "asst_abc456"
    */
   lastId: string;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -58,35 +43,20 @@ export const checkListAssistantsResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkAssistantObject);
 };
 
-/**
- * Typed representation of the `ListMessagesResponse` API schema.
- */
 export interface ListMessagesResponse {
   /**
-   * Required `string` value serialized in the `object` wire field.
-   *
    * @example "list"
    */
   object: string;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: MessageObject[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "msg_abc123"
    */
   firstId: string;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "msg_abc123"
    */
   lastId: string;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -97,35 +67,20 @@ export const checkListMessagesResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkMessageObject);
 };
 
-/**
- * Typed representation of the `ListRunsResponse` API schema.
- */
 export interface ListRunsResponse {
   /**
-   * Required `string` value serialized in the `object` wire field.
-   *
    * @example "list"
    */
   object: string;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: RunObject[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "run_abc123"
    */
   firstId: string;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "run_abc456"
    */
   lastId: string;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -136,35 +91,20 @@ export const checkListRunsResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkRunObject);
 };
 
-/**
- * Typed representation of the `ListRunStepsResponse` API schema.
- */
 export interface ListRunStepsResponse {
   /**
-   * Required `string` value serialized in the `object` wire field.
-   *
    * @example "list"
    */
   object: string;
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: RunStepObject[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "step_abc123"
    */
   firstId: string;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "step_abc456"
    */
   lastId: string;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }

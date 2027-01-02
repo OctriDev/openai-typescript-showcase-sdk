@@ -24,7 +24,11 @@ import type { LiveFunctionToolChoiceParam, LiveFunctionToolInputParam } from "./
 
 import type { LiveHostedShellToolInputParam } from "./live-live-hosted";
 
-import type { LiveMCPToolChoiceParam, LiveMCPToolInputParam } from "./live-live-mcptool";
+import type {
+  LiveMCPToolChoiceParam,
+  LiveMCPToolInputParam,
+  LiveMCPToolInputParamRequest,
+} from "./live-live-mcptool";
 
 import type {
   LiveSpecificApplyPatchParam,
@@ -48,6 +52,14 @@ import type { LiveWebSearchToolInputParam } from "./live-live-web";
  */
 export interface LiveResponsesDelegationParam {
   /**
+   * Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation.
+   * The model may still speak before this delay. Any commentary or thinking appended to the session
+   * cancels all pending acknowledgements, including those for other delegations. Defaults to 400
+   * for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session
+   * update preserves the current value. Updates apply to subsequent delegations.
+   */
+  acknowledgementDelayMs?: number;
+  /**
    * The delegation owner. Always `responses` for tasks handled by the Responses API.
    */
   type: "responses";
@@ -59,6 +71,29 @@ export interface LiveResponsesDelegationParam {
 }
 
 /**
+ * Delegate tasks to a Responses model managed by the Live session.
+ */
+export interface LiveResponsesDelegationParamRequest {
+  /**
+   * Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation.
+   * The model may still speak before this delay. Any commentary or thinking appended to the session
+   * cancels all pending acknowledgements, including those for other delegations. Defaults to 400
+   * for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session
+   * update preserves the current value. Updates apply to subsequent delegations.
+   */
+  acknowledgementDelayMs?: number;
+  /**
+   * The delegation owner. Always `responses` for tasks handled by the Responses API.
+   */
+  type: "responses";
+  /**
+   * Backend model, prompt, and tools used when the Live session delegates a task to Responses.
+   */
+  responses: LiveResponsesDelegationSettingsInputParamRequest;
+  [key: string]: any;
+}
+
+/**
  * Model, prompt, and tool settings for tasks delegated by the Live session to a Responses backend.
  */
 export interface LiveResponsesDelegationSettingsInputParam {
@@ -66,25 +101,10 @@ export interface LiveResponsesDelegationSettingsInputParam {
    * The model used for server-owned Responses delegations.
    */
   model: string;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
   instructions?: string | null;
-  /**
-   * Optional API value serialized in the `max_output_tokens` wire field.
-   */
   maxOutputTokens?: number | null;
-  /**
-   * Optional API value serialized in the `service_tier` wire field.
-   */
   serviceTier?: LiveResponsesServiceTier | null;
-  /**
-   * Optional API value serialized in the `reasoning` wire field.
-   */
   reasoning?: LiveDelegationReasoningInputParam | null;
-  /**
-   * Optional API value serialized in the `text` wire field.
-   */
   text?: LiveDelegationTextInputParam | null;
   /**
    * Tools available to the Responses backend while it handles tasks delegated by the Live model.
@@ -94,10 +114,44 @@ export interface LiveResponsesDelegationSettingsInputParam {
    * Controls which tool the Responses backend uses when handling a task delegated by the Live model.
    */
   toolChoice?: LiveResponsesDelegationSettingsInputParamToolChoice;
-  /**
-   * Optional `boolean` value serialized in the `parallel_tool_calls` wire field.
-   */
   parallelToolCalls?: boolean | null;
+  /**
+   * Whether to include audio from the most recent user turn alongside the transcript in each
+   * delegated request. Requires a Responses model that supports audio input. Set only at session
+   * creation. Defaults to false.
+   */
+  includeInputAudio?: boolean;
+  [key: string]: any;
+}
+
+/**
+ * Backend model, prompt, and tools used when the Live session delegates a task to Responses.
+ */
+export interface LiveResponsesDelegationSettingsInputParamRequest {
+  /**
+   * The model used for server-owned Responses delegations.
+   */
+  model: string;
+  instructions?: string | null;
+  maxOutputTokens?: number | null;
+  serviceTier?: LiveResponsesServiceTier | null;
+  reasoning?: LiveDelegationReasoningInputParam | null;
+  text?: LiveDelegationTextInputParam | null;
+  /**
+   * Tools available to the Responses backend while it handles tasks delegated by the Live model.
+   */
+  tools?: LiveResponsesDelegationSettingsInputParamToolsItemRequest[];
+  /**
+   * Controls which tool the Responses backend uses when handling a task delegated by the Live model.
+   */
+  toolChoice?: LiveResponsesDelegationSettingsInputParamToolChoice;
+  parallelToolCalls?: boolean | null;
+  /**
+   * Whether to include audio from the most recent user turn alongside the transcript in each
+   * delegated request. Requires a Responses model that supports audio input. Set only at session
+   * creation. Defaults to false.
+   */
+  includeInputAudio?: boolean;
   [key: string]: any;
 }
 
@@ -142,6 +196,30 @@ export type LiveResponsesDelegationSettingsInputParamToolsItem =
   | UnknownLiveResponsesDelegationSettingsInputParamToolsItem;
 
 /**
+ * A `LiveResponsesDelegationSettingsInputParamToolsItemRequest` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownLiveResponsesDelegationSettingsInputParamToolsItemRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type LiveResponsesDelegationSettingsInputParamToolsItemRequest =
+  | LiveFunctionToolInputParam
+  | LiveWebSearchToolInputParam
+  | LiveFileSearchToolInputParam
+  | LiveCodeInterpreterToolInputParam
+  | LiveHostedShellToolInputParam
+  | LiveImageGenerationToolInputParam
+  | LiveMCPToolInputParamRequest
+  | LiveCustomToolInputParam
+  | LiveNamespaceToolInputParam
+  | LiveToolSearchToolInputParam
+  | LiveProgrammaticToolInputParam
+  | LiveComputerToolInputParam
+  | LiveApplyPatchToolInputParam
+  | UnknownLiveResponsesDelegationSettingsInputParamToolsItemRequest;
+
+/**
  * Updates to the Responses backend of an existing Live session. Omitted settings retain their current values.
  */
 export interface LiveResponsesDelegationSettingsUpdateInputParam {
@@ -149,25 +227,10 @@ export interface LiveResponsesDelegationSettingsUpdateInputParam {
    * The Responses backend model to use for subsequent delegated requests. Omit to keep the current backend model.
    */
   model?: string;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
   instructions?: string | null;
-  /**
-   * Optional API value serialized in the `max_output_tokens` wire field.
-   */
   maxOutputTokens?: number | null;
-  /**
-   * Optional API value serialized in the `service_tier` wire field.
-   */
   serviceTier?: LiveResponsesServiceTier | null;
-  /**
-   * Optional API value serialized in the `reasoning` wire field.
-   */
   reasoning?: LiveDelegationReasoningInputParam | null;
-  /**
-   * Optional API value serialized in the `text` wire field.
-   */
   text?: LiveDelegationTextInputParam | null;
   /**
    * Tools available to the Responses backend while it handles tasks delegated by the Live model.
@@ -177,9 +240,31 @@ export interface LiveResponsesDelegationSettingsUpdateInputParam {
    * Controls which tool the Responses backend uses when handling a task delegated by the Live model.
    */
   toolChoice?: LiveResponsesDelegationSettingsUpdateInputParamToolChoice;
+  parallelToolCalls?: boolean | null;
+  [key: string]: any;
+}
+
+/**
+ * Responses backend settings to update. Omitted settings keep their existing values.
+ */
+export interface LiveResponsesDelegationSettingsUpdateInputParamRequest {
   /**
-   * Optional `boolean` value serialized in the `parallel_tool_calls` wire field.
+   * The Responses backend model to use for subsequent delegated requests. Omit to keep the current backend model.
    */
+  model?: string;
+  instructions?: string | null;
+  maxOutputTokens?: number | null;
+  serviceTier?: LiveResponsesServiceTier | null;
+  reasoning?: LiveDelegationReasoningInputParam | null;
+  text?: LiveDelegationTextInputParam | null;
+  /**
+   * Tools available to the Responses backend while it handles tasks delegated by the Live model.
+   */
+  tools?: LiveResponsesDelegationSettingsUpdateInputParamToolsItemRequest[];
+  /**
+   * Controls which tool the Responses backend uses when handling a task delegated by the Live model.
+   */
+  toolChoice?: LiveResponsesDelegationSettingsUpdateInputParamToolChoice;
   parallelToolCalls?: boolean | null;
   [key: string]: any;
 }
@@ -225,9 +310,41 @@ export type LiveResponsesDelegationSettingsUpdateInputParamToolsItem =
   | UnknownLiveResponsesDelegationSettingsUpdateInputParamToolsItem;
 
 /**
+ * A `LiveResponsesDelegationSettingsUpdateInputParamToolsItemRequest` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownLiveResponsesDelegationSettingsUpdateInputParamToolsItemRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type LiveResponsesDelegationSettingsUpdateInputParamToolsItemRequest =
+  | LiveFunctionToolInputParam
+  | LiveWebSearchToolInputParam
+  | LiveFileSearchToolInputParam
+  | LiveCodeInterpreterToolInputParam
+  | LiveHostedShellToolInputParam
+  | LiveImageGenerationToolInputParam
+  | LiveMCPToolInputParamRequest
+  | LiveCustomToolInputParam
+  | LiveNamespaceToolInputParam
+  | LiveToolSearchToolInputParam
+  | LiveProgrammaticToolInputParam
+  | LiveComputerToolInputParam
+  | LiveApplyPatchToolInputParam
+  | UnknownLiveResponsesDelegationSettingsUpdateInputParamToolsItemRequest;
+
+/**
  * Update the Responses backend for an existing Live session without changing delegation ownership.
  */
 export interface LiveResponsesDelegationUpdateParam {
+  /**
+   * Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation.
+   * The model may still speak before this delay. Any commentary or thinking appended to the session
+   * cancels all pending acknowledgements, including those for other delegations. Defaults to 400
+   * for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session
+   * update preserves the current value. Updates apply to subsequent delegations.
+   */
+  acknowledgementDelayMs?: number;
   /**
    * The delegation owner. Always `responses` for tasks handled by the Responses API.
    */
@@ -236,6 +353,29 @@ export interface LiveResponsesDelegationUpdateParam {
    * Responses backend settings to update. Omitted settings keep their existing values.
    */
   responses?: LiveResponsesDelegationSettingsUpdateInputParam;
+  [key: string]: any;
+}
+
+/**
+ * Update the Responses backend for an existing Live session without changing delegation ownership.
+ */
+export interface LiveResponsesDelegationUpdateParamRequest {
+  /**
+   * Milliseconds to wait before requesting an automatic spoken acknowledgement for a delegation.
+   * The model may still speak before this delay. Any commentary or thinking appended to the session
+   * cancels all pending acknowledgements, including those for other delegations. Defaults to 400
+   * for Decisions sessions and 0 (request immediately) for other sessions. Omission in a session
+   * update preserves the current value. Updates apply to subsequent delegations.
+   */
+  acknowledgementDelayMs?: number;
+  /**
+   * The delegation owner. Always `responses` for tasks handled by the Responses API.
+   */
+  type: "responses";
+  /**
+   * Responses backend settings to update. Omitted settings keep their existing values.
+   */
+  responses?: LiveResponsesDelegationSettingsUpdateInputParamRequest;
   [key: string]: any;
 }
 

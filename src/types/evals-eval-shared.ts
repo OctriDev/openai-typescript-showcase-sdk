@@ -5,7 +5,7 @@ import type {
   CreateEvalCompletionsRunDataSource,
   CreateEvalJsonlRunDataSource,
   CreateEvalResponsesRunDataSource,
-} from "./evals-create";
+} from "./evals-create-shared";
 
 import type {
   EvalStoredCompletionsDataSourceConfig,
@@ -20,7 +20,7 @@ import type {
   GraderTextSimilarity,
 } from "./shared-grader";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import type { ReasoningEffort } from "./shared-reasoning";
 
@@ -39,7 +39,7 @@ import {
   checkCreateEvalCompletionsRunDataSource,
   checkCreateEvalJsonlRunDataSource,
   checkCreateEvalResponsesRunDataSource,
-} from "./evals-create";
+} from "./evals-create-shared";
 
 import {
   checkEvalStoredCompletionsDataSourceConfig,
@@ -60,13 +60,13 @@ import {
  * Like:
  *  - Improve the quality of my chatbot
  *  - See how well my chatbot handles customer support
- *  - Check if o4-mini is better at my usecase than gpt-6-astra
+ *  - Compare how different models perform on the same task
  */
 export interface Eval {
   /**
    * The object type.
    */
-  object: "eval" | (string & {});
+  object: "eval";
   /**
    * Unique identifier for the evaluation.
    */
@@ -92,7 +92,7 @@ export interface Eval {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -178,7 +178,6 @@ export interface EvalCustomDataSourceConfig {
 /** Checks a {@link EvalCustomDataSourceConfig} as the API sent it. */
 export const checkEvalCustomDataSourceConfig: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "schema"]);
-  checkEnum(value, path, "type", ["custom"]);
 };
 
 /**
@@ -263,7 +262,7 @@ export const checkEvalGraderTextSimilarity: ResponseCheck = (value, path) => {
 };
 
 /**
- * Typed representation of the `EvalJsonlFileContentSource` API schema.
+ * EvalJsonlFileContentSource
  */
 export interface EvalJsonlFileContentSource {
   /**
@@ -274,13 +273,7 @@ export interface EvalJsonlFileContentSource {
    * The content of the jsonl file.
    */
   content: {
-    /**
-     * Required object value serialized in the `item` wire field.
-     */
     item: { [key: string]: unknown };
-    /**
-     * Optional object value serialized in the `sample` wire field.
-     */
     sample?: { [key: string]: unknown };
     [key: string]: any;
   }[];
@@ -290,14 +283,13 @@ export interface EvalJsonlFileContentSource {
 /** Checks a {@link EvalJsonlFileContentSource} as the API sent it. */
 export const checkEvalJsonlFileContentSource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "content"]);
-  checkEnum(value, path, "type", ["file_content"]);
   checkItems(value, path, "content", (value, path) => {
     requireFields(value, path, ["item"]);
   });
 };
 
 /**
- * Typed representation of the `EvalJsonlFileIdSource` API schema.
+ * EvalJsonlFileIdSource
  */
 export interface EvalJsonlFileIdSource {
   /**
@@ -314,7 +306,6 @@ export interface EvalJsonlFileIdSource {
 /** Checks a {@link EvalJsonlFileIdSource} as the API sent it. */
 export const checkEvalJsonlFileIdSource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id"]);
-  checkEnum(value, path, "type", ["file_id"]);
 };
 
 /**
@@ -331,7 +322,7 @@ export interface EvalLogsDataSourceConfig {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -348,7 +339,6 @@ export interface EvalLogsDataSourceConfig {
 /** Checks a {@link EvalLogsDataSourceConfig} as the API sent it. */
 export const checkEvalLogsDataSourceConfig: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "schema"]);
-  checkEnum(value, path, "type", ["logs"]);
 };
 
 /**
@@ -359,37 +349,13 @@ export interface EvalResponsesSource {
    * The type of run data source. Always `responses`.
    */
   type: "responses";
-  /**
-   * Optional object value serialized in the `metadata` wire field.
-   */
   metadata?: { [key: string]: unknown } | null;
-  /**
-   * Optional `string` value serialized in the `model` wire field.
-   */
   model?: string | null;
-  /**
-   * Optional `string` value serialized in the `instructions_search` wire field.
-   */
   instructionsSearch?: string | null;
-  /**
-   * Optional API value serialized in the `created_after` wire field.
-   */
   createdAfter?: number | null;
-  /**
-   * Optional API value serialized in the `created_before` wire field.
-   */
   createdBefore?: number | null;
-  /**
-   * Optional API value serialized in the `reasoning_effort` wire field.
-   */
   reasoningEffort?: ReasoningEffort | null;
-  /**
-   * Optional `number` value serialized in the `temperature` wire field.
-   */
   temperature?: number | null;
-  /**
-   * Optional `number` value serialized in the `top_p` wire field.
-   */
   topP?: number | null;
   /**
    * List of user identifiers. This is a query parameter used to select responses.
@@ -415,7 +381,7 @@ export interface EvalRun {
   /**
    * The type of the object. Always "eval.run".
    */
-  object: "eval.run" | (string & {});
+  object: "eval.run";
   /**
    * Unique identifier for the evaluation run.
    */
@@ -525,15 +491,12 @@ export interface EvalRun {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata: Metadata | null;
-  /**
-   * Required API value serialized in the `error` wire field.
-   */
   error: EvalApiError | null;
   [key: string]: any;
 }

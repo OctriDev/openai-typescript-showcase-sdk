@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -27,6 +28,43 @@ import {
   deleteChatCompletion,
   getChatCompletionMessages,
 } from "../../dist/methods/chat.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_tools",
+  "file_data",
+  "file_id",
+  "frequency_penalty",
+  "function_call",
+  "image_url",
+  "include_obfuscation",
+  "include_usage",
+  "input_audio",
+  "json_schema",
+  "logit_bias",
+  "max_completion_tokens",
+  "max_tokens",
+  "parallel_tool_calls",
+  "presence_penalty",
+  "prompt_cache_breakpoint",
+  "prompt_cache_key",
+  "prompt_cache_options",
+  "prompt_cache_retention",
+  "reasoning_effort",
+  "response_format",
+  "safety_identifier",
+  "search_context_size",
+  "service_tier",
+  "stream_options",
+  "tool_call_id",
+  "tool_calls",
+  "tool_choice",
+  "top_logprobs",
+  "top_p",
+  "user_location",
+  "web_search_options",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -57,14 +95,18 @@ const CALL = {
     endpoint: "POST /chat/completions",
     mediaType: "application/json",
     renamedKeys: ["service_tier", "system_fingerprint"],
-    invoke: (bag) => createChatCompletion(config, bag.__body),
+    invoke: (bag) =>
+      createChatCompletion(config, inSdkNames(bag.__body, "CreateChatCompletionRequest")),
   },
   createChatCompletionStream: {
     route: "createChatCompletion",
     endpoint: "POST /chat/completions",
     mediaType: "application/json",
     renamedKeys: ["service_tier", "system_fingerprint"],
-    invoke: (bag) => createChatCompletionStream(config, { body: bag.__body }),
+    invoke: (bag) =>
+      createChatCompletionStream(config, {
+        ...inSdkNames(bag.__body, "CreateChatCompletionRequest"),
+      }),
   },
   getChatCompletion: {
     route: "getChatCompletion",
@@ -107,7 +149,9 @@ const CALL = {
 
 test("chat methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -213,7 +257,7 @@ test("chat methods reach the mock server and decode its responses", async (t) =>
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -224,7 +268,7 @@ test("chat methods reach the mock server and decode its responses", async (t) =>
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

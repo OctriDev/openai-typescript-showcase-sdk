@@ -5,9 +5,13 @@ import type { NoiseReductionType } from "./realtime";
 
 import type { AudioTranscription, AudioTranscriptionResponse } from "./realtime-audio";
 
-import type { RealtimeAudioFormats, RealtimeTurnDetection } from "./realtime-realtime";
+import type {
+  RealtimeAudioFormats,
+  RealtimeNoiseReductionStrength,
+  RealtimeTurnDetection,
+} from "./realtime-realtime";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkRealtimeAudioFormats } from "./realtime-realtime";
 
@@ -16,9 +20,11 @@ import { checkRealtimeAudioFormats } from "./realtime-realtime";
  */
 export interface RealtimeTranscriptionSessionCreateRequest {
   /**
-   * Configuration for turn detection. Can be set to `null` to turn off. Server VAD means that the
-   * model will detect the start and end of speech based on audio volume and respond at the end of
-   * user speech.
+   * Set `turn_detection` to `null` to disable voice activity detection (VAD).
+   * On a session update, omitting this field preserves the current setting
+   * for models that support VAD. Switching to `gpt-live-transcribe`
+   * disables VAD even when you omit this field.
+   * Server VAD detects when speech starts and stops based on audio volume.
    */
   turnDetection?: {
     /**
@@ -89,22 +95,30 @@ export interface RealtimeTranscriptionSessionCreateRequestGA {
    */
   audio?: {
     /**
-     * Optional object value serialized in the `input` wire field.
+     * @example {
+     *   "format": {
+     *     "type": "audio/pcm",
+     *     "rate": 24000
+     *   },
+     *   "noise_reduction": {
+     *     "type": "near_field"
+     *   },
+     *   "transcription": {
+     *     "model": "gpt-live-transcribe",
+     *     "languages": [
+     *       "en"
+     *     ]
+     *   },
+     *   "turn_detection": null
+     * }
      */
     input?: {
-      /**
-       * Optional API value serialized in the `format` wire field.
-       */
       format?: RealtimeAudioFormats;
       /**
-       * Configuration for input audio transcription, defaults to off and can be set to `null` to
-       * turn off once on. Input audio transcription is not native to the model, since the model
-       * consumes audio directly. Transcription runs asynchronously through [the
-       * /audio/transcriptions
-       * endpoint](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create)
-       * and should be treated as guidance of input audio content rather than precisely what the
-       * model heard. The client can optionally set the language and prompt for transcription, these
-       * offer additional guidance to the transcription service.
+       * Configure [live transcription](https://developers.openai.com/api/docs/guides/realtime-transcription) with
+       * `gpt-live-transcribe`. Use `languages` for expected languages and
+       * `prompt` or `keywords` for context. For transcription after a committed audio turn
+       * over WebSocket, use `gpt-transcribe`.
        */
       transcription?: AudioTranscription;
       /**
@@ -119,10 +133,16 @@ export interface RealtimeTranscriptionSessionCreateRequestGA {
          * microphones.
          */
         type?: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
-      };
+      } | null;
       /**
-       * Configuration for turn detection, ether Server VAD or Semantic VAD. This can be set to `null` to turn off, in which case the client must manually trigger model response.
+       * Configuration for turn detection, either Server VAD or Semantic VAD. This can be set to `null` to turn off, in which case the client must manually trigger model response.
        *
        * Server VAD means that the model will detect the start and end of speech based on audio volume and respond at the end of user speech.
        *
@@ -132,8 +152,8 @@ export interface RealtimeTranscriptionSessionCreateRequestGA {
        * model will score a low probability of turn end and wait longer for the user to continue
        * speaking. This can be useful for more natural conversations, but may have a higher latency.
        *
-       * For `gpt-realtime-whisper` transcription sessions, turn detection must be
-       * set to `null`; VAD is not supported.
+       * For `gpt-live-transcribe` or `gpt-realtime-whisper` transcription sessions, turn detection must be
+       * set to `null`. These models do not support VAD.
        */
       turnDetection?: RealtimeTurnDetection | null;
       [key: string]: any;
@@ -143,7 +163,9 @@ export interface RealtimeTranscriptionSessionCreateRequestGA {
   /**
    * Additional fields to include in server outputs.
    *
-   * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
+   * `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on supported models. Omit this option with `gpt-live-transcribe`.
+   *
+   * @example []
    */
   include?: ("item.input_audio_transcription.logprobs" | (string & {}))[];
   [key: string]: any;
@@ -189,9 +211,8 @@ export interface RealtimeTranscriptionSessionCreateResponse {
    */
   inputAudioTranscription?: AudioTranscriptionResponse;
   /**
-   * Configuration for turn detection. Can be set to `null` to turn off. Server
-   * VAD means that the model will detect the start and end of speech based on
-   * audio volume and respond at the end of user speech.
+   * This field is `null` when voice activity detection (VAD) is disabled.
+   * Server VAD detects when speech starts and stops based on audio volume.
    */
   turnDetection?: {
     /**
@@ -250,20 +271,14 @@ export interface RealtimeTranscriptionSessionCreateResponseGA {
   expiresAt?: number;
   /**
    * Additional fields to include in server outputs.
-   * - `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription.
+   * - `item.input_audio_transcription.logprobs`: Include logprobs for input audio transcription on supported models. Omit this option with `gpt-live-transcribe`.
    */
   include?: ("item.input_audio_transcription.logprobs" | (string & {}))[] | null;
   /**
    * Configuration for input audio for the session.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
-      /**
-       * Optional API value serialized in the `format` wire field.
-       */
       format?: RealtimeAudioFormats;
       /**
        * Configuration of the transcription model.
@@ -279,10 +294,17 @@ export interface RealtimeTranscriptionSessionCreateResponseGA {
          * microphones.
          */
         type?: NoiseReductionType;
+        /**
+         * Input noise suppression strength. Higher values apply more suppression.
+         * Defaults to 1 when noise reduction is first enabled. Omitting strength
+         * from a session update preserves the current strength.
+         */
+        strength?: RealtimeNoiseReductionStrength;
         [key: string]: any;
       } | null;
       /**
-       * Configuration for turn detection. For `gpt-realtime-whisper`, this must be `null`; VAD is not supported.
+       * Turn detection settings. This field is `null` for `gpt-live-transcribe` and
+       * `gpt-realtime-whisper` because these models do not support voice activity detection.
        */
       turnDetection?: {
         /**
@@ -318,7 +340,6 @@ export interface RealtimeTranscriptionSessionCreateResponseGA {
 /** Checks a {@link RealtimeTranscriptionSessionCreateResponseGA} as the API sent it. */
 export const checkRealtimeTranscriptionSessionCreateResponseGA: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "object"]);
-  checkEnum(value, path, "type", ["transcription"]);
   checkField(value, path, "audio", (value, path) => {
     checkField(value, path, "input", (value, path) => {
       checkField(value, path, "format", checkRealtimeAudioFormats);

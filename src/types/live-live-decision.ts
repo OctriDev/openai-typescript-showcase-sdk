@@ -3,56 +3,16 @@
 
 import type { DecisionResponse } from "./decisions-decision";
 
-import type { QuestionParam } from "./decisions-question";
+import type { LiveDecisionChoiceQuestionParam } from "./live-live-decision-choice";
 
-import type { LiveDetailEnum } from "./live-live";
+import type { LiveDecisionInputTextParam } from "./live-live-decision-input";
 
-/**
- * Typed representation of the `LiveDecisionChoiceParam` API schema.
- */
-export interface LiveDecisionChoiceParam {
-  /**
-   * Required API value serialized in the `value` wire field.
-   */
-  value: string | boolean;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
-  description?: string;
-  [key: string]: any;
-}
+import type { LiveDecisionPredicateQuestionParam } from "./live-live-decision-predicate";
 
-/**
- * Typed representation of the `LiveDecisionChoiceQuestionParam` API schema.
- */
-export interface LiveDecisionChoiceQuestionParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "choice";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
-  name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
-  /**
-   * Required array value serialized in the `choices` wire field.
-   */
-  choices: LiveDecisionChoiceParam[];
-  [key: string]: any;
-}
+import type { LiveDecisionScoreQuestionParam } from "./live-live-decision-score";
 
-/**
- * Typed representation of the `LiveDecisionCompleted` API schema.
- */
 export interface LiveDecisionCompleted {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decision.completed" | (string & {});
+  type: "decision.completed";
   /**
    * The native Decision API response, including its model, ordered answers, and token usage.
    */
@@ -66,14 +26,16 @@ export interface LiveDecisionCompleted {
  * @example {"type":"decision.create","event_id":"decision_1"}
  */
 export interface LiveDecisionCreateParam {
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
   eventId: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "decision.create";
+  [key: string]: any;
+}
+
+export interface LiveDecisionDeveloperMessageParam {
+  id?: string | null;
+  type?: "message";
+  role: "developer";
+  content: string | LiveDecisionInputTextParam[];
   [key: string]: any;
 }
 
@@ -115,253 +77,27 @@ export interface LiveDecisionCreateParam {
  * }
  */
 export interface LiveDecisionEvent {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "decision.event";
   /**
    * The unique ID of this Live server event.
    */
   eventId: string;
-  /**
-   * Required `string` value serialized in the `delegation_id` wire field.
-   */
   delegationId: string | null;
-  /**
-   * Required `string` value serialized in the `trigger_id` wire field.
-   */
   triggerId: string | null;
-  /**
-   * Required API value serialized in the `source_event_type` wire field.
-   */
-  sourceEventType:
-    | "session.input_transcript.delta"
-    | (string & {})
-    | "session.output_transcript.delta"
-    | (string & {})
-    | null;
-  /**
-   * Required `string` value serialized in the `source_event_id` wire field.
-   */
+  sourceEventType: "session.input_transcript.delta" | "session.output_transcript.delta" | null;
   sourceEventId: string | null;
-  /**
-   * Required object value serialized in the `event` wire field.
-   */
   event: LiveDecisionCompleted;
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveDecisionInputImageParam` API schema.
- */
-export interface LiveDecisionInputImageParam {
-  /**
-   * The type of the input item. Always `input_image`.
-   */
-  type: "input_image";
-  /**
-   * An inline image encoded as a data URL.
-   */
-  imageUrl: string;
-  /**
-   * Optional API value serialized in the `detail` wire field.
-   */
-  detail?: LiveDetailEnum | null;
-  [key: string]: any;
-}
+export type LiveDecisionJsonObject = Record<string, unknown>;
 
-/**
- * Typed representation of the `LiveDecisionInputItemParam` API schema.
- */
-export interface LiveDecisionInputItemParam {
+export interface LiveDecisionOutputTextParam {
+  type: "output_text";
   /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
-  id?: string | null;
-  /**
-   * Optional enumerated value serialized in the `type` wire field.
-   */
-  type?: "message" | (string & {});
-  /**
-   * The message role. Always `user`.
-   */
-  role: "user" | (string & {});
-  /**
-   * Required API value serialized in the `content` wire field.
-   */
-  content: string | LiveDecisionInputItemParamContentItem[];
-  [key: string]: any;
-}
-
-/**
- * A `LiveDecisionInputItemParamContentItem` of a kind this SDK does not know, kept as received.
- */
-export interface UnknownLiveDecisionInputItemParamContentItem {
-  ["type"]: string & {};
-  [key: string]: any;
-}
-
-export type LiveDecisionInputItemParamContentItem =
-  | LiveDecisionInputTextParam
-  | LiveDecisionInputImageParam
-  | UnknownLiveDecisionInputItemParamContentItem;
-
-/**
- * Typed representation of the `LiveDecisionInputTextParam` API schema.
- */
-export interface LiveDecisionInputTextParam {
-  /**
-   * The type of the input item. Always `input_text`.
-   */
-  type: "input_text";
-  /**
-   * The text input to the model.
+   * The text content.
    */
   text: string;
-  [key: string]: any;
-}
-
-/**
- * An input item was appended for future decisions.
- *
- * @example {
- *   "type": "decision.item.created",
- *   "event_id": "evt_item_1",
- *   "client_event_id": "browser_1",
- *   "item": {
- *     "id": "msg_browser_1",
- *     "type": "message",
- *     "role": "user",
- *     "content": [
- *       {
- *         "type": "input_text",
- *         "text": "Wikipedia is open."
- *       }
- *     ]
- *   }
- * }
- */
-export interface LiveDecisionItemCreated {
-  /**
-   * The unique ID of the Live server event.
-   */
-  eventId: string;
-  /**
-   * The event_id of the client command associated with this server event, when supplied.
-   */
-  clientEventId?: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decision.item.created";
-  /**
-   * Required object value serialized in the `item` wire field.
-   */
-  item: LiveDecisionStoredInputItemParam;
-  [key: string]: any;
-}
-
-/**
- * Append an input item for future decisions without starting an evaluation or changing Live voice context.
- *
- * @example {
- *   "type": "decision.item.create",
- *   "event_id": "browser_1",
- *   "item": {
- *     "type": "message",
- *     "role": "user",
- *     "content": [
- *       {
- *         "type": "input_text",
- *         "text": "Wikipedia is open."
- *       }
- *     ]
- *   }
- * }
- */
-export interface LiveDecisionItemCreateParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
-  eventId?: string | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decision.item.create";
-  /**
-   * Required object value serialized in the `item` wire field.
-   */
-  item: LiveDecisionInputItemParam;
-  [key: string]: any;
-}
-
-/**
- * An input item was removed from future decisions.
- *
- * @example {
- *   "type": "decision.item.deleted",
- *   "event_id": "evt_item_deleted_1",
- *   "client_event_id": "remove_browser_1",
- *   "item_id": "msg_browser_1"
- * }
- */
-export interface LiveDecisionItemDeleted {
-  /**
-   * The unique ID of the Live server event.
-   */
-  eventId: string;
-  /**
-   * The event_id of the client command associated with this server event, when supplied.
-   */
-  clientEventId?: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decision.item.deleted";
-  /**
-   * Required `string` value serialized in the `item_id` wire field.
-   */
-  itemId: string;
-  [key: string]: any;
-}
-
-/**
- * Delete an input item from future decisions without starting an evaluation or changing Live voice context.
- *
- * @example {"type":"decision.item.delete","event_id":"remove_browser_1","item_id":"msg_browser_1"}
- */
-export interface LiveDecisionItemDeleteParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
-  eventId?: string | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decision.item.delete";
-  /**
-   * Required `string` value serialized in the `item_id` wire field.
-   */
-  itemId: string;
-  [key: string]: any;
-}
-
-/**
- * Typed representation of the `LiveDecisionPredicateQuestionParam` API schema.
- */
-export interface LiveDecisionPredicateQuestionParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "predicate";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
-  name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
   [key: string]: any;
 }
 
@@ -390,123 +126,28 @@ export interface LiveDecisionQuestionsInputParam {
   [key: string]: any;
 }
 
-/**
- * Questions evaluated using the current transcript and the session's shared Decision items.
- */
-export interface LiveDecisionQuestionsInputParam2 {
+export interface LiveDecisionRefusalParam {
+  type: "refusal";
   /**
-   * Native Decision API questions evaluated together, in order.
+   * The refusal text.
    */
-  questions: QuestionParam[];
+  refusal: string;
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveDecisionScoreLevelParam` API schema.
- */
-export interface LiveDecisionScoreLevelParam {
-  /**
-   * Required `string` value serialized in the `label` wire field.
-   */
-  label: string;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
-  description?: string;
+export interface LiveDecisionSystemMessageParam {
+  id?: string | null;
+  type?: "message";
+  role: "system";
+  content: string | LiveDecisionInputTextParam[];
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveDecisionScoreQuestionParam` API schema.
- */
-export interface LiveDecisionScoreQuestionParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "score";
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
-  name?: string;
-  /**
-   * Required `string` value serialized in the `instructions` wire field.
-   */
-  instructions: string;
-  /**
-   * Required array value serialized in the `levels` wire field.
-   */
-  levels: LiveDecisionScoreLevelParam[];
-  [key: string]: any;
-}
-
-/**
- * Typed representation of the `LiveDecisionStoredInputItemParam` API schema.
- */
-export interface LiveDecisionStoredInputItemParam {
-  /**
-   * The ID of the stored Decision input item.
-   */
-  id: string;
-  /**
-   * Optional enumerated value serialized in the `type` wire field.
-   */
-  type?: "message" | (string & {});
-  /**
-   * The message role. Always `user`.
-   */
-  role: "user" | (string & {});
-  /**
-   * Required API value serialized in the `content` wire field.
-   */
-  content: string | LiveDecisionStoredInputItemParamContentItem[];
-  [key: string]: any;
-}
-
-/**
- * A `LiveDecisionStoredInputItemParamContentItem` of a kind this SDK does not know, kept as received.
- */
-export interface UnknownLiveDecisionStoredInputItemParamContentItem {
-  ["type"]: string & {};
-  [key: string]: any;
-}
-
-export type LiveDecisionStoredInputItemParamContentItem =
-  | LiveDecisionInputTextParam
-  | LiveDecisionInputImageParam
-  | UnknownLiveDecisionStoredInputItemParamContentItem;
-
-/**
- * Typed representation of the `LiveDecisionTriggerInputParam` API schema.
- */
 export interface LiveDecisionTriggerInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decisions" | (string & {});
-  /**
-   * Required enumerated value serialized in the `event_type` wire field.
-   */
+  type: "decisions";
   eventType: "session.input_transcript.delta" | "session.output_transcript.delta" | (string & {});
   /**
    * Questions evaluated using the current transcript and the session's shared Decision items.
    */
   decisions: LiveDecisionQuestionsInputParam;
-}
-
-/**
- * Typed representation of the `LiveDecisionTriggerInputParam2` API schema.
- */
-export interface LiveDecisionTriggerInputParam2 {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "decisions" | (string & {});
-  /**
-   * Required enumerated value serialized in the `event_type` wire field.
-   */
-  eventType: "session.input_transcript.delta" | "session.output_transcript.delta" | (string & {});
-  /**
-   * Questions evaluated using the current transcript and the session's shared Decision items.
-   */
-  decisions: LiveDecisionQuestionsInputParam2;
 }

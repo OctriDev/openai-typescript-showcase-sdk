@@ -3,22 +3,10 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `DeleteAssistantResponse` API schema.
- */
 export interface DeleteAssistantResponse {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "assistant.deleted" | (string & {});
+  object: "assistant.deleted";
   [key: string]: any;
 }
 
@@ -27,22 +15,10 @@ export const checkDeleteAssistantResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "deleted"]);
 };
 
-/**
- * Typed representation of the `DeleteMessageResponse` API schema.
- */
 export interface DeleteMessageResponse {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "thread.message.deleted" | (string & {});
+  object: "thread.message.deleted";
   [key: string]: any;
 }
 
@@ -51,22 +27,10 @@ export const checkDeleteMessageResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "deleted"]);
 };
 
-/**
- * Typed representation of the `DeleteThreadResponse` API schema.
- */
 export interface DeleteThreadResponse {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "thread.deleted" | (string & {});
+  object: "thread.deleted";
   [key: string]: any;
 }
 

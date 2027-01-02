@@ -9,7 +9,7 @@ export type WebhookAgentEnvironmentExpired = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.environment.expired`.
    */
-  type: "agent.environment.expired" | (string & {});
+  type: "agent.environment.expired";
   /**
    * Identifies the environment whose lifecycle changed.
    */

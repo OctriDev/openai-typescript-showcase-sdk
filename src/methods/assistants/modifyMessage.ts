@@ -18,16 +18,11 @@ import {
   AssistantsApiResponseFormatOption,
   AssistantsApiToolChoiceOption,
 } from "../../types/assistants-assistants";
-import { RunObject, RunStepObject, checkRunObject } from "../../types/assistants-run";
+import { RunObject, checkRunObject } from "../../types/assistants-run";
 import { MessageObject, checkMessageObject } from "../../types/assistants-message";
 import { ModifyMessageRequest, ModifyRunRequest } from "../../types/assistants-modify";
 import { DeleteMessageResponse, checkDeleteMessageResponse } from "../../types/assistants-delete";
-import {
-  ListRunStepsResponse,
-  ListRunsResponse,
-  checkListRunStepsResponse,
-  checkListRunsResponse,
-} from "../../types/assistants-list";
+import { ListRunsResponse, checkListRunsResponse } from "../../types/assistants-list";
 import { ReasoningEffort } from "../../types/shared-reasoning";
 import { checkResponse } from "../../response-checks";
 import type {
@@ -59,19 +54,22 @@ export type ModifyMessageParams = ModifyMessageRequest & {
 };
 
 /**
- * Updates the metadata attached to a message in a thread. Provide the thread and message
- * identifiers to select the message, then supply metadata key-value pairs to change. Use this
- * operation when you need to update message metadata without changing its content.
+ * Updates metadata on a message in a thread. Use `thread_id` and `message_id` to identify the
+ * message, and provide the metadata key-value pairs to attach. This operation is closing down and
+ * will be removed on August 26, 2026.
  *
- * Modifies a message.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Modifies a message.
  *
  * @param threadId - The ID of the thread to which this message belongs.
  * @param messageId - The ID of the message to modify.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function modifyMessage(
   config: ClientConfig,
@@ -84,7 +82,7 @@ export function modifyMessage(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/messages/${encodePathSegment(messageId, "message_id")}`,
         operationId: "modifyMessage",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -92,17 +90,17 @@ export function modifyMessage(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkMessageObject),
+              checkResponse(response.data, checkMessageObject),
               "MessageObject",
             ) as MessageObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -115,12 +113,17 @@ export interface DeleteMessageParams {
 }
 
 /**
- * Deletes a message from a thread. Provide both identifiers to select the thread and the message to remove; the response confirms the deletion.
+ * Deletes a message from a thread. Use `thread_id` and `message_id` to identify the thread and the
+ * message to remove. This operation is closing down and will be removed on August 26, 2026.
  *
- * Deletes a message.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Deletes a message.
  *
  * @param threadId - The ID of the thread to which this message belongs.
  * @param messageId - The ID of the message to delete.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function deleteMessage(
   config: ClientConfig,
@@ -133,15 +136,15 @@ export function deleteMessage(
         method: "DELETE",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/messages/${encodePathSegment(messageId, "message_id")}`,
         operationId: "deleteMessage",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteMessageResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteMessageResponse)),
+        response.data,
       ),
   );
 }
@@ -167,7 +170,7 @@ function _listRuns(
         method: "GET",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs`,
         operationId: "listRuns",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -178,27 +181,29 @@ function _listRuns(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListRunsResponse),
+              checkResponse(response.data, checkListRunsResponse),
               "ListRunsResponse",
             ) as ListRunsResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists runs belonging to a thread. Use `order` to sort runs by creation time and `after` or
- * `before` to navigate through the results. The returned run statuses show whether each run is
- * queued, active, completed, or in another state.
+ * Lists runs belonging to a thread. Use `limit`, `order`, `after`, and `before` to control the page
+ * size, sort order, and cursor position. The Assistants API shut down on August 26, 2026; migrate
+ * to Responses and Conversations.
  *
- * Returns a list of runs belonging to a thread.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Returns a list of runs belonging to a thread.
  *
  * @param threadId - The ID of the thread the run belongs to.
  * @param limit - A limit on the number of objects to be returned. Limit can
@@ -213,6 +218,8 @@ function _listRuns(
  *   defines your place in the list. For instance, if you make a list request and
  *   receive 100 objects, starting with obj_foo, your subsequent call can include
  *   before=obj_foo in order to fetch the previous page of the list.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* listRuns(
   config: ClientConfig,
@@ -227,8 +234,8 @@ export async function* listRuns(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -243,10 +250,10 @@ export async function* listRunsPages(
     const _page = await _listRuns(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -261,12 +268,13 @@ export type CreateRunParams = CreateRunRequest & {
 };
 
 /**
- * Creates a run on a thread using the specified assistant. Supply `assistant_id` and optionally
- * override the assistant’s model, instructions, tools, or generation settings for this run. If the
- * run requires tool outputs, submit them with POST
- * /threads/{thread_id}/runs/{run_id}/submit_tool_outputs.
+ * Creates a run for a thread using the specified assistant. Supply `assistant_id` and optionally
+ * configure instructions, tools, sampling, or additional messages for this run. The Assistants API
+ * shut down on August 26, 2026; migrate to Responses and Conversations.
  *
- * Create a run.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a run.
  *
  * @param threadId - The ID of the thread to run.
  * @param assistantId - The ID of the
@@ -276,15 +284,13 @@ export type CreateRunParams = CreateRunRequest & {
  *   Currently the only supported value is
  *   `step_details.tool_calls[*].file_search.results[*].content` to fetch the file
  *   search result content. See the [file search tool
- *   documentation](https://developers.openai.com/api/docs/guides/tools-file-search
- *   #retrieval-customization) for more information.
+ *   documentation](https://developers.openai.com/api/docs/guides/tools-file-search#retrieval-customization)
+ *   for more information.
  * @param model - The ID of the
  *   [Model](https://developers.openai.com/api/reference/resources/models) to be
  *   used to execute this run. If a value is provided here, it will override the
  *   model associated with the assistant. If not, the model associated with the
  *   assistant will be used.
- * @param reasoningEffort - Optional API value serialized in the
- *   `reasoning_effort` wire field.
  * @param instructions - Overrides the
  *   [instructions](https://developers.openai.com/api/docs/assistants/migration) of
  *   the assistant. This is useful for modifying the behavior on a per-run basis.
@@ -297,9 +303,8 @@ export type CreateRunParams = CreateRunRequest & {
  *   useful for modifying the behavior on a per-run basis.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @param temperature - What sampling temperature to use, between 0 and 2. Higher
  *   values like 0.8 will make the output more random, while lower values like 0.2
  *   will make it more focused and deterministic.
@@ -321,13 +326,9 @@ export type CreateRunParams = CreateRunRequest & {
  *   only the number of completion tokens specified, across multiple turns of the
  *   run. If the run exceeds the number of completion tokens specified, the run
  *   will end with status `incomplete`. See `incomplete_details` for more info.
- * @param truncationStrategy - Optional API value serialized in the
- *   `truncation_strategy` wire field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
  * @param parallelToolCalls - Whether to enable [parallel function
- *   calling](https://developers.openai.com/api/docs/guides/function-calling#parall
- *   el-function-calling) during tool use.
+ *   calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling)
+ *   during tool use.
  * @param responseFormat - Specifies the format that the model must output.
  *   Compatible with
  *   [GPT-4o](https://developers.openai.com/api/docs/models/gpt-4o), [GPT-4
@@ -346,6 +347,8 @@ export type CreateRunParams = CreateRunRequest & {
  *   content may be partially cut off if `finish_reason="length"`, which indicates
  *   the generation exceeded `max_tokens` or the conversation exceeded the max
  *   context length.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createRun(
   config: ClientConfig,
@@ -374,23 +377,23 @@ export function createRun(
 ): SdkPromise<SdkResource<RunObject>> {
   return sdkPromise(
     async () => {
-      if (tools != null) {
+      if (tools !== undefined && tools !== null) {
         validateItems("tools", tools, { max: 20 });
       }
 
-      if (temperature != null) {
+      if (temperature !== undefined && temperature !== null) {
         validateRange("temperature", temperature, { min: 0, max: 2 });
       }
 
-      if (topP != null) {
+      if (topP !== undefined && topP !== null) {
         validateRange("top_p", topP, { min: 0, max: 1 });
       }
 
-      if (maxPromptTokens != null) {
+      if (maxPromptTokens !== undefined && maxPromptTokens !== null) {
         validateRange("max_prompt_tokens", maxPromptTokens, { min: 256 });
       }
 
-      if (maxCompletionTokens != null) {
+      if (maxCompletionTokens !== undefined && maxCompletionTokens !== null) {
         validateRange("max_completion_tokens", maxCompletionTokens, { min: 256 });
       }
 
@@ -398,7 +401,7 @@ export function createRun(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs`,
         operationId: "createRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -410,8 +413,8 @@ export function createRun(
           reasoning_effort: reasoningEffort,
           instructions,
           additional_instructions: additionalInstructions,
-          additional_messages: additionalMessages,
-          tools,
+          additional_messages: toWire(additionalMessages, "CreateMessageRequest"),
+          tools: toWire(tools, "CreateRunRequestToolsItem"),
           metadata,
           temperature,
           top_p: topP,
@@ -426,13 +429,13 @@ export function createRun(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkRunObject), "RunObject") as RunObject,
+          response,
+          () => fromWire(checkResponse(response.data, checkRunObject), "RunObject") as RunObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -461,12 +464,13 @@ export interface CreateRunStreamParams {
 }
 
 /**
- * Creates a run on a thread using the specified assistant. Supply `assistant_id` and optionally
- * override the assistant’s model, instructions, tools, or generation settings for this run. If the
- * run requires tool outputs, submit them with POST
- * /threads/{thread_id}/runs/{run_id}/submit_tool_outputs.
+ * Creates a run for a thread using the specified assistant. Supply `assistant_id` and optionally
+ * configure instructions, tools, sampling, or additional messages for this run. The Assistants API
+ * shut down on August 26, 2026; migrate to Responses and Conversations.
  *
- * Create a run.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create a run.
  *
  * @param threadId - The ID of the thread to run.
  * @param assistantId - The ID of the
@@ -476,15 +480,13 @@ export interface CreateRunStreamParams {
  *   Currently the only supported value is
  *   `step_details.tool_calls[*].file_search.results[*].content` to fetch the file
  *   search result content. See the [file search tool
- *   documentation](https://developers.openai.com/api/docs/guides/tools-file-search
- *   #retrieval-customization) for more information.
+ *   documentation](https://developers.openai.com/api/docs/guides/tools-file-search#retrieval-customization)
+ *   for more information.
  * @param model - The ID of the
  *   [Model](https://developers.openai.com/api/reference/resources/models) to be
  *   used to execute this run. If a value is provided here, it will override the
  *   model associated with the assistant. If not, the model associated with the
  *   assistant will be used.
- * @param reasoningEffort - Optional API value serialized in the
- *   `reasoning_effort` wire field.
  * @param instructions - Overrides the
  *   [instructions](https://developers.openai.com/api/docs/assistants/migration) of
  *   the assistant. This is useful for modifying the behavior on a per-run basis.
@@ -497,9 +499,8 @@ export interface CreateRunStreamParams {
  *   useful for modifying the behavior on a per-run basis.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @param temperature - What sampling temperature to use, between 0 and 2. Higher
  *   values like 0.8 will make the output more random, while lower values like 0.2
  *   will make it more focused and deterministic.
@@ -518,13 +519,9 @@ export interface CreateRunStreamParams {
  *   only the number of completion tokens specified, across multiple turns of the
  *   run. If the run exceeds the number of completion tokens specified, the run
  *   will end with status `incomplete`. See `incomplete_details` for more info.
- * @param truncationStrategy - Optional API value serialized in the
- *   `truncation_strategy` wire field.
- * @param toolChoice - Optional API value serialized in the `tool_choice` wire
- *   field.
  * @param parallelToolCalls - Whether to enable [parallel function
- *   calling](https://developers.openai.com/api/docs/guides/function-calling#parall
- *   el-function-calling) during tool use.
+ *   calling](https://developers.openai.com/api/docs/guides/function-calling#parallel-function-calling)
+ *   during tool use.
  * @param responseFormat - Specifies the format that the model must output.
  *   Compatible with
  *   [GPT-4o](https://developers.openai.com/api/docs/models/gpt-4o), [GPT-4
@@ -543,6 +540,8 @@ export interface CreateRunStreamParams {
  *   content may be partially cut off if `finish_reason="length"`, which indicates
  *   the generation exceeded `max_tokens` or the conversation exceeded the max
  *   context length.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* createRunStream(
   config: ClientConfig,
@@ -573,7 +572,7 @@ export async function* createRunStream(
     method: "POST",
     path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs`,
     operationId: "createRunStream",
-    errors: { "429": "ErrorResponse" },
+    errors: "ErrorResponse",
     ...requestOptions,
     query: {
       "include[]": queryValue("include[]", include, "form", true),
@@ -584,8 +583,8 @@ export async function* createRunStream(
       reasoning_effort: reasoningEffort,
       instructions,
       additional_instructions: additionalInstructions,
-      additional_messages: additionalMessages,
-      tools,
+      additional_messages: toWire(additionalMessages, "CreateMessageRequest"),
+      tools: toWire(tools, "CreateRunRequestToolsItem"),
       metadata,
       temperature,
       top_p: topP,
@@ -599,6 +598,7 @@ export async function* createRunStream(
     },
     config,
     declaresErrors: true,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -621,14 +621,20 @@ export interface GetRunParams {
 }
 
 /**
- * Retrieves a run associated with a thread. Use the thread and run IDs to inspect the run’s current status, timestamps, and any required action or error.
+ * Retrieves a run associated with a thread. Use the thread and run IDs to identify the run and
+ * inspect its current status and execution details. The Assistants API shut down on August 26,
+ * 2026; migrate to Responses and Conversations.
  *
- * Retrieves a run.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Retrieves a run.
  *
  * @param threadId - The ID of the
  *   [thread](https://developers.openai.com/api/docs/assistants/migration) that was
  *   run.
  * @param runId - The ID of the run to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getRun(
   config: ClientConfig,
@@ -641,18 +647,18 @@ export function getRun(
         method: "GET",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs/${encodePathSegment(runId, "run_id")}`,
         operationId: "getRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkRunObject), "RunObject") as RunObject,
+          response,
+          () => fromWire(checkResponse(response.data, checkRunObject), "RunObject") as RunObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -665,11 +671,13 @@ export type ModifyRunParams = ModifyRunRequest & {
 };
 
 /**
- * Updates the metadata attached to a run. Send the key-value pairs you want associated with the
- * run; the metadata object supports up to 16 pairs, with string values and keys of up to 64
- * characters.
+ * Updates the metadata attached to a run. Send the metadata object to replace the run's current
+ * metadata; keys can be up to 64 characters and values up to 512 characters. The Assistants API
+ * shut down on August 26, 2026; migrate to Responses and Conversations.
  *
- * Modifies a run.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Modifies a run.
  *
  * @param threadId - The ID of the
  *   [thread](https://developers.openai.com/api/docs/assistants/migration) that was
@@ -677,9 +685,10 @@ export type ModifyRunParams = ModifyRunRequest & {
  * @param runId - The ID of the run to modify.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function modifyRun(
   config: ClientConfig,
@@ -692,7 +701,7 @@ export function modifyRun(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs/${encodePathSegment(runId, "run_id")}`,
         operationId: "modifyRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -700,13 +709,13 @@ export function modifyRun(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkRunObject), "RunObject") as RunObject,
+          response,
+          () => fromWire(checkResponse(response.data, checkRunObject), "RunObject") as RunObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -719,12 +728,18 @@ export interface CancelRunParams {
 }
 
 /**
- * Cancels a run that is in progress on a thread. Use this operation when you need to stop the run before it completes; the returned run object reports its current status.
+ * Cancels a run that is currently in progress. Provide the thread and run IDs to identify the run;
+ * runs in other states cannot be cancelled through this operation. The Assistants API shut down on
+ * August 26, 2026; migrate to Responses and Conversations.
  *
- * Cancels a run that is `in_progress`.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Cancels a run that is `in_progress`.
  *
  * @param threadId - The ID of the thread to which this run belongs.
  * @param runId - The ID of the run to cancel.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function cancelRun(
   config: ClientConfig,
@@ -737,131 +752,18 @@ export function cancelRun(
         method: "POST",
         path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs/${encodePathSegment(runId, "run_id")}/cancel`,
         operationId: "cancelRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkRunObject), "RunObject") as RunObject,
+          response,
+          () => fromWire(checkResponse(response.data, checkRunObject), "RunObject") as RunObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
-}
-
-export type ListRunStepsError = ErrorResponse;
-
-export interface ListRunStepsParams {
-  threadId: string;
-  runId: string;
-  limit?: number;
-  order?: "asc" | "desc" | (string & {});
-  after?: string;
-  before?: string;
-  include?: ("step_details.tool_calls[*].file_search.results[*].content" | (string & {}))[];
-}
-
-function _listRunSteps(
-  config: ClientConfig,
-  { threadId, runId, limit, order, after, before, include }: ListRunStepsParams,
-  requestOptions?: RequestOptions,
-): SdkPromise<SdkResource<ListRunStepsResponse>> {
-  return sdkPromise(
-    () =>
-      sdkRequest<ListRunStepsResponse>({
-        method: "GET",
-        path: `/threads/${encodePathSegment(threadId, "thread_id")}/runs/${encodePathSegment(runId, "run_id")}/steps`,
-        operationId: "listRunSteps",
-        errors: { "429": "ErrorResponse" },
-        responseDecoder: "json",
-        ...requestOptions,
-        query: {
-          limit: queryValue("limit", limit, "form", true),
-          order: queryValue("order", order, "form", true),
-          after: queryValue("after", after, "form", true),
-          before: queryValue("before", before, "form", true),
-          "include[]": queryValue("include[]", include, "form", true),
-        },
-        config,
-      }),
-    (_resp) =>
-      sdkResource(
-        sdkDecode(
-          _resp,
-          () =>
-            fromWire(
-              checkResponse(_resp.data, checkListRunStepsResponse),
-              "ListRunStepsResponse",
-            ) as ListRunStepsResponse,
-        ),
-        _resp.data,
-      ),
-  );
-}
-
-/**
- * Lists the steps belonging to a run on a thread. Use cursor parameters to page through the steps, and set `order` to control their order by creation time.
- *
- * Returns a list of run steps belonging to a run.
- *
- * @param threadId - The ID of the thread the run and run steps belong to.
- * @param runId - The ID of the run the run steps belong to.
- * @param limit - A limit on the number of objects to be returned. Limit can
- *   range between 1 and 100, and the default is 20.
- * @param order - Sort order by the `created_at` timestamp of the objects. `asc`
- *   for ascending order and `desc` for descending order.
- * @param after - A cursor for use in pagination. `after` is an object ID that
- *   defines your place in the list. For instance, if you make a list request and
- *   receive 100 objects, ending with obj_foo, your subsequent call can include
- *   after=obj_foo in order to fetch the next page of the list.
- * @param before - A cursor for use in pagination. `before` is an object ID that
- *   defines your place in the list. For instance, if you make a list request and
- *   receive 100 objects, starting with obj_foo, your subsequent call can include
- *   before=obj_foo in order to fetch the previous page of the list.
- * @param include - A list of additional fields to include in the response.
- *   Currently the only supported value is
- *   `step_details.tool_calls[*].file_search.results[*].content` to fetch the file
- *   search result content. See the [file search tool
- *   documentation](https://developers.openai.com/api/docs/guides/tools-file-search
- *   #retrieval-customization) for more information.
- */
-export async function* listRunSteps(
-  config: ClientConfig,
-  params: ListRunStepsParams,
-  requestOptions?: RequestOptions,
-): AsyncGenerator<RunStepObject> {
-  let _cursor = params.after;
-  while (true) {
-    const _page = await _listRunSteps(config, { ...params, after: _cursor }, requestOptions);
-    const _items = _page.data ?? [];
-    if (_items.length === 0) break;
-    for (const item of _items) yield item;
-    if (!_page.hasMore) break;
-
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
-    _cursor = _next;
-  }
-}
-
-export async function* listRunStepsPages(
-  config: ClientConfig,
-  params: ListRunStepsParams,
-  requestOptions?: RequestOptions,
-): AsyncGenerator<SdkPage<ListRunStepsResponse, RunStepObject>> {
-  let _cursor = params.after;
-  while (true) {
-    const _page = await _listRunSteps(config, { ...params, after: _cursor }, requestOptions);
-    const _items = _page.data ?? [];
-    if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
-    yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
-    _cursor = _next;
-  }
 }

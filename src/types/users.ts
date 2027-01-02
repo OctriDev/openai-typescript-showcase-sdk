@@ -7,21 +7,9 @@ import { type ResponseCheck, checkItems, requireFields } from "../response-check
 
 import { checkUser } from "./shared-user";
 
-/**
- * Typed representation of the `UserDeleteResponse` API schema.
- */
 export interface UserDeleteResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "organization.user.deleted" | (string & {});
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
+  object: "organization.user.deleted";
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
   [key: string]: any;
 }
@@ -31,29 +19,11 @@ export const checkUserDeleteResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "id", "deleted"]);
 };
 
-/**
- * Typed representation of the `UserListResponse` API schema.
- */
 export interface UserListResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: User[];
-  /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   */
   firstId?: string | null;
-  /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -64,9 +34,6 @@ export const checkUserListResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkUser);
 };
 
-/**
- * Typed representation of the `UserRoleUpdateRequest` API schema.
- */
 export interface UserRoleUpdateRequest {
   /**
    * `owner` or `reader`

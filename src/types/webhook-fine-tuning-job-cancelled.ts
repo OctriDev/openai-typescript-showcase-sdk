@@ -26,10 +26,10 @@ export interface WebhookFineTuningJobCancelled {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `fine_tuning.job.cancelled`.
    */
-  type: "fine_tuning.job.cancelled" | (string & {});
+  type: "fine_tuning.job.cancelled";
   [key: string]: any;
 }

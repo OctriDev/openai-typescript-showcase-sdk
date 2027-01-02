@@ -5,7 +5,7 @@ import type { CompletionUsage } from "./shared-annotation";
 
 import type { ChatCompletionStreamOptions } from "./shared-chat";
 
-import type { StopConfiguration } from "./shared-http-error";
+import type { StopConfiguration } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
@@ -17,15 +17,9 @@ import {
 
 import { checkCompletionUsage } from "./shared-annotation";
 
-/**
- * Typed representation of the `CreateCompletionRequest` API schema.
- */
 export interface CreateCompletionRequest {
   /**
-   * ID of the model to use. You can use the [List
-   * models](https://developers.openai.com/api/reference/resources/models/methods/list) API to see
-   * all of your available models, or see our [Model
-   * overview](https://developers.openai.com/api/docs/models) for descriptions of them.
+   * The named base models for this legacy endpoint have shut down. Use the [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for new requests.
    */
   model: string;
   /**
@@ -90,7 +84,7 @@ export interface CreateCompletionRequest {
    */
   maxTokens?: number | null;
   /**
-   * How many completions to generate for each prompt.
+   * How many completions to generate for each prompt. Omit `n` to generate one completion per prompt.
    *
    * **Note:** Because this parameter generates many completions, it can quickly consume your token
    * quota. Use carefully and ensure that you have reasonable settings for `max_tokens` and `stop`.
@@ -111,7 +105,8 @@ export interface CreateCompletionRequest {
    */
   seed?: number | null;
   /**
-   * Not supported with latest reasoning models `o3` and `o4-mini`.
+   * Omit `stop` for models that do not support stop sequences, including
+   * `gpt-6.3-astra` and `gpt-6-luna`.
    *
    * Up to 4 sequences where the API will stop generating further tokens. The
    * returned text will not contain the stop sequence.
@@ -184,35 +179,14 @@ export interface CreateCompletionResponse {
      * or `content_filter` if content was omitted due to a flag from our content filters. The value is null while a streamed completion is unfinished.
      */
     finishReason: "stop" | "length" | "content_filter" | (string & {}) | null;
-    /**
-     * Required `integer` value serialized in the `index` wire field.
-     */
     index: number;
-    /**
-     * Required object value serialized in the `logprobs` wire field.
-     */
     logprobs: {
-      /**
-       * Optional array value serialized in the `text_offset` wire field.
-       */
       textOffset?: number[];
-      /**
-       * Optional array value serialized in the `token_logprobs` wire field.
-       */
       tokenLogprobs?: number[];
-      /**
-       * Optional array value serialized in the `tokens` wire field.
-       */
       tokens?: string[];
-      /**
-       * Optional array value serialized in the `top_logprobs` wire field.
-       */
       topLogprobs?: { [key: string]: number }[];
       [key: string]: any;
     } | null;
-    /**
-     * Required `string` value serialized in the `text` wire field.
-     */
     text: string;
     [key: string]: any;
   }[];
@@ -233,7 +207,7 @@ export interface CreateCompletionResponse {
   /**
    * The object type, which is always "text_completion"
    */
-  object: "text_completion" | (string & {});
+  object: "text_completion";
   /**
    * Usage statistics for the completion request.
    */

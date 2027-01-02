@@ -113,13 +113,7 @@ export const checkBetaComputerActionList: ResponseCheck = (value, path) => {
  * The output of a computer tool call.
  */
 export interface BetaComputerCallOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The ID of the computer tool call that produced the output.
@@ -137,9 +131,6 @@ export interface BetaComputerCallOutputItemParam {
    * The safety checks reported by the API that have been acknowledged by the developer.
    */
   acknowledgedSafetyChecks?: BetaComputerCallSafetyCheckParam[] | null;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionCallItemStatus | null;
   [key: string]: any;
 }
@@ -148,7 +139,6 @@ export interface BetaComputerCallOutputItemParam {
 export const checkBetaComputerCallOutputItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["call_id", "type", "output"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["computer_call_output"]);
   checkField(value, path, "output", checkBetaComputerScreenshotImage);
   checkItems(value, path, "acknowledged_safety_checks", checkBetaComputerCallSafetyCheckParam);
 };
@@ -163,13 +153,7 @@ export interface BetaComputerCallSafetyCheckParam {
    * The ID of the pending safety check.
    */
   id: string;
-  /**
-   * Optional `string` value serialized in the `code` wire field.
-   */
   code?: string | null;
-  /**
-   * Optional `string` value serialized in the `message` wire field.
-   */
   message?: string | null;
   [key: string]: any;
 }
@@ -195,20 +179,15 @@ export interface BetaComputerScreenshotContent {
    * Specifies the event type. For a computer screenshot, this property is always set to `computer_screenshot`.
    */
   type: "computer_screenshot";
-  /**
-   * Required API value serialized in the `image_url` wire field.
-   */
   imageUrl: string | null;
-  /**
-   * Required `string` value serialized in the `file_id` wire field.
-   */
   fileId: string | null;
   /**
    * The detail level of the screenshot image to be sent to the model. One of `high`, `low`, `auto`, or `original`. Defaults to `auto`.
    */
   detail: BetaImageDetail;
   /**
-   * Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+   * Marks the exact end of a reusable prompt prefix. When `ttl` is omitted, the breakpoint inherits
+   * the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
    */
   promptCacheBreakpoint?: BetaPromptCacheBreakpointConfig;
   [key: string]: any;
@@ -218,7 +197,6 @@ export interface BetaComputerScreenshotContent {
 export const checkBetaComputerScreenshotContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "detail"]);
   nullWhenMissing(value, ["image_url", "file_id"]);
-  checkEnum(value, path, "type", ["computer_screenshot"]);
   checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointConfig);
 };
 
@@ -230,7 +208,7 @@ export interface BetaComputerScreenshotImage {
    * Specifies the event type. For a computer screenshot, this property is
    * always set to `computer_screenshot`.
    */
-  type: "computer_screenshot" | (string & {});
+  type: "computer_screenshot";
   /**
    * The URL of the screenshot image.
    */
@@ -261,7 +239,6 @@ export interface BetaComputerTool {
 /** Checks a {@link BetaComputerTool} as the API sent it. */
 export const checkBetaComputerTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["computer"]);
 };
 
 /**
@@ -285,9 +262,6 @@ export interface BetaComputerToolCall {
    * An identifier used when responding to the tool call with output.
    */
   callId: string;
-  /**
-   * Optional API value serialized in the `action` wire field.
-   */
   action?: BetaComputerAction;
   /**
    * Flattened batched actions for `computer_use`. Each action includes an
@@ -357,7 +331,6 @@ export interface BetaComputerToolCallOutput {
 export const checkBetaComputerToolCallOutput: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "call_id", "output"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["computer_call_output"]);
   checkItems(value, path, "acknowledged_safety_checks", checkBetaComputerCallSafetyCheckParam);
   checkField(value, path, "output", checkBetaComputerScreenshotImage);
 };
@@ -407,5 +380,4 @@ export interface BetaComputerUsePreviewTool {
 /** Checks a {@link BetaComputerUsePreviewTool} as the API sent it. */
 export const checkBetaComputerUsePreviewTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "environment", "display_width", "display_height"]);
-  checkEnum(value, path, "type", ["computer_use_preview"]);
 };

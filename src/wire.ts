@@ -6,29 +6,47 @@ import { wireSharedComputer } from "./wire/shared-computer";
 import { wireSharedInput } from "./wire/shared-input";
 import { wireSharedFunction } from "./wire/shared-function";
 import { wireSharedTool } from "./wire/shared-tool";
+import { wireSharedWeb } from "./wire/shared-web";
+import { wireSharedImage } from "./wire/shared-image";
 import { wireShared } from "./wire/shared";
 import { wireAssistants } from "./wire/assistants";
 import { wireAudit } from "./wire/audit";
+import { wireCertificates } from "./wire/certificates";
 import { wireChat } from "./wire/chat";
 import { wireConversations } from "./wire/conversations";
 import { wireUsage } from "./wire/usage";
 import { wireEvals } from "./wire/evals";
+import { wireCreate } from "./wire/create";
 import { wireFine } from "./wire/fine";
 import { wireImages } from "./wire/images";
+import { wireModerations } from "./wire/moderations";
 import { wireResponsesResponse } from "./wire/responses-response";
 import { wireResponsesResponses } from "./wire/responses-responses";
+import { wireResponsesWebSocketInput } from "./wire/responses-web-socket-input";
+import { wireResponsesInput } from "./wire/responses-input";
 import { wireResponsesBetaToken } from "./wire/responses-beta-token";
 import { wireResponsesBetaInput } from "./wire/responses-beta-input";
 import { wireResponsesBetaOutput } from "./wire/responses-beta-output";
+import { wireResponsesBetaComputer } from "./wire/responses-beta-computer";
+import { wireResponsesBetaWeb } from "./wire/responses-beta-web";
 import { wireResponsesBetaFunction } from "./wire/responses-beta-function";
 import { wireResponsesBetaTool } from "./wire/responses-beta-tool";
+import { wireResponsesBetaImage } from "./wire/responses-beta-image";
+import { wireResponsesBetaCustom } from "./wire/responses-beta-custom";
 import { wireResponsesBetaResponse } from "./wire/responses-beta-response";
 import { wireResponsesBetaItem } from "./wire/responses-beta-item";
-import { wireResponsesBetaCompact } from "./wire/responses-beta-compact";
+import { wireResponsesBetaResponses } from "./wire/responses-beta-responses";
+import { wireResponsesBetaVideo } from "./wire/responses-beta-video";
+import { wireResponsesBetaCreate } from "./wire/responses-beta-create";
 import { wireResponsesBeta } from "./wire/responses-beta";
 import { wireResponses } from "./wire/responses";
 import { wireAudio } from "./wire/audio";
+import { wireSpend } from "./wire/spend";
 import { wireVector } from "./wire/vector";
+import { wireLiveLiveResponses } from "./wire/live-live-responses";
+import { wireLiveLiveSession } from "./wire/live-live-session";
+import { wireLiveLiveDecision } from "./wire/live-live-decision";
+import { wireLiveLive } from "./wire/live-live";
 import { wireLive } from "./wire/live";
 import { wireProjects } from "./wire/projects";
 import { wireRealtimeRealtimeBeta } from "./wire/realtime-realtime-beta";
@@ -37,13 +55,22 @@ import { wireRealtimeRealtime } from "./wire/realtime-realtime";
 import { wireRealtime } from "./wire/realtime";
 import { wireResponse } from "./wire/response";
 import { wireWebhook } from "./wire/webhook";
+import { wireAlerts } from "./wire/alerts";
+import { wireExternal } from "./wire/external";
+import { wireWorkload } from "./wire/workload";
 import { wireDecisions } from "./wire/decisions";
+import { wireAlert } from "./wire/alert";
+import { wireToken } from "./wire/token";
 import { wireItems } from "./wire/items";
 import { wireAgentsAgent } from "./wire/agents-agent";
+import { wireAgentsAutomation } from "./wire/agents-automation";
 import { wireAgentsSession } from "./wire/agents-session";
+import { wireAgentsPersisted } from "./wire/agents-persisted";
 import { wireAgents } from "./wire/agents";
 import { wireVaults } from "./wire/vaults";
+import { wireBetaResponse } from "./wire/beta-response";
 import { wireBetaResponses } from "./wire/beta-responses";
+import { wireBetaResponsesServerEventBetaResponseMcpListToolsWsCompleted } from "./wire/beta-responses-server-event-beta-response-mcp-list-tools-ws-completed";
 import { wireBeta } from "./wire/beta";
 import { wireMisc } from "./wire/misc";
 
@@ -62,29 +89,47 @@ export const wireSchemas: Record<string, WireSchema | WireType> = {
   ...wireSharedInput,
   ...wireSharedFunction,
   ...wireSharedTool,
+  ...wireSharedWeb,
+  ...wireSharedImage,
   ...wireShared,
   ...wireAssistants,
   ...wireAudit,
+  ...wireCertificates,
   ...wireChat,
   ...wireConversations,
   ...wireUsage,
   ...wireEvals,
+  ...wireCreate,
   ...wireFine,
   ...wireImages,
+  ...wireModerations,
   ...wireResponsesResponse,
   ...wireResponsesResponses,
+  ...wireResponsesWebSocketInput,
+  ...wireResponsesInput,
   ...wireResponsesBetaToken,
   ...wireResponsesBetaInput,
   ...wireResponsesBetaOutput,
+  ...wireResponsesBetaComputer,
+  ...wireResponsesBetaWeb,
   ...wireResponsesBetaFunction,
   ...wireResponsesBetaTool,
+  ...wireResponsesBetaImage,
+  ...wireResponsesBetaCustom,
   ...wireResponsesBetaResponse,
   ...wireResponsesBetaItem,
-  ...wireResponsesBetaCompact,
+  ...wireResponsesBetaResponses,
+  ...wireResponsesBetaVideo,
+  ...wireResponsesBetaCreate,
   ...wireResponsesBeta,
   ...wireResponses,
   ...wireAudio,
+  ...wireSpend,
   ...wireVector,
+  ...wireLiveLiveResponses,
+  ...wireLiveLiveSession,
+  ...wireLiveLiveDecision,
+  ...wireLiveLive,
   ...wireLive,
   ...wireProjects,
   ...wireRealtimeRealtimeBeta,
@@ -93,13 +138,22 @@ export const wireSchemas: Record<string, WireSchema | WireType> = {
   ...wireRealtime,
   ...wireResponse,
   ...wireWebhook,
+  ...wireAlerts,
+  ...wireExternal,
+  ...wireWorkload,
   ...wireDecisions,
+  ...wireAlert,
+  ...wireToken,
   ...wireItems,
   ...wireAgentsAgent,
+  ...wireAgentsAutomation,
   ...wireAgentsSession,
+  ...wireAgentsPersisted,
   ...wireAgents,
   ...wireVaults,
+  ...wireBetaResponse,
   ...wireBetaResponses,
+  ...wireBetaResponsesServerEventBetaResponseMcpListToolsWsCompleted,
   ...wireBeta,
   ...wireMisc,
 };

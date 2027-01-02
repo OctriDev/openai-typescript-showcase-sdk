@@ -3,6 +3,18 @@
 
 import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
+export interface EmailNotificationChannel {
+  type: "email";
+  recipients: string[];
+  subjectPrefix?: string | null;
+  [key: string]: any;
+}
+
+/** Checks a {@link EmailNotificationChannel} as the API sent it. */
+export const checkEmailNotificationChannel: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "recipients"]);
+};
+
 /**
  * Confirmation payload returned after deleting an organization hard spend limit.
  */
@@ -10,7 +22,7 @@ export interface OrganizationSpendLimitDeletedResource {
   /**
    * The object type, which is always `organization.spend_limit.deleted`.
    */
-  object: "organization.spend_limit.deleted" | (string & {});
+  object: "organization.spend_limit.deleted";
   /**
    * Whether the hard spend limit was deleted.
    */
@@ -30,7 +42,7 @@ export interface OrganizationSpendLimitResource {
   /**
    * The object type, which is always `organization.spend_limit`.
    */
-  object: "organization.spend_limit" | (string & {});
+  object: "organization.spend_limit";
   /**
    * The hard spend limit amount, in cents.
    */
@@ -47,13 +59,25 @@ export interface OrganizationSpendLimitResource {
    * The current enforcement state of the hard spend limit.
    */
   enforcement: SpendLimitEnforcement;
+  /**
+   * Email notifications sent when the hard spend limit is reached.
+   */
+  notificationChannel: EmailNotificationChannel;
   [key: string]: any;
 }
 
 /** Checks a {@link OrganizationSpendLimitResource} as the API sent it. */
 export const checkOrganizationSpendLimitResource: ResponseCheck = (value, path) => {
-  requireFields(value, path, ["object", "threshold_amount", "currency", "interval", "enforcement"]);
+  requireFields(value, path, [
+    "object",
+    "threshold_amount",
+    "currency",
+    "interval",
+    "enforcement",
+    "notification_channel",
+  ]);
   checkField(value, path, "enforcement", checkSpendLimitEnforcement);
+  checkField(value, path, "notification_channel", checkEmailNotificationChannel);
 };
 
 /**
@@ -63,7 +87,7 @@ export interface ProjectSpendLimitDeletedResource {
   /**
    * The object type, which is always `project.spend_limit.deleted`.
    */
-  object: "project.spend_limit.deleted" | (string & {});
+  object: "project.spend_limit.deleted";
   /**
    * Whether the hard spend limit was deleted.
    */
@@ -83,7 +107,7 @@ export interface ProjectSpendLimitResource {
   /**
    * The object type, which is always `project.spend_limit`.
    */
-  object: "project.spend_limit" | (string & {});
+  object: "project.spend_limit";
   /**
    * The hard spend limit amount, in cents.
    */
@@ -100,16 +124,41 @@ export interface ProjectSpendLimitResource {
    * The current enforcement state of the hard spend limit.
    */
   enforcement: SpendLimitEnforcement;
+  /**
+   * Email notifications sent when the hard spend limit is reached.
+   */
+  notificationChannel: EmailNotificationChannel;
   [key: string]: any;
 }
 
 /** Checks a {@link ProjectSpendLimitResource} as the API sent it. */
 export const checkProjectSpendLimitResource: ResponseCheck = (value, path) => {
-  requireFields(value, path, ["object", "threshold_amount", "currency", "interval", "enforcement"]);
+  requireFields(value, path, [
+    "object",
+    "threshold_amount",
+    "currency",
+    "interval",
+    "enforcement",
+    "notification_channel",
+  ]);
   checkField(value, path, "enforcement", checkSpendLimitEnforcement);
+  checkField(value, path, "notification_channel", checkEmailNotificationChannel);
 };
 
 export type SpendLimitCurrency = string;
+
+/**
+ * Configure email notifications when the spend limit is reached. Leave this out to keep the current settings, or send null to reset to owner-only notifications.
+ */
+export interface SpendLimitEmailNotificationChannelParams {
+  type: "email";
+  /**
+   * Additional email recipients. Omit to keep them unchanged; send [] to clear them.
+   */
+  recipients?: string[];
+  subjectPrefix?: string | null;
+  [key: string]: any;
+}
 
 /**
  * The current enforcement state of a hard spend limit.
@@ -147,6 +196,7 @@ export interface UpdateOrganizationSpendLimitBody {
    * The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
    */
   interval: "month" | (string & {});
+  notificationChannel?: SpendLimitEmailNotificationChannelParams | null;
   [key: string]: any;
 }
 
@@ -166,5 +216,6 @@ export interface UpdateProjectSpendLimitBody {
    * The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
    */
   interval: "month" | (string & {});
+  notificationChannel?: SpendLimitEmailNotificationChannelParams | null;
   [key: string]: any;
 }

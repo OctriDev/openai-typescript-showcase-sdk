@@ -5,7 +5,6 @@ import type { McpOauthRefreshResource } from "./vaults-mcp";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -67,7 +66,6 @@ export interface VaultCredentialAuthResourceEnvironmentVariable {
 /** Checks a {@link VaultCredentialAuthResourceEnvironmentVariable} as the API sent it. */
 export const checkVaultCredentialAuthResourceEnvironmentVariable: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "secret_name", "networking"]);
-  checkEnum(value, path, "type", ["environment_variable"]);
   checkField(value, path, "networking", checkVaultCredentialNetworkingResource);
 };
 
@@ -97,7 +95,6 @@ export interface VaultCredentialAuthResourceMcpOauth {
 export const checkVaultCredentialAuthResourceMcpOauth: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "mcp_server_url"]);
   nullWhenMissing(value, ["expires_at", "refresh"]);
-  checkEnum(value, path, "type", ["mcp_oauth"]);
   checkField(value, path, "refresh", checkMcpOauthRefreshResource);
 };
 
@@ -118,7 +115,6 @@ export interface VaultCredentialAuthResourceStaticBearer {
 /** Checks a {@link VaultCredentialAuthResourceStaticBearer} as the API sent it. */
 export const checkVaultCredentialAuthResourceStaticBearer: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "mcp_server_url"]);
-  checkEnum(value, path, "type", ["static_bearer"]);
 };
 
 /**
@@ -128,7 +124,7 @@ export interface VaultCredentialListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -233,7 +229,6 @@ export interface VaultCredentialNetworkingResourceLimited {
 /** Checks a {@link VaultCredentialNetworkingResourceLimited} as the API sent it. */
 export const checkVaultCredentialNetworkingResourceLimited: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "allowed_hosts"]);
-  checkEnum(value, path, "type", ["limited"]);
 };
 
 /**
@@ -249,7 +244,6 @@ export interface VaultCredentialNetworkingResourceUnrestricted {
 /** Checks a {@link VaultCredentialNetworkingResourceUnrestricted} as the API sent it. */
 export const checkVaultCredentialNetworkingResourceUnrestricted: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["unrestricted"]);
 };
 
 /**
@@ -263,7 +257,7 @@ export interface VaultCredentialResource {
   /**
    * The object type. Always `vault.credential`.
    */
-  object: "vault.credential" | (string & {});
+  object: "vault.credential";
   /**
    * The ID of the vault containing this credential.
    */
@@ -312,7 +306,7 @@ export interface VaultListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -349,7 +343,7 @@ export interface VaultResource {
   /**
    * The object type. Always `vault`.
    */
-  object: "vault" | (string & {});
+  object: "vault";
   /**
    * The human-readable name of the vault, if set.
    */

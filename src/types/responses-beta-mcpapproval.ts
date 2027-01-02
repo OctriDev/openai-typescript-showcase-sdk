@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -42,7 +42,6 @@ export interface BetaMCPApprovalRequest {
 export const checkBetaMCPApprovalRequest: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "server_label", "name", "arguments"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["mcp_approval_request"]);
 };
 
 /**
@@ -57,9 +56,6 @@ export interface BetaMCPApprovalResponse {
    * The type of the item. Always `mcp_approval_response`.
    */
   type: "mcp_approval_response";
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The ID of the approval request being answered.
@@ -69,9 +65,6 @@ export interface BetaMCPApprovalResponse {
    * Whether the request was approved.
    */
   approve: boolean;
-  /**
-   * Optional `string` value serialized in the `reason` wire field.
-   */
   reason?: string | null;
   [key: string]: any;
 }
@@ -80,7 +73,6 @@ export interface BetaMCPApprovalResponse {
 export const checkBetaMCPApprovalResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "approve", "approval_request_id"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["mcp_approval_response"]);
 };
 
 /**
@@ -107,9 +99,6 @@ export interface BetaMCPApprovalResponseResource {
    * Whether the request was approved.
    */
   approve: boolean;
-  /**
-   * Optional `string` value serialized in the `reason` wire field.
-   */
   reason?: string | null;
   [key: string]: any;
 }
@@ -118,5 +107,4 @@ export interface BetaMCPApprovalResponseResource {
 export const checkBetaMCPApprovalResponseResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "approve", "approval_request_id"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["mcp_approval_response"]);
 };

@@ -3,7 +3,6 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -11,9 +10,6 @@ import {
   requireFields,
 } from "../response-checks";
 
-/**
- * Typed representation of the `C2PAProvenanceResult` API schema.
- */
 export interface C2PAProvenanceResult {
   /**
    * The provenance signal type. Always `c2pa`.
@@ -32,17 +28,8 @@ export interface C2PAProvenanceResult {
    * The validation status of the C2PA manifest in the uploaded image.
    */
   validationState: C2PAValidationStateApi;
-  /**
-   * Required `string` value serialized in the `issuer` wire field.
-   */
   issuer: string | null;
-  /**
-   * Required `string` value serialized in the `model` wire field.
-   */
   model: string | null;
-  /**
-   * Required `string` value serialized in the `generated_at` wire field.
-   */
   generatedAt: string | null;
   [key: string]: any;
 }
@@ -51,7 +38,6 @@ export interface C2PAProvenanceResult {
 export const checkC2PAProvenanceResult: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "outcome", "validation_state"]);
   nullWhenMissing(value, ["issuer", "model", "generated_at"]);
-  checkEnum(value, path, "type", ["c2pa"]);
 };
 
 export type C2PAValidationStateApi =
@@ -61,12 +47,9 @@ export type C2PAValidationStateApi =
   | "not_present"
   | (string & {});
 
-/**
- * Typed representation of the `CreateContentProvenanceBody` API schema.
- */
 export interface CreateContentProvenanceBody {
   /**
-   * The image or audio file to check for supported OpenAI provenance signals.
+   * The image or audio file to check for supported OpenAI provenance signals. Supported image formats are PNG, JPEG, WebP, and GIF (including animated GIFs).
    */
   file: Blob | File;
   [key: string]: any;
@@ -76,9 +59,6 @@ export type ProvenanceCheckObject = "content_provenance_check" | (string & {});
 
 export type ProvenanceDetectionResultApi = "detected" | "not_detected" | (string & {});
 
-/**
- * Typed representation of the `ProvenanceResource` API schema.
- */
 export interface ProvenanceResource {
   /**
    * The object type. Always `content_provenance_check` for this endpoint.
@@ -123,9 +103,6 @@ export const checkProvenanceResourceResultsItem: ResponseCheck = (value, path) =
   }
 };
 
-/**
- * Typed representation of the `SynthIDProvenanceResult` API schema.
- */
 export interface SynthIDProvenanceResult {
   /**
    * The provenance signal type. Always `synthid`.
@@ -140,13 +117,7 @@ export interface SynthIDProvenanceResult {
    * another company's model, which the tool currently does not detect.
    */
   outcome: ProvenanceDetectionResultApi;
-  /**
-   * Required `string` value serialized in the `model` wire field.
-   */
   model: string | null;
-  /**
-   * Required `string` value serialized in the `generated_at` wire field.
-   */
   generatedAt: string | null;
   [key: string]: any;
 }
@@ -155,5 +126,4 @@ export interface SynthIDProvenanceResult {
 export const checkSynthIDProvenanceResult: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "outcome"]);
   nullWhenMissing(value, ["model", "generated_at"]);
-  checkEnum(value, path, "type", ["synthid"]);
 };

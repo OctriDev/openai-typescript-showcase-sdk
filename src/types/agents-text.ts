@@ -5,7 +5,6 @@ import type { VerbosityParam, VerbosityResource } from "./agents-verbosity";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -88,7 +87,6 @@ export interface TextFormatResourceJsonSchema {
 /** Checks a {@link TextFormatResourceJsonSchema} as the API sent it. */
 export const checkTextFormatResourceJsonSchema: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "schema"]);
-  checkEnum(value, path, "type", ["json_schema"]);
 };
 
 /**
@@ -104,7 +102,6 @@ export interface TextFormatResourceText {
 /** Checks a {@link TextFormatResourceText} as the API sent it. */
 export const checkTextFormatResourceText: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["text"]);
 };
 
 /**

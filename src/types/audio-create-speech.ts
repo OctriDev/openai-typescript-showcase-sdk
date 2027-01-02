@@ -5,19 +5,19 @@ import type { VoiceIdsShared } from "./shared-voice";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
   requireFields,
 } from "../response-checks";
 
-/**
- * Typed representation of the `CreateSpeechRequest` API schema.
- */
 export interface CreateSpeechRequest {
   /**
-   * One of the available [TTS models](https://developers.openai.com/api/docs/guides/text-to-speech): `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, or `gpt-4o-mini-tts-2025-12-15`.
+   * All Speech API models are deprecated and scheduled to shut down on January 6, 2027.
+   * Use `gpt-4o-mini-tts` only for existing integrations. For new integrations,
+   * use `gpt-realtime-2.1-mini` on the [Realtime API](https://developers.openai.com/api/docs/guides/realtime).
+   *
+   * @example "gpt-4o-mini-tts"
    */
   model: string;
   /**
@@ -34,7 +34,8 @@ export interface CreateSpeechRequest {
    * `cedar`. You may also provide a custom voice object with an `id`, for example `{ "id":
    * "voice_1234" }`. Previews of the voices are available in the [Text to speech
    * guide](https://developers.openai.com/api/docs/guides/text-to-speech#voice-options). Custom
-   * voices must be created from audio samples.
+   * voices must be created from audio samples. Voices created from text prompts are supported only
+   * in Live.
    */
   voice: CreateSpeechRequestVoice;
   /**
@@ -106,7 +107,6 @@ export interface SpeechAudioDeltaEvent {
 /** Checks a {@link SpeechAudioDeltaEvent} as the API sent it. */
 export const checkSpeechAudioDeltaEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "audio"]);
-  checkEnum(value, path, "type", ["speech.audio.delta"]);
 };
 
 /**
@@ -141,7 +141,6 @@ export interface SpeechAudioDoneEvent {
 /** Checks a {@link SpeechAudioDoneEvent} as the API sent it. */
 export const checkSpeechAudioDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "usage"]);
-  checkEnum(value, path, "type", ["speech.audio.done"]);
   checkField(value, path, "usage", (value, path) => {
     requireFields(value, path, ["input_tokens", "output_tokens", "total_tokens"]);
   });

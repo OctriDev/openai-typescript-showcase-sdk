@@ -10,7 +10,12 @@ export const wireAudit: Record<string, WireSchema | WireType> = {
     apiKeyCreated: { wire: "api_key.created" },
     apiKeyUpdated: {
       wire: "api_key.updated",
-      fields: { changesRequested: { wire: "changes_requested" } },
+      fields: {
+        changesRequested: {
+          wire: "changes_requested",
+          fields: { expiresInSeconds: { wire: "expires_in_seconds" } },
+        },
+      },
     },
     apiKeyDeleted: { wire: "api_key.deleted" },
     checkpointPermissionCreated: {
@@ -31,7 +36,12 @@ export const wireAudit: Record<string, WireSchema | WireType> = {
     externalStorageRegistered: {
       wire: "external_storage.registered",
       fields: {
-        data: { wire: "data", fields: { provider: { wire: "provider", type: "Provider" } } },
+        data: {
+          wire: "data",
+          fields: {
+            provider: { wire: "provider", type: "AuditLogExternalStorageRegisteredDataProvider" },
+          },
+        },
       },
     },
     externalStorageRemoved: { wire: "external_storage.removed" },
@@ -239,7 +249,7 @@ export const wireAudit: Record<string, WireSchema | WireType> = {
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
   },
-  Provider: [
+  AuditLogExternalStorageRegisteredDataProvider: [
     "AwsExternalStorageProviderResponse",
     "AzureExternalStorageProviderResponse",
     "GcpExternalStorageProviderResponse",

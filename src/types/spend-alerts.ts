@@ -43,7 +43,7 @@ export interface OrganizationSpendAlert {
   /**
    * The object type, which is always `organization.spend_alert`.
    */
-  object: "organization.spend_alert" | (string & {});
+  object: "organization.spend_alert";
   /**
    * The alert threshold amount, in cents.
    */
@@ -87,7 +87,7 @@ export interface OrganizationSpendAlertDeletedResource {
   /**
    * Always `organization.spend_alert.deleted`.
    */
-  object: "organization.spend_alert.deleted" | (string & {});
+  object: "organization.spend_alert.deleted";
   /**
    * Whether the spend alert was deleted.
    */
@@ -107,7 +107,7 @@ export interface OrganizationSpendAlertListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Spend alerts returned in the current page.
    */
@@ -145,7 +145,7 @@ export interface ProjectSpendAlert {
   /**
    * The object type, which is always `project.spend_alert`.
    */
-  object: "project.spend_alert" | (string & {});
+  object: "project.spend_alert";
   /**
    * The alert threshold amount, in cents.
    */
@@ -189,7 +189,7 @@ export interface ProjectSpendAlertDeletedResource {
   /**
    * Always `project.spend_alert.deleted`.
    */
-  object: "project.spend_alert.deleted" | (string & {});
+  object: "project.spend_alert.deleted";
   /**
    * Whether the spend alert was deleted.
    */
@@ -209,7 +209,7 @@ export interface ProjectSpendAlertListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Spend alerts returned in the current page.
    */
@@ -243,7 +243,7 @@ export interface SpendAlertNotificationChannel {
   /**
    * The notification channel type. Currently only `email` is supported.
    */
-  type: "email" | (string & {});
+  type: "email";
   /**
    * Email addresses that receive the spend alert notification.
    */

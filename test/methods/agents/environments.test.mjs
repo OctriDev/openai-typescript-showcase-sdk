@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -30,6 +31,20 @@ import {
   updateAgentEnvironmentTemplate,
   deleteAgentEnvironmentTemplate,
 } from "../../../dist/methods/agents/environments.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_domains",
+  "blocked_domains",
+  "capability_directories",
+  "environment_template_id",
+  "file_id",
+  "media_type",
+  "setup_commands",
+  "skill_id",
+  "vault_ids",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -60,7 +75,7 @@ const CALL = {
     mediaType: "application/json",
     invoke: (bag) =>
       createAgentEnvironment(config, {
-        environment: bag.__body?.["environment"],
+        environment: inSdkNames(bag.__body?.["environment"], "CreateEnvironmentParam"),
         vaultIds: bag.__body?.["vault_ids"],
         idempotencyKey: bag["Idempotency-Key"],
       }),
@@ -91,7 +106,10 @@ const CALL = {
     mediaType: "application/json",
     renamedKeys: ["environment_id", "size_bytes"],
     invoke: (bag) =>
-      createAgentEnvironmentFile(config, { ...bag.__body, environmentId: bag["environment_id"] }),
+      createAgentEnvironmentFile(config, {
+        ...inSdkNames(bag.__body, "HostedEnvironmentFileParam"),
+        environmentId: bag["environment_id"],
+      }),
   },
   listAgentEnvironmentTemplates: {
     route: "listAgentEnvironmentTemplates",
@@ -114,13 +132,13 @@ const CALL = {
       createAgentEnvironmentTemplate(config, {
         packages: bag.__body?.["packages"],
         setupCommands: bag.__body?.["setup_commands"],
-        network: bag.__body?.["network"],
+        network: inSdkNames(bag.__body?.["network"], "NetworkPolicyParam"),
         desktop: bag.__body?.["desktop"],
         env: bag.__body?.["env"],
         capabilityDirectories: bag.__body?.["capability_directories"],
-        skills: bag.__body?.["skills"],
-        plugins: bag.__body?.["plugins"],
-        files: bag.__body?.["files"],
+        skills: inSdkNames(bag.__body?.["skills"], "HostedSkillParam"),
+        plugins: inSdkNames(bag.__body?.["plugins"], "HostedPluginParam"),
+        files: inSdkNames(bag.__body?.["files"], "HostedEnvironmentFileParam"),
         name: bag.__body?.["name"],
       }),
   },
@@ -144,13 +162,13 @@ const CALL = {
         name: bag.__body?.["name"],
         packages: bag.__body?.["packages"],
         setupCommands: bag.__body?.["setup_commands"],
-        network: bag.__body?.["network"],
+        network: inSdkNames(bag.__body?.["network"], "NetworkPolicyParam"),
         desktop: bag.__body?.["desktop"],
         env: bag.__body?.["env"],
         capabilityDirectories: bag.__body?.["capability_directories"],
-        skills: bag.__body?.["skills"],
-        plugins: bag.__body?.["plugins"],
-        files: bag.__body?.["files"],
+        skills: inSdkNames(bag.__body?.["skills"], "HostedSkillParam"),
+        plugins: inSdkNames(bag.__body?.["plugins"], "HostedPluginParam"),
+        files: inSdkNames(bag.__body?.["files"], "HostedEnvironmentFileParam"),
         environmentTemplateId: bag["environment_template_id"],
       }),
   },
@@ -167,7 +185,9 @@ const CALL = {
 
 test("agents/environments methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -273,7 +293,7 @@ test("agents/environments methods reach the mock server and decode its responses
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -284,7 +304,7 @@ test("agents/environments methods reach the mock server and decode its responses
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

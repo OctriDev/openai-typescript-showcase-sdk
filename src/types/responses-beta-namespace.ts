@@ -3,11 +3,10 @@
 
 import type { BetaCustomToolParam } from "./responses-beta-custom";
 
-import type { BetaFunctionToolParam } from "./responses-beta-function-shell-tool-param";
+import type { BetaFunctionToolParam } from "./responses-beta-function-tool-call";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -16,7 +15,7 @@ import {
 
 import { checkBetaCustomToolParam } from "./responses-beta-custom";
 
-import { checkBetaFunctionToolParam } from "./responses-beta-function-shell-tool-param";
+import { checkBetaFunctionToolParam } from "./responses-beta-function-tool-call";
 
 /**
  * Groups function/custom tools under a shared namespace.
@@ -44,7 +43,6 @@ export interface BetaNamespaceToolParam {
 /** Checks a {@link BetaNamespaceToolParam} as the API sent it. */
 export const checkBetaNamespaceToolParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description", "tools"]);
-  checkEnum(value, path, "type", ["namespace"]);
   checkItems(value, path, "tools", checkBetaNamespaceToolParamToolsItem);
 };
 
@@ -68,4 +66,14 @@ export const checkBetaNamespaceToolParamToolsItem: ResponseCheck = (value, path)
       checkFirstFit(value, path, [checkBetaFunctionToolParam, checkBetaCustomToolParam]);
     }
   }
+};
+
+export interface BetaNamespaceToolRefParam {
+  type: "namespace";
+  name: string;
+}
+
+/** Checks a {@link BetaNamespaceToolRefParam} as the API sent it. */
+export const checkBetaNamespaceToolRefParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "name"]);
 };

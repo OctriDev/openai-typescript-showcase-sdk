@@ -3,21 +3,9 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `ProjectUserDeleteResponse` API schema.
- */
 export interface ProjectUserDeleteResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "organization.project.user.deleted" | (string & {});
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
+  object: "organization.project.user.deleted";
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
   [key: string]: any;
 }

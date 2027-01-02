@@ -8,10 +8,13 @@ export const wireProjects: Record<string, WireSchema | WireType> = {
     createdAt: { wire: "created_at" },
     archivedAt: { wire: "archived_at" },
     externalKeyId: { wire: "external_key_id" },
+    accessPrograms: { wire: "access_programs" },
   },
   ProjectApiKey: {
+    spendLimit: { wire: "spend_limit", type: "SpendLimit" },
     redactedValue: { wire: "redacted_value" },
     createdAt: { wire: "created_at" },
+    deletedAt: { wire: "deleted_at" },
     expiresAt: { wire: "expires_at" },
     lastUsedAt: { wire: "last_used_at" },
     ownerProjectAccess: { wire: "owner_project_access" },
@@ -76,10 +79,12 @@ export const wireProjects: Record<string, WireSchema | WireType> = {
     createdAt: { wire: "created_at" },
   },
   ProjectServiceAccountApiKey: {
+    spendLimit: { wire: "spend_limit", type: "SpendLimit" },
     createdAt: { wire: "created_at" },
     expiresAt: { wire: "expires_at" },
   },
   ProjectServiceAccountCreateRequest: {
+    spendLimit: { wire: "spend_limit", type: "PropertiesSpendLimit" },
     createServiceAccountOnly: { wire: "create_service_account_only" },
     expiresInSeconds: { wire: "expires_in_seconds" },
   },
@@ -94,6 +99,7 @@ export const wireProjects: Record<string, WireSchema | WireType> = {
     hasMore: { wire: "has_more" },
   },
   ProjectUpdateRequest: {
+    accessPrograms: { wire: "access_programs" },
     externalKeyId: { wire: "external_key_id" },
   },
   ProjectUser: {
@@ -108,7 +114,13 @@ export const wireProjects: Record<string, WireSchema | WireType> = {
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
   },
+  UpdateProjectKeySpendLimitParams: {
+    thresholdAmount: { wire: "threshold_amount" },
+  },
   UpdateProjectApiKeyBody: {
+    spendLimit: { wire: "spend_limit", type: "UpdateProjectKeySpendLimitParams" },
     expiresInSeconds: { wire: "expires_in_seconds" },
   },
+  PropertiesSpendLimit: "CreateSpendLimitParams",
+  SpendLimit: "ApiKeySpendLimitBody",
 };

@@ -14,7 +14,10 @@ export const wireSharedFunction: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "function_call_output" },
     callId: { wire: "call_id" },
     caller: { wire: "caller", type: "ToolCallCallerParam" },
-    output: { wire: "output", type: ["InputTextContent", "InputImageContent", "InputFileContent"] },
+    output: {
+      wire: "output",
+      type: ["InputTextContent", "InputImageContent", "InputFileContent", "ToolAudioContent"],
+    },
     createdBy: { wire: "created_by" },
   },
   FunctionTool: {
@@ -60,7 +63,12 @@ export const wireSharedFunction: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "function_call_output" },
     output: {
       wire: "output",
-      type: ["InputTextContentParam", "InputImageContentParamAutoParam", "InputFileContentParam"],
+      type: [
+        "InputTextContentParam",
+        "InputImageContentParamAutoParam",
+        "InputFileContentParam",
+        "ResponsesFunctionCallOutputItemParamOutputItemInputAudio",
+      ],
     },
     caller: { wire: "caller", type: "ToolCallCallerParam" },
   },
@@ -82,7 +90,10 @@ export const wireSharedFunction: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "function_call_output" },
     callId: { wire: "call_id" },
     caller: { wire: "caller", type: "ToolCallCallerParam" },
-    output: { wire: "output", type: ["InputTextContent", "InputImageContent", "InputFileContent"] },
+    output: {
+      wire: "output",
+      type: ["InputTextContent", "InputImageContent", "InputFileContent", "ToolAudioContent"],
+    },
   },
   FunctionShellAction: {
     timeoutMs: { wire: "timeout_ms" },
@@ -107,7 +118,12 @@ export const wireSharedFunction: Record<string, WireSchema | WireType> = {
   FunctionShellCallOutputContentParam: {
     outcome: { wire: "outcome", type: "FunctionShellCallOutputOutcomeParam" },
   },
-  FunctionAndCustomToolCallOutput: ["InputTextContent", "InputImageContent", "InputFileContent"],
+  FunctionAndCustomToolCallOutput: [
+    "InputTextContent",
+    "InputImageContent",
+    "InputFileContent",
+    "ToolAudioContent",
+  ],
   FunctionShellCallOutputOutcomeParam: "FunctionShellCallOutputExitOutcomeParam",
   FunctionShellToolParamEnvironment: ["ContainerAutoParam", "ContainerReferenceParam"],
   FunctionShellCallEnvironment: "ContainerReferenceResource",

@@ -27,9 +27,9 @@ export type SearchVectorStoreParams = VectorStoreSearchRequest & {
 };
 
 /**
- * Searches a vector store for relevant file chunks using one or more queries and optional
- * file-attribute filters. Set `max_num_results` to control the result count and `ranking_options`
- * to configure ranking; use `next_page` to continue when more results are available.
+ * Searches a vector store for relevant file-content chunks using a text query and optional
+ * file-attribute filters. Supply `query` as a string or a non-empty array of strings, and use
+ * `max_num_results` or `ranking_options` to adjust the results.
  *
  * Search a vector store for relevant chunks based on a query and file attributes filter.
  *
@@ -56,7 +56,7 @@ export function searchVectorStore(
 ): SdkPromise<SdkResource<VectorStoreSearchResultsPage>> {
   return sdkPromise(
     async () => {
-      if (maxNumResults != null) {
+      if (maxNumResults !== undefined) {
         validateRange("max_num_results", maxNumResults, { min: 1, max: 50 });
       }
 
@@ -64,7 +64,7 @@ export function searchVectorStore(
         method: "POST",
         path: `/vector_stores/${encodePathSegment(vectorStoreId, "vector_store_id")}/search`,
         operationId: "searchVectorStore",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -77,17 +77,17 @@ export function searchVectorStore(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVectorStoreSearchResultsPage),
+              checkResponse(response.data, checkVectorStoreSearchResultsPage),
               "VectorStoreSearchResultsPage",
             ) as VectorStoreSearchResultsPage,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

@@ -5,13 +5,7 @@ export type LiveToolChoiceEnum = "auto" | "none" | "required" | (string & {});
 
 export type LiveToolChoiceValueEnum = "none" | "auto" | "required" | (string & {});
 
-/**
- * Typed representation of the `LiveToolSearchToolInputParam` API schema.
- */
 export interface LiveToolSearchToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "tool_search";
   [key: string]: any;
 }

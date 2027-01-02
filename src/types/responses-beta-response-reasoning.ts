@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -42,7 +42,7 @@ export interface BetaResponseReasoningSummaryPartAddedEvent {
     /**
      * The type of the summary part. Always `summary_text`.
      */
-    type: "summary_text" | (string & {});
+    type: "summary_text";
     /**
      * The text of the summary part.
      */
@@ -63,7 +63,6 @@ export const checkBetaResponseReasoningSummaryPartAddedEvent: ResponseCheck = (v
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_summary_part.added"]);
   checkField(value, path, "part", (value, path) => {
     requireFields(value, path, ["type", "text"]);
   });
@@ -109,7 +108,7 @@ export interface BetaResponseReasoningSummaryPartDoneEvent {
     /**
      * The type of the summary part. Always `summary_text`.
      */
-    type: "summary_text" | (string & {});
+    type: "summary_text";
     /**
      * The text of the summary part.
      */
@@ -130,7 +129,6 @@ export const checkBetaResponseReasoningSummaryPartDoneEvent: ResponseCheck = (va
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_summary_part.done"]);
   checkField(value, path, "part", (value, path) => {
     requireFields(value, path, ["type", "text"]);
   });
@@ -182,7 +180,6 @@ export const checkBetaResponseReasoningSummaryTextDeltaEvent: ResponseCheck = (v
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_summary_text.delta"]);
 };
 
 /**
@@ -231,7 +228,6 @@ export const checkBetaResponseReasoningSummaryTextDoneEvent: ResponseCheck = (va
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_summary_text.done"]);
 };
 
 /**
@@ -280,7 +276,6 @@ export const checkBetaResponseReasoningTextDeltaEvent: ResponseCheck = (value, p
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_text.delta"]);
 };
 
 /**
@@ -329,5 +324,4 @@ export const checkBetaResponseReasoningTextDoneEvent: ResponseCheck = (value, pa
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.reasoning_text.done"]);
 };

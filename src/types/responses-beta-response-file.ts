@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -38,7 +38,6 @@ export interface BetaResponseFileSearchCallCompletedEvent {
 export const checkBetaResponseFileSearchCallCompletedEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.file_search_call.completed"]);
 };
 
 /**
@@ -72,7 +71,6 @@ export interface BetaResponseFileSearchCallInProgressEvent {
 export const checkBetaResponseFileSearchCallInProgressEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.file_search_call.in_progress"]);
 };
 
 /**
@@ -106,5 +104,4 @@ export interface BetaResponseFileSearchCallSearchingEvent {
 export const checkBetaResponseFileSearchCallSearchingEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.file_search_call.searching"]);
 };

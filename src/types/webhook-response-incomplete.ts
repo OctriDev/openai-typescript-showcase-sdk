@@ -26,10 +26,10 @@ export interface WebhookResponseIncomplete {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `response.incomplete`.
    */
-  type: "response.incomplete" | (string & {});
+  type: "response.incomplete";
   [key: string]: any;
 }

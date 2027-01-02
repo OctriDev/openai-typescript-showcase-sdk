@@ -28,9 +28,7 @@ export interface RetrieveProjectModelPermissionsParams {
 }
 
 /**
- * Retrieves the model permission policy for a project. Use `project_id` to identify the project
- * whose model access policy you want to inspect. The response includes the policy mode and the
- * model IDs it applies to.
+ * Retrieves a project’s model permission policy. Use the returned `mode` and `model_ids` to inspect whether the policy allows or denies the listed models.
  *
  * Returns model permissions for a project.
  *
@@ -57,17 +55,17 @@ export function retrieveProjectModelPermissions(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectModelPermissions),
+              checkResponse(response.data, checkProjectModelPermissions),
               "ProjectModelPermissions",
             ) as ProjectModelPermissions,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -79,7 +77,7 @@ export type UpdateProjectModelPermissionsParams = ProjectModelPermissionsUpdateR
 };
 
 /**
- * Updates a project's model permission policy. Provide `mode` and `model_ids` to specify whether the listed models are allowed or denied. The response returns the updated policy.
+ * Updates a project’s model permission policy. Supply `mode` and `model_ids` to define whether the listed models are allowed or denied. The response returns the updated policy.
  *
  * Updates model permissions for a project.
  *
@@ -113,17 +111,17 @@ export function updateProjectModelPermissions(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectModelPermissions),
+              checkResponse(response.data, checkProjectModelPermissions),
               "ProjectModelPermissions",
             ) as ProjectModelPermissions,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -135,8 +133,8 @@ export interface DeleteProjectModelPermissionsParams {
 }
 
 /**
- * Deletes the model permission policy for a project. Use `project_id` to identify the project whose
- * policy you want to remove. The response confirms whether the permissions were deleted.
+ * Deletes the model permission settings for a project. Use this operation to remove the project’s
+ * model allowlist or denylist policy. The response confirms whether the settings were deleted.
  *
  * Deletes model permissions for a project.
  *
@@ -163,12 +161,12 @@ export function deleteProjectModelPermissions(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () =>
-          checkResponse(_resp.data, checkProjectModelPermissionsDeleteResponse),
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkProjectModelPermissionsDeleteResponse),
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

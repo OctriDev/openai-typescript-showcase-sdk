@@ -31,9 +31,6 @@ export interface Certificate {
    * The Unix timestamp (in seconds) of when the certificate was uploaded.
    */
   createdAt: number;
-  /**
-   * Required object value serialized in the `certificate_details` wire field.
-   */
   certificateDetails: {
     /**
      * The Unix timestamp (in seconds) of when the certificate becomes valid.
@@ -62,14 +59,11 @@ export const checkCertificate: ResponseCheck = (value, path) => {
   nullWhenMissing(value, ["name"]);
 };
 
-/**
- * Typed representation of the `DeleteCertificateResponse` API schema.
- */
 export interface DeleteCertificateResponse {
   /**
    * The object type, must be `certificate.deleted`.
    */
-  object: "certificate.deleted" | (string & {});
+  object: "certificate.deleted";
   /**
    * The ID of the certificate that was deleted.
    */
@@ -82,34 +76,18 @@ export const checkDeleteCertificateResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "id"]);
 };
 
-/**
- * Typed representation of the `ListCertificatesResponse` API schema.
- */
 export interface ListCertificatesResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: OrganizationCertificate[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "cert_abc"
    */
   firstId: string | null;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "cert_abc"
    */
   lastId: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
+  object: "list";
   [key: string]: any;
 }
 
@@ -120,34 +98,18 @@ export const checkListCertificatesResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkOrganizationCertificate);
 };
 
-/**
- * Typed representation of the `ListProjectCertificatesResponse` API schema.
- */
 export interface ListProjectCertificatesResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: OrganizationProjectCertificate[];
   /**
-   * Required `string` value serialized in the `first_id` wire field.
-   *
    * @example "cert_abc"
    */
   firstId: string | null;
   /**
-   * Required `string` value serialized in the `last_id` wire field.
-   *
    * @example "cert_abc"
    */
   lastId: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
+  object: "list";
   [key: string]: any;
 }
 
@@ -158,9 +120,6 @@ export const checkListProjectCertificatesResponse: ResponseCheck = (value, path)
   checkItems(value, path, "data", checkOrganizationProjectCertificate);
 };
 
-/**
- * Typed representation of the `ModifyCertificateRequest` API schema.
- */
 export interface ModifyCertificateRequest {
   /**
    * The updated name for the certificate
@@ -176,7 +135,7 @@ export interface OrganizationCertificate {
   /**
    * The object type, which is always `organization.certificate`.
    */
-  object: "organization.certificate" | (string & {});
+  object: "organization.certificate";
   /**
    * The identifier, which can be referenced in API endpoints
    */
@@ -189,9 +148,6 @@ export interface OrganizationCertificate {
    * The Unix timestamp (in seconds) of when the certificate was uploaded.
    */
   createdAt: number;
-  /**
-   * Required object value serialized in the `certificate_details` wire field.
-   */
   certificateDetails: {
     /**
      * The Unix timestamp (in seconds) of when the certificate becomes valid.
@@ -216,17 +172,11 @@ export const checkOrganizationCertificate: ResponseCheck = (value, path) => {
   nullWhenMissing(value, ["name"]);
 };
 
-/**
- * Typed representation of the `OrganizationCertificateActivationResponse` API schema.
- */
 export interface OrganizationCertificateActivationResponse {
   /**
    * The organization certificate activation result type.
    */
-  object: "organization.certificate.activation" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "organization.certificate.activation";
   data: OrganizationCertificate[];
   [key: string]: any;
 }
@@ -237,17 +187,11 @@ export const checkOrganizationCertificateActivationResponse: ResponseCheck = (va
   checkItems(value, path, "data", checkOrganizationCertificate);
 };
 
-/**
- * Typed representation of the `OrganizationCertificateDeactivationResponse` API schema.
- */
 export interface OrganizationCertificateDeactivationResponse {
   /**
    * The organization certificate deactivation result type.
    */
-  object: "organization.certificate.deactivation" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "organization.certificate.deactivation";
   data: OrganizationCertificate[];
   [key: string]: any;
 }
@@ -265,7 +209,7 @@ export interface OrganizationProjectCertificate {
   /**
    * The object type, which is always `organization.project.certificate`.
    */
-  object: "organization.project.certificate" | (string & {});
+  object: "organization.project.certificate";
   /**
    * The identifier, which can be referenced in API endpoints
    */
@@ -278,9 +222,6 @@ export interface OrganizationProjectCertificate {
    * The Unix timestamp (in seconds) of when the certificate was uploaded.
    */
   createdAt: number;
-  /**
-   * Required object value serialized in the `certificate_details` wire field.
-   */
   certificateDetails: {
     /**
      * The Unix timestamp (in seconds) of when the certificate becomes valid.
@@ -305,17 +246,11 @@ export const checkOrganizationProjectCertificate: ResponseCheck = (value, path) 
   nullWhenMissing(value, ["name"]);
 };
 
-/**
- * Typed representation of the `OrganizationProjectCertificateActivationResponse` API schema.
- */
 export interface OrganizationProjectCertificateActivationResponse {
   /**
    * The project certificate activation result type.
    */
-  object: "organization.project.certificate.activation" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "organization.project.certificate.activation";
   data: OrganizationProjectCertificate[];
   [key: string]: any;
 }
@@ -329,17 +264,11 @@ export const checkOrganizationProjectCertificateActivationResponse: ResponseChec
   checkItems(value, path, "data", checkOrganizationProjectCertificate);
 };
 
-/**
- * Typed representation of the `OrganizationProjectCertificateDeactivationResponse` API schema.
- */
 export interface OrganizationProjectCertificateDeactivationResponse {
   /**
    * The project certificate deactivation result type.
    */
-  object: "organization.project.certificate.deactivation" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "organization.project.certificate.deactivation";
   data: OrganizationProjectCertificate[];
   [key: string]: any;
 }
@@ -353,20 +282,11 @@ export const checkOrganizationProjectCertificateDeactivationResponse: ResponseCh
   checkItems(value, path, "data", checkOrganizationProjectCertificate);
 };
 
-/**
- * Typed representation of the `ToggleCertificatesRequest` API schema.
- */
 export interface ToggleCertificatesRequest {
-  /**
-   * Required array value serialized in the `certificate_ids` wire field.
-   */
   certificateIds: string[];
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `UploadCertificateRequest` API schema.
- */
 export interface UploadCertificateRequest {
   /**
    * An optional name for the certificate

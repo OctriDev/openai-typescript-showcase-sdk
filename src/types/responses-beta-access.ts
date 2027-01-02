@@ -5,9 +5,6 @@ import type { BetaCyberAccessProgramEnum } from "./responses-beta-shared";
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `BetaAccessProgramsBody` API schema.
- */
 export interface BetaAccessProgramsBody {
   /**
    * The effective Cyber access program used for this response.

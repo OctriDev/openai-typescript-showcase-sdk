@@ -3,23 +3,17 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import type { BetaResponseLogProb } from "./responses-beta-response-in-progress-event";
+import type { BetaResponseLogProb } from "./responses-beta-response-incomplete-event";
 
 import type { BetaVerbosity } from "./responses-beta-summary-text-content";
 
 import type { BetaTextResponseFormatConfiguration } from "./responses-beta-text";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
-import { checkBetaResponseLogProb } from "./responses-beta-response-in-progress-event";
+import { checkBetaResponseLogProb } from "./responses-beta-response-incomplete-event";
 
 import { checkBetaTextResponseFormatConfiguration } from "./responses-beta-text";
 
@@ -74,7 +68,6 @@ export const checkBetaResponseTextDeltaEvent: ResponseCheck = (value, path) => {
     "logprobs",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.output_text.delta"]);
   checkItems(value, path, "logprobs", checkBetaResponseLogProb);
 };
 
@@ -129,7 +122,6 @@ export const checkBetaResponseTextDoneEvent: ResponseCheck = (value, path) => {
     "logprobs",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.output_text.done"]);
   checkItems(value, path, "logprobs", checkBetaResponseLogProb);
 };
 
@@ -149,16 +141,11 @@ export interface BetaResponseTextParam {
    *
    * The default format is `{ "type": "text" }` with no additional options.
    *
-   * **Not recommended for gpt-4o and newer models:**
-   *
    * Setting to `{ "type": "json_object" }` enables the older JSON mode, which
    * ensures the message the model generates is valid JSON. Using `json_schema`
    * is preferred for models that support it.
    */
   format?: BetaTextResponseFormatConfiguration;
-  /**
-   * Optional API value serialized in the `verbosity` wire field.
-   */
   verbosity?: BetaVerbosity;
   [key: string]: any;
 }

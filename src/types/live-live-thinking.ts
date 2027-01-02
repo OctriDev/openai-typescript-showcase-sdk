@@ -47,17 +47,11 @@ export interface LiveThinkingAppended {
  * }
  */
 export interface LiveThinkingAppendParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.thinking.append`.
    */
   type: "session.thinking.append";
-  /**
-   * Required API value serialized in the `delegation_id` wire field.
-   */
   delegationId: string | null;
   /**
    * Silent reasoning or progress context, limited to 500 tokens. It does not directly request speech, but can influence later speech and is not a secrecy boundary.

@@ -5,13 +5,7 @@ import type { ChatkitWorkflow } from "./shared-chatkit";
 
 import type { FunctionObject } from "./shared-function-shared";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkChatkitWorkflow } from "./shared-chatkit";
 
@@ -53,9 +47,6 @@ export interface ChatCompletionTool {
    * The type of the tool. Currently, only `function` is supported.
    */
   type: "function";
-  /**
-   * Required object value serialized in the `function` wire field.
-   */
   function: FunctionObject;
   [key: string]: any;
 }
@@ -63,7 +54,6 @@ export interface ChatCompletionTool {
 /** Checks a {@link ChatCompletionTool} as the API sent it. */
 export const checkChatCompletionTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "function"]);
-  checkEnum(value, path, "type", ["function"]);
   checkField(value, path, "function", checkFunctionObject);
 };
 
@@ -118,13 +108,7 @@ export interface ChatSessionFileUpload {
    * Indicates if uploads are enabled for the session.
    */
   enabled: boolean;
-  /**
-   * Required `integer` value serialized in the `max_file_size` wire field.
-   */
   maxFileSize: number | null;
-  /**
-   * Required `integer` value serialized in the `max_files` wire field.
-   */
   maxFiles: number | null;
   [key: string]: any;
 }
@@ -143,9 +127,6 @@ export interface ChatSessionHistory {
    * Indicates if chat history is persisted for the session.
    */
   enabled: boolean;
-  /**
-   * Required `integer` value serialized in the `recent_threads` wire field.
-   */
   recentThreads: number | null;
   [key: string]: any;
 }
@@ -220,7 +201,7 @@ export interface ChatSessionResource {
   /**
    * Type discriminator that is always `chatkit.session`.
    */
-  object: "chatkit.session" | (string & {});
+  object: "chatkit.session";
   /**
    * Unix timestamp (in seconds) for when the session expires.
    */

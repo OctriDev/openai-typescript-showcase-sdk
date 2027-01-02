@@ -48,9 +48,6 @@ export interface RealtimeMCPApprovalResponse {
    * Whether the request was approved.
    */
   approve: boolean;
-  /**
-   * Optional `string` value serialized in the `reason` wire field.
-   */
   reason?: string | null;
   [key: string]: any;
 }

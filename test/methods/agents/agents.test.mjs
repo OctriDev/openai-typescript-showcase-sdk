@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,35 @@ import {
   updateAgent,
   deleteAgent,
 } from "../../../dist/methods/agents/agents.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_domains",
+  "allowed_tools",
+  "blocked_domains",
+  "capability_directories",
+  "connection_origin",
+  "container_size",
+  "context_size",
+  "credential_id",
+  "default_environment",
+  "defer_loading",
+  "env_vars",
+  "file_id",
+  "include_screenshots",
+  "max_concurrent_subagents",
+  "media_type",
+  "multi_agent",
+  "request_metadata",
+  "server_label",
+  "server_url",
+  "service_tier",
+  "setup_commands",
+  "skill_id",
+  "store_id",
+  "time_awareness",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -48,43 +78,55 @@ const CALL = {
     route: "createAgent",
     endpoint: "POST /agents",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "updated_at", "service_tier", "multi_agent"],
+    renamedKeys: ["created_at", "updated_at", "default_environment", "service_tier", "multi_agent"],
     invoke: (bag) =>
       createAgent(config, {
         model: bag.__body?.["model"],
+        defaultEnvironment: inSdkNames(
+          bag.__body?.["default_environment"],
+          "AgentEnvironmentParam",
+        ),
+        experimental: inSdkNames(bag.__body?.["experimental"], "ExperimentalConfigParam"),
         metadata: bag.__body?.["metadata"],
         name: bag.__body?.["name"],
         reasoning: bag.__body?.["reasoning"],
         text: bag.__body?.["text"],
         serviceTier: bag.__body?.["service_tier"],
         instructions: bag.__body?.["instructions"],
-        tools: bag.__body?.["tools"],
-        multiAgent: bag.__body?.["multi_agent"],
+        tools: inSdkNames(bag.__body?.["tools"], "PersistedAgentToolConfigParam"),
+        multiAgent: inSdkNames(bag.__body?.["multi_agent"], "MultiAgentConfigCurrentParam"),
+        compaction: bag.__body?.["compaction"],
       }),
   },
   retrieveAgent: {
     route: "retrieveAgent",
     endpoint: "GET /agents/{agent_id}",
     mediaType: null,
-    renamedKeys: ["created_at", "updated_at", "service_tier", "multi_agent"],
+    renamedKeys: ["created_at", "updated_at", "default_environment", "service_tier", "multi_agent"],
     invoke: (bag) => retrieveAgent(config, { agentId: bag["agent_id"] }),
   },
   updateAgent: {
     route: "updateAgent",
     endpoint: "POST /agents/{agent_id}",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "updated_at", "service_tier", "multi_agent"],
+    renamedKeys: ["created_at", "updated_at", "default_environment", "service_tier", "multi_agent"],
     invoke: (bag) =>
       updateAgent(config, {
+        experimental: inSdkNames(bag.__body?.["experimental"], "ExperimentalConfigOverridesParam"),
         model: bag.__body?.["model"],
         reasoning: bag.__body?.["reasoning"],
         text: bag.__body?.["text"],
         serviceTier: bag.__body?.["service_tier"],
         instructions: bag.__body?.["instructions"],
-        multiAgent: bag.__body?.["multi_agent"],
+        multiAgent: inSdkNames(bag.__body?.["multi_agent"], "MultiAgentConfigCurrentParam"),
+        compaction: bag.__body?.["compaction"],
+        defaultEnvironment: inSdkNames(
+          bag.__body?.["default_environment"],
+          "AgentEnvironmentParam",
+        ),
         metadata: bag.__body?.["metadata"],
         name: bag.__body?.["name"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "PersistedAgentToolConfigParam"),
         agentId: bag["agent_id"],
       }),
   },
@@ -98,7 +140,9 @@ const CALL = {
 
 test("agents/agents methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -204,7 +248,7 @@ test("agents/agents methods reach the mock server and decode its responses", asy
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -215,7 +259,7 @@ test("agents/agents methods reach the mock server and decode its responses", asy
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

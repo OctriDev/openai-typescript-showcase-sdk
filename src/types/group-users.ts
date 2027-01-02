@@ -83,7 +83,7 @@ export interface GroupUserAssignment {
   /**
    * Always `group.user`.
    */
-  object: "group.user" | (string & {});
+  object: "group.user";
   /**
    * Identifier of the user that was added.
    */
@@ -107,7 +107,7 @@ export interface GroupUserDeletedResource {
   /**
    * Always `group.user.deleted`.
    */
-  object: "group.user.deleted" | (string & {});
+  object: "group.user.deleted";
   /**
    * Whether the group membership was removed.
    */
@@ -127,7 +127,7 @@ export interface UserListResource {
   /**
    * Always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * Users in the current page.
    */

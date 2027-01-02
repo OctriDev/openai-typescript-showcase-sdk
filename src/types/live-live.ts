@@ -9,13 +9,7 @@ import type {
   LiveSessionAudioFormatPCMUParam,
 } from "./live-live-session-shared";
 
-/**
- * Typed representation of the `LiveApplyPatchToolInputParam` API schema.
- */
 export interface LiveApplyPatchToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "apply_patch";
   [key: string]: any;
 }
@@ -34,31 +28,23 @@ export type LiveAudioFormat =
   | LiveSessionAudioFormatPCMAParam
   | UnknownLiveAudioFormat;
 
-/**
- * Typed representation of the `LiveCodeInterpreterToolInputParam` API schema.
- */
+export type LiveCallableToolAllowedCaller = "direct" | "programmatic" | (string & {});
+
 export interface LiveCodeInterpreterToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "code_interpreter";
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveComputerToolInputParam` API schema.
- */
 export interface LiveComputerToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "computer";
   [key: string]: any;
 }
 
 /**
- * Typed representation of the `LiveConnectParams` API schema.
+ * Opaque application data supplied on the activated Instant Connect ticket.
  */
+export type LiveConnectionApp = Record<string, unknown>;
+
 export type LiveConnectParams = Record<string, unknown>;
 
 /**
@@ -80,13 +66,13 @@ export interface LiveDataChannelConfigParam {
    * Client event types that the frontend data channel may send. Use 'all' to allow every client
    * event; an empty array allows none. Omission preserves the existing allow-all behavior.
    */
-  allowedClientEvents?: "all" | (string & {}) | string[];
+  allowedClientEvents?: "all" | string[];
   /**
    * Server events that may be sent to the frontend data channel. Use 'all' to allow every server
    * event; an empty array allows none. Omission preserves the existing allow-all behavior.
    * Responses events use an object with type 'response.event' and a response_event selector.
    */
-  allowedServerEvents?: "all" | (string & {}) | LiveAllowedServerEventParam[];
+  allowedServerEvents?: "all" | LiveAllowedServerEventParam[];
   [key: string]: any;
 }
 
@@ -127,24 +113,12 @@ export interface LiveErrorEvent {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveFileSearchToolInputParam` API schema.
- */
 export interface LiveFileSearchToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "file_search";
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveImageGenerationToolInputParam` API schema.
- */
 export interface LiveImageGenerationToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "image_generation";
   [key: string]: any;
 }
@@ -210,31 +184,20 @@ export interface LiveLiveError {
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveNamespaceToolInputParam` API schema.
- */
+export type LiveMessagePhase = "commentary" | "final_answer" | (string & {});
+
 export interface LiveNamespaceToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "namespace";
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveProgrammaticToolInputParam` API schema.
- */
 export interface LiveProgrammaticToolInputParam {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "programmatic_tool_calling";
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveSkillReferenceParam` API schema.
- */
+export type LiveSIPAudioCodecPreferences = string[];
+
 export interface LiveSkillReferenceParam {
   /**
    * References a skill created with the /v1/skills endpoint.
@@ -244,9 +207,6 @@ export interface LiveSkillReferenceParam {
    * The ID of the referenced skill.
    */
   skillId: string;
-  /**
-   * Optional `string` value serialized in the `version` wire field.
-   */
   version?: string | null;
   [key: string]: any;
 }

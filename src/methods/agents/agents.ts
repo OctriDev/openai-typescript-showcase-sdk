@@ -42,11 +42,11 @@ function _listAgents(
 ): SdkPromise<SdkResource<AgentListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -54,15 +54,7 @@ function _listAgents(
         method: "GET",
         path: `/agents`,
         operationId: "listAgents",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -73,17 +65,17 @@ function _listAgents(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAgentListResource),
+              checkResponse(response.data, checkAgentListResource),
               "AgentListResource",
             ) as AgentListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -109,8 +101,8 @@ export async function* listAgents(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -125,10 +117,10 @@ export async function* listAgentsPages(
     const _page = await _listAgents(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -142,6 +134,10 @@ export type CreateAgentRequestParams = CreateAgentParams;
  *
  * @param model - The model to use for the agent. The requested model name is
  *   preserved.
+ * @param defaultEnvironment - The default environment for new sessions. Omit it
+ *   to choose an environment at session creation.
+ * @param experimental - Experimental agent settings. All experimental features
+ *   default to disabled.
  * @param metadata - Up to 16 string key-value pairs, with keys up to 64 and
  *   values up to 512 characters. Omission or null defaults to an empty map.
  * @param name - A human-readable name for the agent. Omission or null leaves the
@@ -158,11 +154,14 @@ export type CreateAgentRequestParams = CreateAgentParams;
  *   tool list must fit within 3 MiB (3,145,728 bytes) of compact UTF-8 JSON.
  * @param multiAgent - Configuration for creating and coordinating subagents.
  *   Subagent tools are disabled by default.
+ * @param compaction - Context compaction settings.
  */
 export function createAgent(
   config: ClientConfig,
   {
     model,
+    defaultEnvironment,
+    experimental,
     metadata,
     name,
     reasoning,
@@ -171,6 +170,7 @@ export function createAgent(
     instructions,
     tools,
     multiAgent,
+    compaction,
   }: CreateAgentRequestParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<AgentResource>> {
@@ -178,15 +178,15 @@ export function createAgent(
     async () => {
       validateLength("model", model, { min: 0, max: 1048576 });
 
-      if (name != null) {
+      if (name !== undefined && name !== null) {
         validateLength("name", name, { min: 0, max: 128 });
       }
 
-      if (instructions != null) {
+      if (instructions !== undefined && instructions !== null) {
         validateLength("instructions", instructions, { min: 0, max: 1048576 });
       }
 
-      if (tools != null) {
+      if (tools !== undefined && tools !== null) {
         validateItems("tools", tools, { min: 0, max: 2000 });
       }
 
@@ -194,42 +194,37 @@ export function createAgent(
         method: "POST",
         path: `/agents`,
         operationId: "createAgent",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           model,
+          default_environment: toWire(defaultEnvironment, "AgentEnvironmentParam"),
+          experimental: toWire(experimental, "ExperimentalConfigParam"),
           metadata,
           name,
           reasoning,
           text,
           service_tier: serviceTier,
           instructions,
-          tools,
+          tools: toWire(tools, "PersistedAgentToolConfigParam"),
           multi_agent: toWire(multiAgent, "MultiAgentConfigCurrentParam"),
+          compaction,
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAgentResource),
+              checkResponse(response.data, checkAgentResource),
               "AgentResource",
             ) as AgentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -258,31 +253,23 @@ export function retrieveAgent(
         method: "GET",
         path: `/agents/${encodePathSegment(agentId, "agent_id")}`,
         operationId: "retrieveAgent",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAgentResource),
+              checkResponse(response.data, checkAgentResource),
               "AgentResource",
             ) as AgentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -297,6 +284,8 @@ export type UpdateAgentRequestParams = UpdateAgentParams & {
  * Updates a reusable agent. See [agent configuration](https://developers.openai.com/api/docs/guides/agents-api/configuration).
  *
  * @param agentId - The ID of the reusable agent.
+ * @param experimental - Experimental settings to merge by key. Omitted settings
+ *   keep their current values.
  * @param model - The model to use for the agent. The requested model name is
  *   preserved.
  * @param reasoning - Configuration for model reasoning. Omit to keep the current
@@ -306,6 +295,12 @@ export type UpdateAgentRequestParams = UpdateAgentParams & {
  * @param instructions - Additional instructions appended to the agent's default
  *   base instructions. Omit to leave unchanged.
  * @param multiAgent - Configuration for creating and coordinating subagents.
+ * @param compaction - Context compaction settings.
+ * @param defaultEnvironment - Change the default environment for future
+ *   sessions. Omit to keep it or pass null to remove it. With the same environment
+ *   type, omitted or null fields keep their saved values. Each supplied value
+ *   replaces the whole field. Supplying `env` replaces even the variables hidden
+ *   by GET. Changing the type replaces the whole environment.
  * @param metadata - Replaces all metadata. Omit to leave unchanged, or pass null
  *   or {} to clear it. Up to 16 string key-value pairs, with keys up to 64 and
  *   values up to 512 characters.
@@ -319,12 +314,15 @@ export function updateAgent(
   config: ClientConfig,
   {
     agentId,
+    experimental,
     model,
     reasoning,
     text,
     serviceTier,
     instructions,
     multiAgent,
+    compaction,
+    defaultEnvironment,
     metadata,
     name,
     tools,
@@ -335,19 +333,19 @@ export function updateAgent(
     async () => {
       validateLength("agent_id", agentId, { min: 0, max: 1048576 });
 
-      if (model != null) {
+      if (model !== undefined) {
         validateLength("model", model, { min: 0, max: 1048576 });
       }
 
-      if (instructions != null) {
+      if (instructions !== undefined && instructions !== null) {
         validateLength("instructions", instructions, { min: 0, max: 1048576 });
       }
 
-      if (name != null) {
+      if (name !== undefined && name !== null) {
         validateLength("name", name, { min: 0, max: 128 });
       }
 
-      if (tools != null) {
+      if (tools !== undefined && tools !== null) {
         validateItems("tools", tools, { min: 0, max: 2000 });
       }
 
@@ -355,42 +353,37 @@ export function updateAgent(
         method: "POST",
         path: `/agents/${encodePathSegment(agentId, "agent_id")}`,
         operationId: "updateAgent",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
+          experimental: toWire(experimental, "ExperimentalConfigOverridesParam"),
           model,
           reasoning,
           text,
           service_tier: serviceTier,
           instructions,
           multi_agent: toWire(multiAgent, "MultiAgentConfigCurrentParam"),
+          compaction,
+          default_environment: toWire(defaultEnvironment, "AgentEnvironmentParam"),
           metadata,
           name,
-          tools,
+          tools: toWire(tools, "PersistedAgentToolConfigParam"),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAgentResource),
+              checkResponse(response.data, checkAgentResource),
               "AgentResource",
             ) as AgentResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -419,24 +412,16 @@ export function deleteAgent(
         method: "DELETE",
         path: `/agents/${encodePathSegment(agentId, "agent_id")}`,
         operationId: "deleteAgent",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedAgentResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedAgentResource)),
+        response.data,
       ),
   );
 }

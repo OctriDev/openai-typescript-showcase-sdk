@@ -2,12 +2,12 @@
 // This file is machine-generated from your OpenAPI spec.
 
 import { IncludeEnum } from "../types/shared";
-import { InputItem } from "../types/shared-input";
 import {
+  ConversationInputItemRequest,
   ConversationItem,
   ConversationItemList,
   ConversationResource,
-  CreateConversationBody,
+  CreateConversationBodyRequest,
   DeletedConversationResource,
   UpdateConversationBody,
   checkConversationItem,
@@ -35,25 +35,27 @@ export type CreateConversationItemsError = ErrorResponse;
 
 export interface CreateConversationItemsParams {
   conversationId: string;
-  items: InputItem[];
+  items: ConversationInputItemRequest[];
   include?: IncludeEnum[];
   [key: string]: any;
 }
 
 /**
- * Adds items to a conversation. Supply up to 20 items in `items`; a compaction trigger, if included, must be the final item in the request.
+ * Creates items in a conversation, including messages and other supported conversation item types.
+ * Supply the items in `items`, and use `include` to request supported additional output data. You
+ * can add up to 20 items in one request.
  *
  * Create items in a conversation with the given ID.
  *
  * @param conversationId - The ID of the conversation to add the item to.
  * @param items - The items to add to the conversation. You may add up to 20
- *   items at a time.
+ *   items at a time. Function and custom tool outputs cannot include audio here.
+ *   To save a tool result with audio, pass the conversation ID to `POST
+ *   /v1/responses`.
  * @param include - Additional fields to include in the response. See the
  *   `include` parameter for [listing Conversation items
- *   above](https://developers.openai.com/api/reference/resources/conversations/sub
- *   resources/items/methods/list#%28resource%29%20conversations.items%20%3E%20%28m
- *   ethod%29%20list%20%3E%20%28params%29%20default%20%3E%20%28param%29%20include%2
- *   0%3E%20%28schema%29) for more information.
+ *   above](https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list#%28resource%29%20conversations.items%20%3E%20%28method%29%20list%20%3E%20%28params%29%20default%20%3E%20%28param%29%20include%20%3E%20%28schema%29)
+ *   for more information.
  */
 export function createConversationItems(
   config: ClientConfig,
@@ -68,12 +70,7 @@ export function createConversationItems(
         method: "POST",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}/items`,
         operationId: "createConversationItems",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -81,22 +78,22 @@ export function createConversationItems(
         },
         body: {
           ..._bodyExtras,
-          items: toWire(items, "InputItem"),
+          items: toWire(items, "ConversationInputItemRequest"),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationItemList),
+              checkResponse(response.data, checkConversationItemList),
               "ConversationItemList",
             ) as ConversationItemList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -122,7 +119,7 @@ function _listConversationItems(
         method: "GET",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}/items`,
         operationId: "listConversationItems",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -133,23 +130,25 @@ function _listConversationItems(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationItemList),
+              checkResponse(response.data, checkConversationItemList),
               "ConversationItemList",
             ) as ConversationItemList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the items in a conversation. Use `after` to continue from an item ID, `limit` to control the number of results, and `order` to choose the direction of the results.
+ * Lists items in a conversation. Use `order` to choose the item order and `include` to request
+ * supported additional output data. Use `after` with an item ID to continue listing from a previous
+ * result.
  *
  * List all items for a conversation with the given ID.
  *
@@ -192,8 +191,8 @@ export async function* listConversationItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -212,10 +211,10 @@ export async function* listConversationItemsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -229,7 +228,9 @@ export interface GetConversationItemParams {
 }
 
 /**
- * Retrieves a single item from a conversation. Use `conversation_id` and `item_id` to identify the conversation and the item you want to inspect.
+ * Retrieves one item from a conversation. Use `conversation_id` and `item_id` to identify the item,
+ * and use `include` to request supported additional output data. The response contains the
+ * requested conversation item.
  *
  * Get a single item from a conversation with the given IDs.
  *
@@ -237,10 +238,8 @@ export interface GetConversationItemParams {
  * @param itemId - The ID of the item to retrieve.
  * @param include - Additional fields to include in the response. See the
  *   `include` parameter for [listing Conversation items
- *   above](https://developers.openai.com/api/reference/resources/conversations/sub
- *   resources/items/methods/list#%28resource%29%20conversations.items%20%3E%20%28m
- *   ethod%29%20list%20%3E%20%28params%29%20default%20%3E%20%28param%29%20include%2
- *   0%3E%20%28schema%29) for more information.
+ *   above](https://developers.openai.com/api/reference/resources/conversations/subresources/items/methods/list#%28resource%29%20conversations.items%20%3E%20%28method%29%20list%20%3E%20%28params%29%20default%20%3E%20%28param%29%20include%20%3E%20%28schema%29)
+ *   for more information.
  */
 export function getConversationItem(
   config: ClientConfig,
@@ -253,7 +252,7 @@ export function getConversationItem(
         method: "GET",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}/items/${encodePathSegment(itemId, "item_id")}`,
         operationId: "getConversationItem",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -261,12 +260,12 @@ export function getConversationItem(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkDecode(
-        _resp,
+        response,
         () =>
           fromWire(
-            checkResponse(_resp.data, checkConversationItem),
+            checkResponse(response.data, checkConversationItem),
             "ConversationItem",
           ) as ConversationItem,
       ),
@@ -281,7 +280,7 @@ export interface DeleteConversationItemParams {
 }
 
 /**
- * Deletes an item from a conversation. Use `conversation_id` and `item_id` to identify the item to remove.
+ * Deletes an item from a conversation. Use `conversation_id` and `item_id` to identify the conversation-item pair to remove. The response returns the conversation object.
  *
  * Delete an item from a conversation with the given IDs.
  *
@@ -299,53 +298,48 @@ export function deleteConversationItem(
         method: "DELETE",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}/items/${encodePathSegment(itemId, "item_id")}`,
         operationId: "deleteConversationItem",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationResource),
+              checkResponse(response.data, checkConversationResource),
               "ConversationResource",
             ) as ConversationResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 export type CreateConversationError = ErrorResponse;
 
-export type CreateConversationParams = CreateConversationBody;
+export type CreateConversationParams = CreateConversationBodyRequest;
 
 /**
- * Creates a conversation that can include metadata and initial context items. Use `items` to seed
- * the conversation with up to 20 items; metadata can store additional key-value information.
+ * Creates a conversation with optional initial context items, metadata, and a safety identifier.
+ * Use `items` to seed the conversation with up to 20 items and `safety_identifier` to provide a
+ * stable identifier for safety monitoring.
  *
  * Create a conversation.
  *
- * @param metadata - Optional API value serialized in the `metadata` wire field.
  * @param items - Initial items to include in the conversation context. You may
  *   add up to 20 items at a time.
  */
 export function createConversation(
   config: ClientConfig,
-  { metadata, items, ..._bodyExtras }: CreateConversationParams = {},
+  { metadata, safetyIdentifier, items, ..._bodyExtras }: CreateConversationParams = {},
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ConversationResource>> {
   return sdkPromise(
     async () => {
-      if (items != null) {
+      if (items !== undefined && items !== null) {
         validateItems("items", items, { max: 20 });
       }
 
@@ -353,28 +347,29 @@ export function createConversation(
         method: "POST",
         path: `/conversations`,
         operationId: "createConversation",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
           metadata,
-          items: toWire(items, "InputItem"),
+          safety_identifier: safetyIdentifier,
+          items: toWire(items, "ConversationInputItemRequest"),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationResource),
+              checkResponse(response.data, checkConversationResource),
               "ConversationResource",
             ) as ConversationResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -386,7 +381,9 @@ export interface GetConversationParams {
 }
 
 /**
- * Retrieves a conversation by its identifier. Use `conversation_id` to get the conversation's metadata and creation time.
+ * Retrieves a conversation by its identifier. Use `conversation_id` to identify the conversation
+ * you want to inspect, and use the returned metadata and creation time to understand its current
+ * record.
  *
  * Get a conversation
  *
@@ -403,22 +400,22 @@ export function getConversation(
         method: "GET",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}`,
         operationId: "getConversation",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationResource),
+              checkResponse(response.data, checkConversationResource),
               "ConversationResource",
             ) as ConversationResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -445,15 +442,15 @@ export function deleteConversation(
         method: "DELETE",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}`,
         operationId: "deleteConversation",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedConversationResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedConversationResource)),
+        response.data,
       ),
   );
 }
@@ -465,7 +462,9 @@ export type UpdateConversationParams = UpdateConversationBody & {
 };
 
 /**
- * Updates the metadata associated with a conversation. Supply the complete `metadata` value to replace the conversation's existing metadata, or use `null` to clear it.
+ * Updates the metadata attached to a conversation. Send `metadata` to replace the conversation's
+ * metadata with an object or clear it with null; you can omit the request body when no update is
+ * needed.
  *
  * Update a conversation
  *
@@ -487,12 +486,7 @@ export function updateConversation(
         method: "POST",
         path: `/conversations/${encodePathSegment(conversationId, "conversation_id")}`,
         operationId: "updateConversation",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -501,17 +495,17 @@ export function updateConversation(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkConversationResource),
+              checkResponse(response.data, checkConversationResource),
               "ConversationResource",
             ) as ConversationResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -520,7 +514,9 @@ export class ConversationsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Adds items to a conversation. Supply up to 20 items in `items`; a compaction trigger, if included, must be the final item in the request.
+   * Creates items in a conversation, including messages and other supported conversation item types.
+   * Supply the items in `items`, and use `include` to request supported additional output data. You
+   * can add up to 20 items in one request.
    *
    * Create items in a conversation with the given ID.
    */
@@ -531,7 +527,9 @@ export class ConversationsNamespace {
     return createConversationItems(this._config, params, requestOptions);
   }
   /**
-   * Lists the items in a conversation. Use `after` to continue from an item ID, `limit` to control the number of results, and `order` to choose the direction of the results.
+   * Lists items in a conversation. Use `order` to choose the item order and `include` to request
+   * supported additional output data. Use `after` with an item ID to continue listing from a previous
+   * result.
    *
    * List all items for a conversation with the given ID.
    */
@@ -548,7 +546,9 @@ export class ConversationsNamespace {
     return listConversationItemsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a single item from a conversation. Use `conversation_id` and `item_id` to identify the conversation and the item you want to inspect.
+   * Retrieves one item from a conversation. Use `conversation_id` and `item_id` to identify the item,
+   * and use `include` to request supported additional output data. The response contains the
+   * requested conversation item.
    *
    * Get a single item from a conversation with the given IDs.
    */
@@ -559,7 +559,7 @@ export class ConversationsNamespace {
     return getConversationItem(this._config, params, requestOptions);
   }
   /**
-   * Deletes an item from a conversation. Use `conversation_id` and `item_id` to identify the item to remove.
+   * Deletes an item from a conversation. Use `conversation_id` and `item_id` to identify the conversation-item pair to remove. The response returns the conversation object.
    *
    * Delete an item from a conversation with the given IDs.
    */
@@ -570,8 +570,9 @@ export class ConversationsNamespace {
     return deleteConversationItem(this._config, params, requestOptions);
   }
   /**
-   * Creates a conversation that can include metadata and initial context items. Use `items` to seed
-   * the conversation with up to 20 items; metadata can store additional key-value information.
+   * Creates a conversation with optional initial context items, metadata, and a safety identifier.
+   * Use `items` to seed the conversation with up to 20 items and `safety_identifier` to provide a
+   * stable identifier for safety monitoring.
    *
    * Create a conversation.
    */
@@ -582,7 +583,9 @@ export class ConversationsNamespace {
     return createConversation(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a conversation by its identifier. Use `conversation_id` to get the conversation's metadata and creation time.
+   * Retrieves a conversation by its identifier. Use `conversation_id` to identify the conversation
+   * you want to inspect, and use the returned metadata and creation time to understand its current
+   * record.
    *
    * Get a conversation
    */
@@ -602,7 +605,9 @@ export class ConversationsNamespace {
     return deleteConversation(this._config, params, requestOptions);
   }
   /**
-   * Updates the metadata associated with a conversation. Supply the complete `metadata` value to replace the conversation's existing metadata, or use `null` to clear it.
+   * Updates the metadata attached to a conversation. Send `metadata` to replace the conversation's
+   * metadata with an object or clear it with null; you can omit the request body when no update is
+   * needed.
    *
    * Update a conversation
    */

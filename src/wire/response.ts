@@ -39,10 +39,53 @@ export const wireResponse: Record<string, WireSchema | WireType> = {
     requiredInput: { wire: "required_input", type: "ResponseSteerRequiredInput" },
     streamId: { wire: "stream_id" },
   },
+  ResponseContentPartBufferCreateEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.create" },
+    bufferId: { wire: "buffer_id" },
+    streamId: { wire: "stream_id" },
+    content: { wire: "content", type: "ContentPartBufferAudio" },
+  },
+  ResponseContentPartBufferAppendEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.append" },
+    bufferId: { wire: "buffer_id" },
+    streamId: { wire: "stream_id" },
+  },
+  ResponseContentPartBufferDeleteEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.delete" },
+    bufferId: { wire: "buffer_id" },
+    streamId: { wire: "stream_id" },
+  },
   ResponseWsError: {
     ["type"]: { wire: "type", is: "error" },
     sequenceNumber: { wire: "sequence_number" },
-    error: { wire: "error", type: "ErrorPayload" },
+    error: {
+      wire: "error",
+      fields: {
+        misalignment: { wire: "misalignment", type: "MisalignmentErrorDetailsResource" },
+        details: {
+          wire: "details",
+          fields: { bufferId: { wire: "buffer_id" }, expiresAt: { wire: "expires_at" } },
+        },
+      },
+    },
+    streamId: { wire: "stream_id" },
+  },
+  ResponseContentPartBufferCreatedEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.created" },
+    bufferId: { wire: "buffer_id" },
+    streamId: { wire: "stream_id" },
+    content: { wire: "content", type: "ContentPartBufferAudio" },
+    expiresAt: { wire: "expires_at" },
+  },
+  ResponseContentPartBufferAppendedEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.appended" },
+    bufferId: { wire: "buffer_id" },
+    streamId: { wire: "stream_id" },
+    expiresAt: { wire: "expires_at" },
+  },
+  ResponseContentPartBufferDeletedEvent: {
+    ["type"]: { wire: "type", is: "content_part_buffer.deleted" },
+    bufferId: { wire: "buffer_id" },
     streamId: { wire: "stream_id" },
   },
   ResponseSteerInput: ["UserMessageItemParam", "FunctionCallOutputItemParam"],

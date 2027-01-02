@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -27,8 +28,32 @@ import {
   getRun,
   modifyRun,
   cancelRun,
-  listRunSteps,
 } from "../../../dist/methods/assistants/modifyMessage.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "additional_instructions",
+  "additional_messages",
+  "assistant_id",
+  "file_id",
+  "file_search",
+  "image_file",
+  "image_url",
+  "json_schema",
+  "last_messages",
+  "max_completion_tokens",
+  "max_num_results",
+  "max_prompt_tokens",
+  "parallel_tool_calls",
+  "ranking_options",
+  "reasoning_effort",
+  "response_format",
+  "score_threshold",
+  "tool_choice",
+  "top_p",
+  "truncation_strategy",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -92,8 +117,8 @@ const CALL = {
         reasoningEffort: bag.__body?.["reasoning_effort"],
         instructions: bag.__body?.["instructions"],
         additionalInstructions: bag.__body?.["additional_instructions"],
-        additionalMessages: bag.__body?.["additional_messages"],
-        tools: bag.__body?.["tools"],
+        additionalMessages: inSdkNames(bag.__body?.["additional_messages"], "CreateMessageRequest"),
+        tools: inSdkNames(bag.__body?.["tools"], "CreateRunRequestToolsItem"),
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
         topP: bag.__body?.["top_p"],
@@ -103,7 +128,10 @@ const CALL = {
         truncationStrategy: bag.__body?.["truncation_strategy"],
         toolChoice: bag.__body?.["tool_choice"],
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
         threadId: bag["thread_id"],
         include: bag["include[]"],
       }),
@@ -120,8 +148,8 @@ const CALL = {
         reasoningEffort: bag.__body?.["reasoning_effort"],
         instructions: bag.__body?.["instructions"],
         additionalInstructions: bag.__body?.["additional_instructions"],
-        additionalMessages: bag.__body?.["additional_messages"],
-        tools: bag.__body?.["tools"],
+        additionalMessages: inSdkNames(bag.__body?.["additional_messages"], "CreateMessageRequest"),
+        tools: inSdkNames(bag.__body?.["tools"], "CreateRunRequestToolsItem"),
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
         topP: bag.__body?.["top_p"],
@@ -130,7 +158,10 @@ const CALL = {
         truncationStrategy: bag.__body?.["truncation_strategy"],
         toolChoice: bag.__body?.["tool_choice"],
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
         threadId: bag["thread_id"],
         include: bag["include[]"],
       }),
@@ -218,27 +249,13 @@ const CALL = {
     ],
     invoke: (bag) => cancelRun(config, { threadId: bag["thread_id"], runId: bag["run_id"] }),
   },
-  listRunSteps: {
-    route: "listRunSteps",
-    endpoint: "GET /threads/{thread_id}/runs/{run_id}/steps",
-    mediaType: null,
-    renamedKeys: ["first_id", "last_id", "has_more"],
-    invoke: (bag) =>
-      listRunSteps(config, {
-        threadId: bag["thread_id"],
-        runId: bag["run_id"],
-        limit: bag["limit"],
-        order: bag["order"],
-        after: bag["after"],
-        before: bag["before"],
-        include: bag["include[]"],
-      }),
-  },
 };
 
 test("assistants/modifyMessage methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -344,7 +361,7 @@ test("assistants/modifyMessage methods reach the mock server and decode its resp
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -355,7 +372,7 @@ test("assistants/modifyMessage methods reach the mock server and decode its resp
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

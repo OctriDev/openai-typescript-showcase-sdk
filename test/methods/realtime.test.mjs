@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -30,6 +31,53 @@ import {
   createRealtimeTranslationClientSecret,
 } from "../../dist/methods/realtime.js";
 
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_callers",
+  "allowed_tools",
+  "client_secret",
+  "connector_id",
+  "create_response",
+  "defer_loading",
+  "expires_after",
+  "expires_at",
+  "file_data",
+  "file_id",
+  "file_url",
+  "group_id",
+  "idle_timeout_ms",
+  "image_url",
+  "input_audio_format",
+  "input_audio_noise_reduction",
+  "input_audio_transcription",
+  "interrupt_response",
+  "max_output_tokens",
+  "max_response_output_tokens",
+  "noise_reduction",
+  "output_audio_format",
+  "output_modalities",
+  "parallel_tool_calls",
+  "post_instructions",
+  "prefix_padding_ms",
+  "prompt_cache_breakpoint",
+  "read_only",
+  "require_approval",
+  "retention_ratio",
+  "server_description",
+  "server_label",
+  "server_url",
+  "silence_duration_ms",
+  "status_code",
+  "target_uri",
+  "token_limits",
+  "tool_choice",
+  "tool_names",
+  "tunnel_id",
+  "turn_detection",
+  "workflow_name",
+]);
+
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
 // expressions reference `config` as their first argument — a `const` inside
@@ -44,7 +92,8 @@ const CALL = {
     route: "createRealtimeCall",
     endpoint: "POST /realtime/calls",
     mediaType: "multipart/form-data",
-    invoke: (bag) => createRealtimeCall(config, bag.__body),
+    invoke: (bag) =>
+      createRealtimeCall(config, inSdkNames(bag.__body, "RealtimeCallCreateRequest")),
   },
   "createRealtimeCall as application/sdp": {
     route: "createRealtimeCall",
@@ -53,8 +102,11 @@ const CALL = {
     invoke: (bag) =>
       createRealtimeCall(
         config,
-        new TextEncoder().encode(
-          typeof bag.__body === "string" ? bag.__body : JSON.stringify(bag.__body),
+        inSdkNames(
+          new TextEncoder().encode(
+            typeof bag.__body === "string" ? bag.__body : JSON.stringify(bag.__body),
+          ),
+          "RealtimeCallCreateRequest",
         ),
       ),
   },
@@ -71,13 +123,16 @@ const CALL = {
         audio: bag.__body?.["audio"],
         include: bag.__body?.["include"],
         tracing: bag.__body?.["tracing"],
-        tools: bag.__body?.["tools"],
-        toolChoice: bag.__body?.["tool_choice"],
+        tools: inSdkNames(bag.__body?.["tools"], "RealtimeSessionCreateRequestGAToolsItem"),
+        toolChoice: inSdkNames(
+          bag.__body?.["tool_choice"],
+          "RealtimeSessionCreateRequestGAToolChoice",
+        ),
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
         reasoning: bag.__body?.["reasoning"],
         maxOutputTokens: bag.__body?.["max_output_tokens"],
-        truncation: bag.__body?.["truncation"],
-        prompt: bag.__body?.["prompt"],
+        truncation: inSdkNames(bag.__body?.["truncation"], "RealtimeTruncation"),
+        prompt: inSdkNames(bag.__body?.["prompt"], "Prompt"),
         callId: bag["call_id"],
       }),
   },
@@ -112,7 +167,7 @@ const CALL = {
     invoke: (bag) =>
       createRealtimeClientSecret(config, {
         expiresAfter: bag.__body?.["expires_after"],
-        session: bag.__body?.["session"],
+        session: inSdkNames(bag.__body?.["session"], "RealtimeCreateClientSecretRequestSession"),
       }),
   },
   createRealtimeSession: {
@@ -136,14 +191,14 @@ const CALL = {
         outputAudioFormat: bag.__body?.["output_audio_format"],
         inputAudioTranscription: bag.__body?.["input_audio_transcription"],
         speed: bag.__body?.["speed"],
-        tracing: bag.__body?.["tracing"],
+        tracing: inSdkNames(bag.__body?.["tracing"], "RealtimeSessionCreateRequestTracing"),
         turnDetection: bag.__body?.["turn_detection"],
         tools: bag.__body?.["tools"],
         toolChoice: bag.__body?.["tool_choice"],
         temperature: bag.__body?.["temperature"],
         maxResponseOutputTokens: bag.__body?.["max_response_output_tokens"],
-        truncation: bag.__body?.["truncation"],
-        prompt: bag.__body?.["prompt"],
+        truncation: inSdkNames(bag.__body?.["truncation"], "RealtimeTruncation"),
+        prompt: inSdkNames(bag.__body?.["prompt"], "Prompt"),
       }),
   },
   createRealtimeTranscriptionSession: {
@@ -172,7 +227,7 @@ const CALL = {
     renamedKeys: ["expires_at"],
     invoke: (bag) =>
       createRealtimeTranslationClientSecret(config, {
-        session: bag.__body?.["session"],
+        session: inSdkNames(bag.__body?.["session"], "RealtimeTranslationSessionCreateRequest"),
         expiresAfter: bag.__body?.["expires_after"],
       }),
   },
@@ -180,7 +235,9 @@ const CALL = {
 
 test("realtime methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -286,7 +343,7 @@ test("realtime methods reach the mock server and decode its responses", async (t
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -297,7 +354,7 @@ test("realtime methods reach the mock server and decode its responses", async (t
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

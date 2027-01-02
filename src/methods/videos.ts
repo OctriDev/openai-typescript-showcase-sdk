@@ -29,6 +29,7 @@ import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../c
 import {
   encodePathSegment,
   fromWire,
+  holdsFile,
   multipartJson,
   queryValue,
   sdkDecode,
@@ -50,9 +51,10 @@ export interface CreateVideoParams {
 /**
  * Create a new video generation job from a prompt and optional reference assets.
  *
- * @param body - Sent as `application/json` otherwise.
- * @param contentType - Media type the body is sent as, overriding the one its
- *   value implies.
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -63,19 +65,18 @@ export function createVideo(
 ): SdkPromise<SdkResource<VideoResource>> {
   return sdkPromise(
     async () => {
-      const bodyContentType = contentType ?? "application/json";
+      const bodyContentType =
+        contentType ??
+        (holdsFile(...Object.values(body ?? {})) ? "multipart/form-data" : "application/json");
+      const bodyForm: Record<string, unknown> = {
+        ...(toWire(body as CreateVideoMultipartBody, "CreateVideoMultipartBody") as object),
+      };
 
       return sdkRequest<VideoResource>({
         method: "POST",
         path: `/videos`,
         operationId: "createVideo",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body:
@@ -83,31 +84,25 @@ export function createVideo(
             ? toWire(body as CreateVideoJsonBody, "CreateVideoJsonBody")
             : bodyContentType === "multipart/form-data"
               ? {
-                  ...(toWire(
-                    body as CreateVideoMultipartBody,
-                    "CreateVideoMultipartBody",
-                  ) as object),
-                  input_reference: multipartJson(
-                    (body as { inputReference?: unknown }).inputReference,
-                    "application/json",
-                  ),
+                  ...bodyForm,
+                  input_reference: multipartJson(bodyForm.input_reference, "application/json"),
                 }
               : body,
         contentType: bodyContentType,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoResource),
+              checkResponse(response.data, checkVideoResource),
               "VideoResource",
             ) as VideoResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -127,7 +122,7 @@ function _listVideos(
 ): SdkPromise<SdkResource<VideoListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -135,7 +130,7 @@ function _listVideos(
         method: "GET",
         path: `/videos`,
         operationId: "listVideos",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -146,17 +141,17 @@ function _listVideos(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoListResource),
+              checkResponse(response.data, checkVideoListResource),
               "VideoListResource",
             ) as VideoListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -185,8 +180,8 @@ export async function* listVideos(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -201,10 +196,10 @@ export async function* listVideosPages(
     const _page = await _listVideos(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -214,9 +209,7 @@ export type CreateVideoCharacterError = ErrorResponse;
 export type CreateVideoCharacterParams = CreateVideoCharacterBody;
 
 /**
- * Creates a character from an uploaded video. Send the video in `video` and provide a `name` of 1
- * to 80 characters. This operation is closing down and will be removed on a date not specified in
- * the API definition.
+ * Creates a character from an uploaded video. Send the video and a `name` in a multipart form request; `name` must be 1 to 80 characters. This operation is deprecated.
  *
  * Create a character from an uploaded video.
  *
@@ -238,12 +231,7 @@ export function createVideoCharacter(
         method: "POST",
         path: `/videos/characters`,
         operationId: "createVideoCharacter",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "500": "ErrorResponse",
-          "504": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -255,17 +243,17 @@ export function createVideoCharacter(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoCharacterResource),
+              checkResponse(response.data, checkVideoCharacterResource),
               "VideoCharacterResource",
             ) as VideoCharacterResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -277,9 +265,8 @@ export interface GetVideoCharacterParams {
 }
 
 /**
- * Retrieves metadata for a video character. Use `character_id` to identify the character whose
- * details you need. This operation is closing down and will be removed on a date not specified in
- * the API definition.
+ * Retrieves the metadata for a video character. Use `character_id` to identify the character; the
+ * response includes its identifier, name, and creation time. This operation is deprecated.
  *
  * Fetch a character.
  *
@@ -298,22 +285,22 @@ export function getVideoCharacter(
         method: "GET",
         path: `/videos/characters/${encodePathSegment(characterId, "character_id")}`,
         operationId: "getVideoCharacter",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoCharacterResource),
+              checkResponse(response.data, checkVideoCharacterResource),
               "VideoCharacterResource",
             ) as VideoCharacterResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -328,9 +315,10 @@ export interface CreateVideoEditParams {
 /**
  * Create a new video generation job by editing a source video or existing generated video.
  *
- * @param body - Sent as `application/json` otherwise.
- * @param contentType - Media type the body is sent as, overriding the one its
- *   value implies.
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -341,43 +329,37 @@ export function createVideoEdit(
 ): SdkPromise<SdkResource<VideoResource>> {
   return sdkPromise(
     async () => {
-      const bodyContentType = contentType ?? "application/json";
+      const bodyContentType =
+        contentType ??
+        (holdsFile(...Object.values(body ?? {})) ? "multipart/form-data" : "application/json");
+      const bodyForm: Record<string, unknown> = { ...(body as object) };
 
       return sdkRequest<VideoResource>({
         method: "POST",
         path: `/videos/edits`,
         operationId: "createVideoEdit",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body:
           bodyContentType === "multipart/form-data"
-            ? {
-                ...(body as object),
-                video: multipartJson((body as { video?: unknown }).video, "application/json"),
-              }
+            ? { ...bodyForm, video: multipartJson(bodyForm.video, "application/json") }
             : body,
         contentType: bodyContentType,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoResource),
+              checkResponse(response.data, checkVideoResource),
               "VideoResource",
             ) as VideoResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -390,15 +372,16 @@ export interface CreateVideoExtendParams {
 }
 
 /**
- * Creates an extension of a completed video and returns a video generation job. Provide the source
- * video, an updated `prompt`, and `seconds` set to an accepted duration. This operation is closing
- * down and will be removed on a date not specified in the API definition.
+ * Creates an extension of a completed video. Supply the source `video`, a `prompt` of 1 to 32,000
+ * characters, and `seconds` set to an accepted duration. The response includes a video job; use GET
+ * /videos/{video_id} to retrieve its latest metadata.
  *
  * Create an extension of a completed video.
  *
- * @param body - Sent as `application/json` otherwise.
- * @param contentType - Media type the body is sent as, overriding the one its
- *   value implies.
+ * @param body - Sent as `multipart/form-data` with a file in it and as
+ *   `application/json` otherwise.
+ * @param contentType - Media type the body is sent as; defaults to
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -409,43 +392,37 @@ export function createVideoExtend(
 ): SdkPromise<SdkResource<VideoResource>> {
   return sdkPromise(
     async () => {
-      const bodyContentType = contentType ?? "application/json";
+      const bodyContentType =
+        contentType ??
+        (holdsFile(...Object.values(body ?? {})) ? "multipart/form-data" : "application/json");
+      const bodyForm: Record<string, unknown> = { ...(body as object) };
 
       return sdkRequest<VideoResource>({
         method: "POST",
         path: `/videos/extensions`,
         operationId: "createVideoExtend",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body:
           bodyContentType === "multipart/form-data"
-            ? {
-                ...(body as object),
-                video: multipartJson((body as { video?: unknown }).video, "application/json"),
-              }
+            ? { ...bodyForm, video: multipartJson(bodyForm.video, "application/json") }
             : body,
         contentType: bodyContentType,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoResource),
+              checkResponse(response.data, checkVideoResource),
               "VideoResource",
             ) as VideoResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -457,7 +434,8 @@ export interface GetVideoParams {
 }
 
 /**
- * Retrieves the latest metadata for a generated video. Use `video_id` to identify the video job and check its current status, progress, and other job details.
+ * Retrieves the latest metadata for a generated video. Use `video_id` to identify the video and
+ * inspect its current status, progress, and other job details. This operation is deprecated.
  *
  * Fetch the latest metadata for a generated video.
  *
@@ -476,22 +454,22 @@ export function getVideo(
         method: "GET",
         path: `/videos/${encodePathSegment(videoId, "video_id")}`,
         operationId: "getVideo",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoResource),
+              checkResponse(response.data, checkVideoResource),
               "VideoResource",
             ) as VideoResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -520,15 +498,15 @@ export function deleteVideo(
         method: "DELETE",
         path: `/videos/${encodePathSegment(videoId, "video_id")}`,
         operationId: "deleteVideo",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedVideoResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedVideoResource)),
+        response.data,
       ),
   );
 }
@@ -560,7 +538,7 @@ export function retrieveVideoContent(
         method: "GET",
         path: `/videos/${encodePathSegment(videoId, "video_id")}/content`,
         operationId: "retrieveVideoContent",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         query: {
@@ -603,13 +581,7 @@ export function createVideoRemix(
         method: "POST",
         path: `/videos/${encodePathSegment(videoId, "video_id")}/remix`,
         operationId: "createVideoRemix",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -620,17 +592,17 @@ export function createVideoRemix(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVideoResource),
+              checkResponse(response.data, checkVideoResource),
               "VideoResource",
             ) as VideoResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -669,9 +641,7 @@ export class VideosNamespace {
     return listVideosPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a character from an uploaded video. Send the video in `video` and provide a `name` of 1
-   * to 80 characters. This operation is closing down and will be removed on a date not specified in
-   * the API definition.
+   * Creates a character from an uploaded video. Send the video and a `name` in a multipart form request; `name` must be 1 to 80 characters. This operation is deprecated.
    *
    * Create a character from an uploaded video.
    *
@@ -685,9 +655,8 @@ export class VideosNamespace {
     return createVideoCharacter(this._config, params, requestOptions);
   }
   /**
-   * Retrieves metadata for a video character. Use `character_id` to identify the character whose
-   * details you need. This operation is closing down and will be removed on a date not specified in
-   * the API definition.
+   * Retrieves the metadata for a video character. Use `character_id` to identify the character; the
+   * response includes its identifier, name, and creation time. This operation is deprecated.
    *
    * Fetch a character.
    *
@@ -713,9 +682,9 @@ export class VideosNamespace {
     return createVideoEdit(this._config, params, requestOptions);
   }
   /**
-   * Creates an extension of a completed video and returns a video generation job. Provide the source
-   * video, an updated `prompt`, and `seconds` set to an accepted duration. This operation is closing
-   * down and will be removed on a date not specified in the API definition.
+   * Creates an extension of a completed video. Supply the source `video`, a `prompt` of 1 to 32,000
+   * characters, and `seconds` set to an accepted duration. The response includes a video job; use GET
+   * /videos/{video_id} to retrieve its latest metadata.
    *
    * Create an extension of a completed video.
    *
@@ -729,7 +698,8 @@ export class VideosNamespace {
     return createVideoExtend(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the latest metadata for a generated video. Use `video_id` to identify the video job and check its current status, progress, and other job details.
+   * Retrieves the latest metadata for a generated video. Use `video_id` to identify the video and
+   * inspect its current status, progress, and other job details. This operation is deprecated.
    *
    * Fetch the latest metadata for a generated video.
    *

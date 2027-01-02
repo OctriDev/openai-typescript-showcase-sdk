@@ -46,16 +46,16 @@ import type {
 import { betaResponsesCountInputTokens, countResponsesInputTokens } from "./responses/inputTokens";
 import type { BetaResponsesCompactParams, CompactResponsesParams } from "./responses/compact";
 import { betaResponsesCompact, compactResponses } from "./responses/compact";
-import { CreateResponse } from "../types/responses";
+import { CreateResponseRequest } from "../types/responses-create";
 
 export class ResponsesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Creates a model response from text, image, or file input and can produce text or JSON output.
-   * Provide `input` and `model`, and configure `tools` and `tool_choice` when you want the model to
-   * use custom code or built-in tools. Set `background` to run the response asynchronously or
-   * `stream` to receive generated events as they are produced.
+   * Creates a model response from text, image, or other supported inputs. Configure the request body
+   * to control the model, instructions, output format, and tools, or provide inputs for the model to
+   * process. A response can be returned as a JSON object or as server-sent events when streaming is
+   * used.
    *
    * Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
    * [image](https://developers.openai.com/api/docs/guides/images-vision) inputs to generate
@@ -68,16 +68,16 @@ export class ResponsesNamespace {
    * input for the model's response.
    */
   create(
-    body: CreateResponse & { stream?: Exclude<CreateResponse["stream"], true> },
+    body: CreateResponseRequest & { stream?: Exclude<CreateResponseRequest["stream"], true> },
     requestOptions?: RequestOptions,
   ): ReturnType<typeof createResponse> {
     return createResponse(this._config, body, requestOptions);
   }
   /**
-   * Creates a model response from text, image, or file input and can produce text or JSON output.
-   * Provide `input` and `model`, and configure `tools` and `tool_choice` when you want the model to
-   * use custom code or built-in tools. Set `background` to run the response asynchronously or
-   * `stream` to receive generated events as they are produced.
+   * Creates a model response from text, image, or other supported inputs. Configure the request body
+   * to control the model, instructions, output format, and tools, or provide inputs for the model to
+   * process. A response can be returned as a JSON object or as server-sent events when streaming is
+   * used.
    *
    * Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
    * [image](https://developers.openai.com/api/docs/guides/images-vision) inputs to generate
@@ -90,17 +90,19 @@ export class ResponsesNamespace {
    * input for the model's response.
    */
   createStream(
-    body: { [K in keyof CreateResponse as K extends "stream" ? never : K]: CreateResponse[K] } & {
-      stream?: never;
-    },
+    body: {
+      [K in keyof CreateResponseRequest as K extends "stream"
+        ? never
+        : K]: CreateResponseRequest[K];
+    } & { stream?: never },
     requestOptions?: StreamRequestOptions,
   ): ReturnType<typeof createResponseStream> {
     return createResponseStream(this._config, body, requestOptions);
   }
   /**
-   * Retrieves a model response by its identifier. Use `include` to request additional response data,
-   * or set `stream` to receive server-sent events. When streaming, use `starting_after` to resume
-   * from an event sequence number.
+   * Retrieves a model response by its identifier. Use `include` to request additional response
+   * fields, or set `stream` to receive the response data as server-sent events. You can use
+   * `starting_after` to resume event streaming from a sequence number.
    *
    * Retrieves a model response with the given ID.
    */
@@ -108,9 +110,9 @@ export class ResponsesNamespace {
     return getResponse(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a model response by its identifier. Use `include` to request additional response data,
-   * or set `stream` to receive server-sent events. When streaming, use `starting_after` to resume
-   * from an event sequence number.
+   * Retrieves a model response by its identifier. Use `include` to request additional response
+   * fields, or set `stream` to receive the response data as server-sent events. You can use
+   * `starting_after` to resume event streaming from a sequence number.
    *
    * Retrieves a model response with the given ID.
    */
@@ -121,8 +123,9 @@ export class ResponsesNamespace {
     return getResponseStream(this._config, params, requestOptions);
   }
   /**
-   * Deletes a model response by its identifier. Use this operation when you no longer need to retain
-   * the response. The successful result confirms deletion and includes the response identifier.
+   * Deletes a model response by its identifier. Use this operation to remove a response you no longer
+   * need; provide the response identifier in the path. The result confirms deletion and identifies
+   * the deleted response.
    *
    * Deletes a model response with the given ID.
    */
@@ -133,9 +136,9 @@ export class ResponsesNamespace {
     return deleteResponse(this._config, params, requestOptions);
   }
   /**
-   * Cancels a model response that is running in the background. Use this operation when you need to
-   * stop background generation before it completes. Only responses created with `background` set to
-   * `true` can be cancelled.
+   * Cancels a model response that is running in the background. Use this operation only for responses
+   * created with the `background` parameter set to `true`. The response object returned includes the
+   * response's current state after the cancellation request.
    *
    * Cancels a model response with the given ID. Only responses created with the `background`
    * parameter set to `true` can be cancelled. [Learn
@@ -148,9 +151,9 @@ export class ResponsesNamespace {
     return cancelResponse(this._config, params, requestOptions);
   }
   /**
-   * Lists the input items used to generate a model response. Use `limit` to set the page size and
-   * `order` to choose the item order. Use `after` with an item identifier to continue through the
-   * results; check `has_more` to determine whether additional items are available.
+   * Lists the input items used to generate a model response. Use `after` to continue from an item in
+   * a previous result and `order` to choose ascending or descending order. The response includes item
+   * identifiers and a `has_more` flag to indicate whether additional items are available.
    *
    * Returns a list of input items for a given response.
    */
@@ -167,9 +170,8 @@ export class ResponsesNamespace {
     return listInputItemsPages(this._config, params, requestOptions);
   }
   /**
-   * Counts the input tokens for a response request. Provide the model and any input or conversation
-   * context to count, and use `input_tokens` in the result to inspect the count. Do not combine
-   * `previous_response_id` with `conversation`.
+   * Counts the input tokens for a Responses request without generating a response. Supply the request
+   * fields you want included in the count, such as `input`, `instructions`, `model`, and any `tools`.
    *
    * Returns input token counts of the request. Returns an object with `object` set to `response.input_tokens` and an `input_tokens` count.
    */
@@ -180,9 +182,7 @@ export class ResponsesNamespace {
     return countResponsesInputTokens(this._config, params, requestOptions);
   }
   /**
-   * Compacts conversation input and returns a compacted response object with output items and token
-   * usage. Provide the required `model` and any input or conversation context to compact. Do not
-   * combine `previous_response_id` with `conversation`.
+   * Compacts conversation input into a compacted response object. Provide the required `model` and the input or previous response context to compact long-running conversations.
    *
    * Compact a conversation. Returns a compacted response object. Learn when and how to compact
    * long-running conversations in the [conversation state
@@ -197,9 +197,9 @@ export class ResponsesNamespace {
     return compactResponses(this._config, params, requestOptions);
   }
   /**
-   * Creates a model response from text, image, or file input, with optional tools and output
-   * configuration. Use `input`, `model`, and `tools` to control what the model processes and how it
-   * generates the response. Set `background` to true if you need to cancel the response later.
+   * Creates a model response from text, image, file, audio, or video input, and can produce text or
+   * JSON output. Supply `input` and configure `model`, `instructions`, or `tools` as needed to guide
+   * generation and tool use. The response includes an identifier and output items.
    *
    * Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
    * [image](https://developers.openai.com/api/docs/guides/images-vision) inputs to generate
@@ -218,9 +218,9 @@ export class ResponsesNamespace {
     return betaCreateResponse(this._config, params, requestOptions);
   }
   /**
-   * Creates a model response from text, image, or file input, with optional tools and output
-   * configuration. Use `input`, `model`, and `tools` to control what the model processes and how it
-   * generates the response. Set `background` to true if you need to cancel the response later.
+   * Creates a model response from text, image, file, audio, or video input, and can produce text or
+   * JSON output. Supply `input` and configure `model`, `instructions`, or `tools` as needed to guide
+   * generation and tool use. The response includes an identifier and output items.
    *
    * Creates a model response. Provide [text](https://developers.openai.com/api/docs/guides/text) or
    * [image](https://developers.openai.com/api/docs/guides/images-vision) inputs to generate
@@ -239,9 +239,9 @@ export class ResponsesNamespace {
     return betaCreateResponseStream(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a model response by its identifier. Use `include` to request additional response data,
-   * or set `stream` to receive response events as server-sent events. Use `starting_after` to begin
-   * streaming after a particular event sequence number.
+   * Retrieves a model response by its response ID. Use `include` to request additional supported
+   * output data, or set `stream` to receive response events as server-sent events. The response can
+   * include the full response object or a stream of events.
    *
    * Retrieves a model response with the given ID.
    */
@@ -252,9 +252,9 @@ export class ResponsesNamespace {
     return betaGetResponse(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a model response by its identifier. Use `include` to request additional response data,
-   * or set `stream` to receive response events as server-sent events. Use `starting_after` to begin
-   * streaming after a particular event sequence number.
+   * Retrieves a model response by its response ID. Use `include` to request additional supported
+   * output data, or set `stream` to receive response events as server-sent events. The response can
+   * include the full response object or a stream of events.
    *
    * Retrieves a model response with the given ID.
    */
@@ -265,9 +265,9 @@ export class ResponsesNamespace {
     return betaGetResponseStream(this._config, params, requestOptions);
   }
   /**
-   * Deletes a model response by its identifier. Use this operation when you no longer need the
-   * response to remain available. The response identifies the deleted object and indicates that
-   * deletion occurred.
+   * Deletes a model response identified by its response ID. Use `response_id` to select the response
+   * to delete and send the beta header only when you need to enable its supported feature. The result
+   * confirms deletion and identifies the deleted response.
    *
    * Deletes a model response with the given ID.
    */
@@ -278,9 +278,9 @@ export class ResponsesNamespace {
     return betaDeleteResponse(this._config, params, requestOptions);
   }
   /**
-   * Cancels a background model response by its identifier. Use this operation only for responses
-   * created with `background` set to true; responses created without background processing cannot be
-   * cancelled. The response includes the model response object and its current status.
+   * Cancels a model response identified by its response ID. Use this operation only for responses
+   * created with `background` set to true. The result contains the response object after the
+   * cancellation request.
    *
    * Cancels a model response with the given ID. Only responses created with the `background`
    * parameter set to `true` can be cancelled. [Learn
@@ -293,9 +293,9 @@ export class ResponsesNamespace {
     return betaCancelResponse(this._config, params, requestOptions);
   }
   /**
-   * Compacts a conversation and returns a compacted response object. Provide the required `model` and
-   * conversation content through `input` or `previous_response_id` to produce a compacted
-   * representation. Use the result to manage the context window in a long-running conversation.
+   * Compacts a conversation and returns a compacted response object. Provide the required `model`
+   * and, when needed, conversation input, instructions, or tool settings to control the compaction
+   * request. Use the compacted output and token usage to manage long-running conversation context.
    *
    * Compact a conversation. Returns a compacted response object. Learn when and how to compact
    * long-running conversations in the [conversation state
@@ -310,9 +310,9 @@ export class ResponsesNamespace {
     return betaResponsesCompact(this._config, params, requestOptions);
   }
   /**
-   * Lists the input items used to generate a model response. Use `limit` to control the number of
-   * returned items and `order` to choose their sequence. Pass `after` with an item ID from a previous
-   * page to continue through the list.
+   * Lists the input items used to generate a model response. Use `response_id` to select the
+   * response, and use `after`, `limit`, and `order` to paginate and arrange the items. The list
+   * response includes item data and pagination identifiers.
    *
    * Returns a list of input items for a given response.
    */
@@ -329,9 +329,9 @@ export class ResponsesNamespace {
     return betaListInputItemsPages(this._config, params, requestOptions);
   }
   /**
-   * Counts the input tokens for a prospective model request. Supply the model and any input, tool,
-   * text, reasoning, or conversation settings whose token contribution you want counted. Use the
-   * returned count to assess the request's input size before generating a response.
+   * Counts the input tokens for a Responses request without generating a response. Supply the request
+   * configuration you plan to use, including the `model` and any relevant input, tools, or
+   * conversation context. The result contains the input token count.
    *
    * Returns input token counts of the request. Returns an object with `object` set to `response.input_tokens` and an `input_tokens` count.
    */

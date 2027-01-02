@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -27,6 +28,10 @@ import {
   updateProjectSpendLimit,
 } from "../../dist/methods/spendLimits.js";
 
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor(["notification_channel", "subject_prefix", "threshold_amount"]);
+
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
 // expressions reference `config` as their first argument — a `const` inside
@@ -41,19 +46,23 @@ const CALL = {
     route: "retrieveSpendLimitsOrganization",
     endpoint: "GET /organization/spend_limit",
     mediaType: null,
-    renamedKeys: ["threshold_amount"],
+    renamedKeys: ["threshold_amount", "notification_channel"],
     invoke: () => retrieveSpendLimitsOrganization(config, {}),
   },
   updateSpendLimitsOrganization: {
     route: "updateSpendLimitsOrganization",
     endpoint: "POST /organization/spend_limit",
     mediaType: "application/json",
-    renamedKeys: ["threshold_amount"],
+    renamedKeys: ["threshold_amount", "notification_channel"],
     invoke: (bag) =>
       updateSpendLimitsOrganization(config, {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendLimitEmailNotificationChannelParams",
+        ),
       }),
   },
   deleteSpendLimitsOrganization: {
@@ -66,7 +75,7 @@ const CALL = {
     route: "retrieveSpendLimitsProject",
     endpoint: "GET /organization/projects/{project_id}/spend_limit",
     mediaType: null,
-    renamedKeys: ["threshold_amount"],
+    renamedKeys: ["threshold_amount", "notification_channel"],
     invoke: (bag) => retrieveSpendLimitsProject(config, { projectId: bag["project_id"] }),
   },
   deleteSpendLimitsProject: {
@@ -79,12 +88,16 @@ const CALL = {
     route: "updateProjectSpendLimit",
     endpoint: "POST /organization/projects/{project_id}/spend_limit",
     mediaType: "application/json",
-    renamedKeys: ["threshold_amount"],
+    renamedKeys: ["threshold_amount", "notification_channel"],
     invoke: (bag) =>
       updateProjectSpendLimit(config, {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendLimitEmailNotificationChannelParams",
+        ),
         projectId: bag["project_id"],
       }),
   },
@@ -92,7 +105,9 @@ const CALL = {
 
 test("spendLimits methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -198,7 +213,7 @@ test("spendLimits methods reach the mock server and decode its responses", async
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -209,7 +224,7 @@ test("spendLimits methods reach the mock server and decode its responses", async
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

@@ -48,8 +48,9 @@ import type {
 
 import type {
   BetaResponseInProgressEvent,
+  BetaResponseIncompleteEvent,
   BetaResponseQueuedEvent,
-} from "./responses-beta-response-in-progress-event";
+} from "./responses-beta-response-incomplete-event";
 
 import type {
   BetaResponseMCPCallArgumentsDeltaEvent,
@@ -90,7 +91,6 @@ import type {
   BetaResponseCompletedEvent,
   BetaResponseCreatedEvent,
   BetaResponseFailedEvent,
-  BetaResponseIncompleteEvent,
 } from "./responses-beta-response-shared";
 
 import type {
@@ -134,7 +134,6 @@ import {
   checkBetaResponseCompletedEvent,
   checkBetaResponseCreatedEvent,
   checkBetaResponseFailedEvent,
-  checkBetaResponseIncompleteEvent,
 } from "./responses-beta-response-shared";
 
 import {
@@ -169,8 +168,9 @@ import {
 
 import {
   checkBetaResponseInProgressEvent,
+  checkBetaResponseIncompleteEvent,
   checkBetaResponseQueuedEvent,
-} from "./responses-beta-response-in-progress-event";
+} from "./responses-beta-response-incomplete-event";
 
 import {
   checkBetaResponseMCPCallArgumentsDeltaEvent,

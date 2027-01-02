@@ -78,20 +78,29 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "skill_reference" },
     skillId: { wire: "skill_id" },
   },
+  ReplaceToolUpdateParam: {
+    replace: { wire: "replace", type: "ConfigurationToolEntry" },
+  },
+  McpToolRefParam: {
+    ["type"]: { wire: "type", is: "mcp" },
+    serverLabel: { wire: "server_label" },
+  },
+  IncrementalToolUpdateParam: {
+    add: { wire: "add", type: "ConfigurationToolEntry" },
+    remove: { wire: "remove", type: "ConfigurationToolRef" },
+  },
   EasyInputMessage: {
     content: {
       wire: "content",
-      type: ["InputTextContent", "InputImageContent", "InputFileContent"],
+      type: [
+        "InputTextContent",
+        "InputImageContent",
+        "InputFileContent",
+        "EvalItemInputImage",
+        "InputAudio",
+      ],
     },
     ["type"]: { wire: "type", is: "message" },
-  },
-  CreateModelResponseProperties: {
-    topLogprobs: { wire: "top_logprobs" },
-    topP: { wire: "top_p" },
-    safetyIdentifier: { wire: "safety_identifier" },
-    promptCacheKey: { wire: "prompt_cache_key" },
-    promptCacheRetention: { wire: "prompt_cache_retention" },
-    promptCacheOptions: { wire: "prompt_cache_options" },
   },
   OpenAIFile: {
     createdAt: { wire: "created_at" },
@@ -104,6 +113,9 @@ export const wireShared: Record<string, WireSchema | WireType> = {
   LogProb: {
     topLogprobs: { wire: "top_logprobs" },
   },
+  ReturnedInputAudioFormat: {
+    sampleRate: { wire: "sample_rate" },
+  },
   HybridSearchOptions: {
     embeddingWeight: { wire: "embedding_weight" },
     textWeight: { wire: "text_weight" },
@@ -112,17 +124,36 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     scoreThreshold: { wire: "score_threshold" },
     hybridSearch: { wire: "hybrid_search", type: "HybridSearchOptions" },
   },
-  WebhookEndpointWithSecretResource: {
+  OrganizationWebhookEndpointWithSecretResource: {
     createdAt: { wire: "created_at" },
-    updatedAt: { wire: "updated_at" },
     eventTypes: { wire: "event_types" },
     signingSecretHint: { wire: "signing_secret_hint" },
+    updatedAt: { wire: "updated_at" },
     signingSecret: { wire: "signing_secret" },
   },
-  ApiError: {
-    misalignment: { wire: "misalignment", type: "MisalignmentErrorDetailsResource" },
+  WebhookEndpointWithSecretResource: {
+    createdAt: { wire: "created_at" },
+    eventTypes: { wire: "event_types" },
+    signingSecretHint: { wire: "signing_secret_hint" },
+    updatedAt: { wire: "updated_at" },
+    signingSecret: { wire: "signing_secret" },
   },
   Annotation: ["FileCitationBody", "UrlCitationBody", "ContainerFileCitationBody", "FilePath"],
+  ReplayTool: [
+    "FunctionTool",
+    "FileSearchTool",
+    "ComputerUsePreviewTool",
+    "WebSearchTool",
+    "MCPTool",
+    "CodeInterpreterTool",
+    "ImageGenTool",
+    "FunctionShellToolParam",
+    "CustomToolParam",
+    "NamespaceToolParam",
+    "WebSearchPreviewTool",
+    "ApplyPatchToolParam",
+  ],
+  Results: "WebSearchResult",
   ChatkitWorkflow: {
     stateVariables: { wire: "state_variables" },
   },
@@ -155,17 +186,24 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     tools: { wire: "tools", type: "NamespaceToolParamToolsItem" },
   },
   NamespaceToolParamToolsItem: ["FunctionToolParam", "CustomToolParam"],
-  ResponseFormatJsonSchema: {
-    ["type"]: { wire: "type", is: "json_schema" },
-    jsonSchema: { wire: "json_schema" },
+  ApiKeySpendLimitBody: {
+    thresholdAmount: { wire: "threshold_amount" },
   },
-  ResponsePromptVariables: ["*InputTextContent", "*InputImageContent", "*InputFileContent"],
+  ApiError: {
+    misalignment: { wire: "misalignment", type: "MisalignmentErrorDetailsResource" },
+  },
   AutoCodeInterpreterToolParam: {
     fileIds: { wire: "file_ids" },
     memoryLimit: { wire: "memory_limit" },
     networkPolicy: { wire: "network_policy", type: "AutoCodeInterpreterToolParamNetworkPolicy" },
   },
   AutoCodeInterpreterToolParamNetworkPolicy: "ContainerNetworkPolicyAllowlistParam",
+  SvgUsage: {
+    inputTokens: { wire: "input_tokens" },
+    outputTokens: { wire: "output_tokens" },
+    totalTokens: { wire: "total_tokens" },
+    reasoningTokens: { wire: "reasoning_tokens" },
+  },
   InlineSkillParam: {
     ["type"]: { wire: "type", is: "inline" },
     source: { wire: "source", type: "InlineSkillSourceParam" },
@@ -206,12 +244,12 @@ export const wireShared: Record<string, WireSchema | WireType> = {
   },
   AdditionalTools: {
     ["type"]: { wire: "type", is: "additional_tools" },
-    tools: { wire: "tools", type: "Tool" },
+    tools: { wire: "tools", type: "ReplayTool" },
   },
   AdditionalToolsItemParam: {
     ["type"]: { wire: "type", is: "additional_tools" },
     role: { wire: "role", is: "developer" },
-    tools: { wire: "tools", type: "Tool" },
+    tools: { wire: "tools", type: "ReplayTool" },
   },
   CompactionBody: {
     ["type"]: { wire: "type", is: "compaction" },
@@ -222,15 +260,15 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "compaction" },
     encryptedContent: { wire: "encrypted_content" },
   },
-  LocalShellToolCall: {
-    ["type"]: { wire: "type", is: "local_shell_call" },
-    callId: { wire: "call_id" },
-    action: { wire: "action", type: "LocalShellExecAction" },
+  ResponseFormatJsonSchema: {
+    ["type"]: { wire: "type", is: "json_schema" },
+    jsonSchema: { wire: "json_schema" },
   },
-  LocalShellExecAction: {
-    timeoutMs: { wire: "timeout_ms" },
-    workingDirectory: { wire: "working_directory" },
+  ResponseConfigurationUpdate: {
+    ["type"]: { wire: "type", is: "configuration_update" },
+    tools: { wire: "tools", type: "ConfigurationToolUpdate" },
   },
+  ResponsePromptVariables: ["*InputTextContent", "*InputImageContent", "*InputFileContent"],
   CodeInterpreterTool: {
     ["type"]: { wire: "type", is: "code_interpreter" },
     container: { wire: "container", type: "CodeInterpreterToolContainer" },
@@ -241,6 +279,16 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     containerId: { wire: "container_id" },
   },
   CodeInterpreterToolContainer: "AutoCodeInterpreterToolParam",
+  CreateModelResponseProperties: {
+    topLogprobs: { wire: "top_logprobs" },
+    topP: { wire: "top_p" },
+    safetyIdentifier: { wire: "safety_identifier" },
+    promptCacheKey: { wire: "prompt_cache_key" },
+    promptCacheRetention: { wire: "prompt_cache_retention" },
+  },
+  CreateSpendLimitParams: {
+    thresholdAmount: { wire: "threshold_amount" },
+  },
   EvalItem: {
     content: { wire: "content", type: "EvalItemContent" },
     ["type"]: { wire: "type", is: "message" },
@@ -252,17 +300,6 @@ export const wireShared: Record<string, WireSchema | WireType> = {
   EvalItemContent: ["InputTextContent", "EvalItemInputImage", "InputAudio"],
   EvalItemContentArray: "EvalItemContentItem",
   EvalItemContentItem: ["InputTextContent", "EvalItemInputImage", "InputAudio"],
-  ExternalStorageResponse: {
-    projectId: { wire: "project_id" },
-    provider: { wire: "provider", type: "ExternalStorageResponseProvider" },
-    createdAt: { wire: "created_at" },
-  },
-  ExternalStorageResponseProvider: [
-    "AwsExternalStorageProviderResponse",
-    "AzureExternalStorageProviderResponse",
-    "GcpExternalStorageProviderResponse",
-    "OciExternalStorageProviderResponse",
-  ],
   Message: {
     ["type"]: { wire: "type", is: "message" },
     content: { wire: "content", type: "MessageContentItem" },
@@ -285,17 +322,18 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     content: { wire: "content", type: "OutputMessageContent" },
   },
   OutputMessageContent: "OutputTextContent",
-  WebSearchTool: {
-    externalWebAccess: { wire: "external_web_access" },
-    filters: { wire: "filters", fields: { allowedDomains: { wire: "allowed_domains" } } },
-    userLocation: { wire: "user_location" },
-    searchContextSize: { wire: "search_context_size" },
+  ExternalStorageResponse: {
+    projectId: { wire: "project_id" },
+    provider: { wire: "provider", type: "ExternalStorageResponseProvider" },
+    createdAt: { wire: "created_at" },
   },
-  WebSearchPreviewTool: {
-    userLocation: { wire: "user_location" },
-    searchContextSize: { wire: "search_context_size" },
-    searchContentTypes: { wire: "search_content_types" },
-  },
+  ExternalStorageResponseProvider: [
+    "AwsExternalStorageProviderResponse",
+    "AzureExternalStorageProviderResponse",
+    "GcpExternalStorageProviderResponse",
+    "OciExternalStorageProviderResponse",
+    "CustomEndpointProviderResponse",
+  ],
   MCPApprovalRequest: {
     ["type"]: { wire: "type", is: "mcp_approval_request" },
     serverLabel: { wire: "server_label" },
@@ -323,22 +361,23 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     user: { wire: "user", type: "User" },
     role: { wire: "role", type: "Role" },
   },
-  CustomToolParam: {
-    ["type"]: { wire: "type", is: "custom" },
-    deferLoading: { wire: "defer_loading" },
-    allowedCallers: { wire: "allowed_callers" },
-  },
-  CustomToolCall: {
-    ["type"]: { wire: "type", is: "custom_tool_call" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "ToolCallCaller" },
-  },
-  CustomToolCallOutput: {
-    ["type"]: { wire: "type", is: "custom_tool_call_output" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "ToolCallCallerParam" },
-    output: { wire: "output", type: ["InputTextContent", "InputImageContent", "InputFileContent"] },
-  },
+  ConfigurationToolRef: "McpToolRefParam",
+  ConfigurationToolEntry: ["ToolDefinitionEntryParam", "ToolReferenceEntryParam"],
+  ConfigurationToolUpdate: ["ReplaceToolUpdateParam", "IncrementalToolUpdateParam"],
+  ConfigurationToolDefinition: [
+    "FunctionToolParam",
+    "FileSearchTool",
+    "ComputerUsePreviewTool",
+    "WebSearchTool",
+    "MCPTool",
+    "CodeInterpreterTool",
+    "ImageGenTool",
+    "FunctionShellToolParam",
+    "CustomToolParam",
+    "NamespaceToolParam",
+    "WebSearchPreviewTool",
+    "ApplyPatchToolParam",
+  ],
   FileCitationBody: {
     ["type"]: { wire: "type", is: "file_citation" },
     fileId: { wire: "file_id" },
@@ -381,29 +420,6 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "label_model" },
     input: { wire: "input", type: "EvalItem" },
     passingLabels: { wire: "passing_labels" },
-  },
-  ImageGenToolCall: {
-    ["type"]: { wire: "type", is: "image_generation_call" },
-    error: { wire: "error", type: "ImageGenToolCallError" },
-    outputFormat: { wire: "output_format" },
-    revisedPrompt: { wire: "revised_prompt" },
-  },
-  ImageGenTool: {
-    ["type"]: { wire: "type", is: "image_generation" },
-    outputFormat: { wire: "output_format" },
-    outputCompression: { wire: "output_compression" },
-    inputFidelity: { wire: "input_fidelity" },
-    inputImageMask: {
-      wire: "input_image_mask",
-      fields: { imageUrl: { wire: "image_url" }, fileId: { wire: "file_id" } },
-    },
-    partialImages: { wire: "partial_images" },
-  },
-  ImageGenToolCallModerationDetails: {
-    moderationStage: { wire: "moderation_stage" },
-  },
-  ImageGenToolCallError: {
-    moderationDetails: { wire: "moderation_details", type: "ImageGenToolCallModerationDetails" },
   },
   ProgramToolCallCaller: {
     ["type"]: { wire: "type", is: "program" },
@@ -454,6 +470,30 @@ export const wireShared: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "apply_patch_call_output" },
     callId: { wire: "call_id" },
     caller: { wire: "caller", type: "ToolCallCallerParam" },
+  },
+  CustomToolParam: {
+    ["type"]: { wire: "type", is: "custom" },
+    deferLoading: { wire: "defer_loading" },
+    allowedCallers: { wire: "allowed_callers" },
+  },
+  CustomToolCall: {
+    ["type"]: { wire: "type", is: "custom_tool_call" },
+    callId: { wire: "call_id" },
+    caller: { wire: "caller", type: "ToolCallCaller" },
+  },
+  CustomToolCallOutput: {
+    ["type"]: { wire: "type", is: "custom_tool_call_output" },
+    callId: { wire: "call_id" },
+    caller: { wire: "caller", type: "ToolCallCallerParam" },
+    output: {
+      wire: "output",
+      type: ["InputTextContent", "InputImageContent", "InputFileContent", "ToolAudioContent"],
+    },
+  },
+  CustomEndpointProviderResponse: {
+    ["type"]: { wire: "type", is: "custom_endpoint" },
+    endpointUrl: { wire: "endpoint_url" },
+    signingSecretHint: { wire: "signing_secret_hint" },
   },
   MCPTool: {
     ["type"]: { wire: "type", is: "mcp" },
@@ -517,33 +557,6 @@ export const wireShared: Record<string, WireSchema | WireType> = {
       type: "ChatSessionChatkitConfiguration",
     },
   },
-  Item: [
-    "InputMessage",
-    "OutputMessage",
-    "FileSearchToolCall",
-    "ComputerToolCall",
-    "ComputerCallOutputItemParam",
-    "FunctionToolCall",
-    "FunctionCallOutputItemParam",
-    "ToolSearchCallItemParam",
-    "ToolSearchOutputItemParam",
-    "AdditionalToolsItemParam",
-    "ReasoningItem",
-    "CompactionSummaryItemParam",
-    "ImageGenToolCall",
-    "CodeInterpreterToolCall",
-    "LocalShellToolCall",
-    "FunctionShellCallItemParam",
-    "FunctionShellCallOutputItemParam",
-    "ApplyPatchToolCallItemParam",
-    "ApplyPatchToolCallOutputItemParam",
-    "MCPListTools",
-    "MCPApprovalRequest",
-    "MCPApprovalResponse",
-    "MCPToolCall",
-    "CustomToolCallOutput",
-    "CustomToolCall",
-  ],
   ContainerFileCitationBody: {
     ["type"]: { wire: "type", is: "container_file_citation" },
     containerId: { wire: "container_id" },

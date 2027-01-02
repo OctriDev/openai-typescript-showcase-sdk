@@ -7,29 +7,11 @@ import { type ResponseCheck, checkItems, requireFields } from "../response-check
 
 import { checkProjectApiKey } from "./projects-shared";
 
-/**
- * Typed representation of the `ProjectApiKeyListResponse` API schema.
- */
 export interface ProjectApiKeyListResponse {
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: ProjectApiKey[];
-  /**
-   * Optional `string` value serialized in the `first_id` wire field.
-   */
   firstId?: string | null;
-  /**
-   * Optional `string` value serialized in the `last_id` wire field.
-   */
   lastId?: string | null;
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
   hasMore: boolean;
   [key: string]: any;
 }
@@ -39,3 +21,5 @@ export const checkProjectApiKeyListResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "data", "has_more"]);
   checkItems(value, path, "data", checkProjectApiKey);
 };
+
+export type ProjectApiKeyStatusFilter = "active" | "inactive" | "all" | (string & {});

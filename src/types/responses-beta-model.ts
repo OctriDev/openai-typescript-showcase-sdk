@@ -26,35 +26,35 @@ export type BetaModelIdsResponses =
   | "gpt-daybreak-blue-latest"
   | "gpt-daybreak-red-latest"
   | "gpt-5.6-cyber"
+  | "gpt-6-cyber"
+  | "gpt-6.2-cyber"
   | "gpt-rosalind-research"
+  | "gpt-6-rosalind"
+  | "gpt-6.2-astra-law"
+  | "gpt-6.3-astra-law"
+  | "gpt-6-astra-healthcare"
+  | "gpt-6.1-sol-healthcare"
+  | "gpt-6.2-astra-healthcare"
+  | "gpt-6.2-sol-healthcare"
+  | "gpt-6.3-astra-healthcare"
+  | "gpt-6.1-terra-healthcare"
+  | "gpt-6-luna-healthcare"
   | (string & {});
 
 export type BetaModelIdsShared = string;
 
-/**
- * Typed representation of the `BetaModelResponseProperties` API schema.
- */
 export interface BetaModelResponseProperties {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata?: BetaMetadata | null;
-  /**
-   * Optional API value serialized in the `top_logprobs` wire field.
-   */
   topLogprobs?: number | null;
-  /**
-   * Optional API value serialized in the `temperature` wire field.
-   */
   temperature?: number | null;
-  /**
-   * Optional API value serialized in the `top_p` wire field.
-   */
   topP?: number | null;
   /**
    * This field is being replaced by `safety_identifier` and `prompt_cache_key`. Use `prompt_cache_key` instead to maintain caching optimizations.
@@ -66,17 +66,8 @@ export interface BetaModelResponseProperties {
    * @example "user-1234"
    */
   user?: string | null;
-  /**
-   * Optional API value serialized in the `safety_identifier` wire field.
-   */
   safetyIdentifier?: string | null;
-  /**
-   * Optional `string` value serialized in the `prompt_cache_key` wire field.
-   */
   promptCacheKey?: string | null;
-  /**
-   * Optional API value serialized in the `prompt_cache_retention` wire field.
-   */
   promptCacheRetention?: "in_memory" | "24h" | (string & {}) | null;
   [key: string]: any;
 }

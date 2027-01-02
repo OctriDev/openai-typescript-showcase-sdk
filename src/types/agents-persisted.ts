@@ -14,7 +14,6 @@ import type {
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -39,7 +38,20 @@ export type PersistedAgentToolConfigParam =
   | PersistedAgentToolConfigParamMcp
   | PersistedAgentToolConfigParamWebSearch
   | PersistedAgentToolConfigParamComputerUse
+  | PersistedAgentToolConfigParamAutomations
+  | PersistedAgentToolConfigParamMemory
+  | PersistedAgentToolConfigParamHistory
   | UnknownPersistedAgentToolConfigParam;
+
+/**
+ * Lets the agent manage its own scheduled wakeups.
+ */
+export interface PersistedAgentToolConfigParamAutomations {
+  /**
+   * The type of the object. Always `automations`.
+   */
+  type: "automations";
+}
 
 /**
  * Browser use in an OpenAI-hosted session.
@@ -79,6 +91,24 @@ export interface PersistedAgentToolConfigParamFunction {
    * Whether this function is deferred and discovered through tool search. Defaults to `false`.
    */
   deferLoading?: boolean;
+  /**
+   * Whether the agent continues without waiting for the function result. Defaults to `false`.
+   */
+  async?: boolean;
+}
+
+/**
+ * Search, list, and read indexed session history.
+ */
+export interface PersistedAgentToolConfigParamHistory {
+  /**
+   * The type of the object. Always `history`.
+   */
+  type: "history";
+  /**
+   * Reuse a project-owned history store, or omit to create one.
+   */
+  storeId?: string | null;
 }
 
 /**
@@ -117,6 +147,24 @@ export interface PersistedAgentToolConfigParamMcp {
    * Selects where outbound MCP HTTP connections originate.
    */
   connectionOrigin?: McpConnectionOriginParam | null;
+}
+
+/**
+ * Enables notes in a project-owned memory store.
+ */
+export interface PersistedAgentToolConfigParamMemory {
+  /**
+   * The type of the object. Always `memory`.
+   */
+  type: "memory";
+  /**
+   * Share an existing store in this project, or omit to create a store for the session.
+   */
+  storeId?: string | null;
+  /**
+   * Additional instructions for this memory store.
+   */
+  instructions?: string | null;
 }
 
 /**
@@ -184,6 +232,9 @@ export type PersistedAgentToolResource =
   | PersistedAgentToolResourceMcp
   | PersistedAgentToolResourceWebSearch
   | PersistedAgentToolResourceComputerUse
+  | PersistedAgentToolResourceAutomations
+  | PersistedAgentToolResourceMemory
+  | PersistedAgentToolResourceHistory
   | UnknownPersistedAgentToolResource;
 
 /** Checks a {@link PersistedAgentToolResource} as the API sent it. */
@@ -196,6 +247,9 @@ export const checkPersistedAgentToolResource: ResponseCheck = (value, path) => {
       "mcp",
       "web_search",
       "computer_use",
+      "automations",
+      "memory",
+      "history",
     ])
   ) {
     if (typeof value === "object") {
@@ -206,9 +260,27 @@ export const checkPersistedAgentToolResource: ResponseCheck = (value, path) => {
         checkPersistedAgentToolResourceMcp,
         checkPersistedAgentToolResourceWebSearch,
         checkPersistedAgentToolResourceComputerUse,
+        checkPersistedAgentToolResourceAutomations,
+        checkPersistedAgentToolResourceMemory,
+        checkPersistedAgentToolResourceHistory,
       ]);
     }
   }
+};
+
+/**
+ * Lets the agent manage its own scheduled wakeups.
+ */
+export interface PersistedAgentToolResourceAutomations {
+  /**
+   * The type of the object. Always `automations`.
+   */
+  type: "automations";
+}
+
+/** Checks a {@link PersistedAgentToolResourceAutomations} as the API sent it. */
+export const checkPersistedAgentToolResourceAutomations: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
 };
 
 /**
@@ -228,7 +300,6 @@ export interface PersistedAgentToolResourceComputerUse {
 /** Checks a {@link PersistedAgentToolResourceComputerUse} as the API sent it. */
 export const checkPersistedAgentToolResourceComputerUse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "include_screenshots"]);
-  checkEnum(value, path, "type", ["computer_use"]);
 };
 
 /**
@@ -255,12 +326,32 @@ export interface PersistedAgentToolResourceFunction {
    * Whether the function is deferred and discovered through tool search.
    */
   deferLoading: boolean;
+  /**
+   * Whether the agent continues without waiting for the function result.
+   */
+  async?: boolean;
 }
 
 /** Checks a {@link PersistedAgentToolResourceFunction} as the API sent it. */
 export const checkPersistedAgentToolResourceFunction: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description", "parameters", "defer_loading"]);
-  checkEnum(value, path, "type", ["function"]);
+};
+
+/**
+ * Search, list, and read indexed session history.
+ */
+export interface PersistedAgentToolResourceHistory {
+  /**
+   * The type of the object. Always `history`.
+   */
+  type: "history";
+  storeId: string | null;
+}
+
+/** Checks a {@link PersistedAgentToolResourceHistory} as the API sent it. */
+export const checkPersistedAgentToolResourceHistory: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  nullWhenMissing(value, ["store_id"]);
 };
 
 /**
@@ -312,8 +403,35 @@ export const checkPersistedAgentToolResourceMcp: ResponseCheck = (value, path) =
     "connection_origin",
   ]);
   nullWhenMissing(value, ["credential_id", "allowed_tools"]);
-  checkEnum(value, path, "type", ["mcp"]);
   checkField(value, path, "transport", checkPersistedMcpTransportResource);
+};
+
+/**
+ * Enables notes in a project-owned memory store.
+ */
+export interface PersistedAgentToolResourceMemory {
+  /**
+   * The type of the object. Always `memory`.
+   */
+  type: "memory";
+  /**
+   * Share an existing store in this project, or omit to create a store for the session.
+   */
+  storeId: string | null;
+  /**
+   * Deprecated response alias for `store_id`.
+   */
+  memoryStoreId?: string | null;
+  /**
+   * Additional instructions for this memory store.
+   */
+  instructions: string | null;
+}
+
+/** Checks a {@link PersistedAgentToolResourceMemory} as the API sent it. */
+export const checkPersistedAgentToolResourceMemory: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  nullWhenMissing(value, ["store_id", "instructions"]);
 };
 
 /**
@@ -336,7 +454,6 @@ export const checkPersistedAgentToolResourceProgrammaticToolCalling: ResponseChe
   path,
 ) => {
   requireFields(value, path, ["type", "enabled"]);
-  checkEnum(value, path, "type", ["programmatic_tool_calling"]);
 };
 
 /**
@@ -352,7 +469,6 @@ export interface PersistedAgentToolResourceToolSearch {
 /** Checks a {@link PersistedAgentToolResourceToolSearch} as the API sent it. */
 export const checkPersistedAgentToolResourceToolSearch: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["tool_search"]);
 };
 
 /**
@@ -385,7 +501,6 @@ export interface PersistedAgentToolResourceWebSearch {
 export const checkPersistedAgentToolResourceWebSearch: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "mode", "context_size"]);
   nullWhenMissing(value, ["allowed_domains", "location"]);
-  checkEnum(value, path, "type", ["web_search"]);
   checkField(value, path, "location", checkWebSearchLocationResource);
 };
 
@@ -492,7 +607,6 @@ export interface PersistedMcpTransportResourceHttp {
 /** Checks a {@link PersistedMcpTransportResourceHttp} as the API sent it. */
 export const checkPersistedMcpTransportResourceHttp: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "server_url", "headers"]);
-  checkEnum(value, path, "type", ["http"]);
 };
 
 /**
@@ -524,5 +638,4 @@ export interface PersistedMcpTransportResourceStdio {
 /** Checks a {@link PersistedMcpTransportResourceStdio} as the API sent it. */
 export const checkPersistedMcpTransportResourceStdio: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "command", "args", "cwd", "env_vars"]);
-  checkEnum(value, path, "type", ["stdio"]);
 };

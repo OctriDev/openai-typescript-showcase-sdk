@@ -9,9 +9,6 @@ export interface ChatCompletionNamedToolChoice {
    * For function calling, the type is always `function`.
    */
   type: "function";
-  /**
-   * Required object value serialized in the `function` wire field.
-   */
   function: {
     /**
      * The name of the function to call.
@@ -30,9 +27,6 @@ export interface ChatCompletionNamedToolChoiceCustom {
    * For custom tool calling, the type is always `custom`.
    */
   type: "custom";
-  /**
-   * Required object value serialized in the `custom` wire field.
-   */
   custom: {
     /**
      * The name of the custom tool to call.

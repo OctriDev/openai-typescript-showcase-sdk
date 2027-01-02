@@ -10,7 +10,7 @@ export interface FineTuningJobEvent {
   /**
    * The object type, which is always "fine_tuning.job.event".
    */
-  object: "fine_tuning.job.event" | (string & {});
+  object: "fine_tuning.job.event";
   /**
    * The object identifier.
    */
@@ -43,21 +43,9 @@ export const checkFineTuningJobEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "created_at", "level", "message"]);
 };
 
-/**
- * Typed representation of the `ListFineTuningJobEventsResponse` API schema.
- */
 export interface ListFineTuningJobEventsResponse {
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
   data: FineTuningJobEvent[];
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "list" | (string & {});
-  /**
-   * Required `boolean` value serialized in the `has_more` wire field.
-   */
+  object: "list";
   hasMore: boolean;
   [key: string]: any;
 }

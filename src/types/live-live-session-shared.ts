@@ -3,14 +3,12 @@
 
 import type { ModelIdsLive } from "./live";
 
-import type { LiveContextWindowUsage } from "./live-live";
-
 import type { LiveClientConfigParam, LiveClientDelegationParam } from "./live-live-client";
 
-import type { LiveDecisionTriggerInputParam2 } from "./live-live-decision";
+import type { LiveDecisionTriggerInputParam } from "./live-live-decision";
 
 import type {
-  LiveDecisionsDelegationParam2,
+  LiveDecisionsDelegationParam,
   LiveDecisionsDelegationUpdateParam,
 } from "./live-live-decisions";
 
@@ -24,6 +22,8 @@ import type {
 } from "./live-live-responses";
 
 import type { LiveSIPTransport } from "./live-live-siptransport";
+
+import type { LiveSpeechEagerness } from "./live-live-speech";
 
 import type { LiveWebRTCTransport } from "./live-live-web";
 
@@ -74,7 +74,7 @@ export interface LiveSessionAudioFormatPCMUParam {
 
 /**
  * Returned after the Live session finishes finalizing, with the close reason, final session
- * snapshot, and cumulative audio usage. A connection closing without this event does not confirm
+ * snapshot, and cumulative Live usage. A connection closing without this event does not confirm
  * successful finalization.
  *
  * @example {
@@ -84,10 +84,11 @@ export interface LiveSessionAudioFormatPCMUParam {
  *   "reason": "close_requested",
  *   "session": {
  *     "id": "live_abc123",
- *     "model": "gpt-live-1",
+ *     "model": "gpt-live-1.2",
  *     "status": "active",
  *     "expires_at": 1788555600,
  *     "instructions": "Help the caller plan a restaurant reservation. Confirm details before booking.",
+ *     "speech_eagerness": "medium",
  *     "input": [],
  *     "audio": {
  *       "format": {
@@ -103,7 +104,7 @@ export interface LiveSessionAudioFormatPCMUParam {
  *     }
  *   },
  *   "usage": {
- *     "seconds": 45.8
+ *     "seconds": 45
  *   }
  * }
  */
@@ -126,23 +127,13 @@ export interface LiveSessionClosed {
    * graceful remote disconnect, or `connection_lost` for an unexpected primary or upstream
    * disconnection.
    */
-  reason:
-    | "close_requested"
-    | (string & {})
-    | "expired"
-    | (string & {})
-    | "content"
-    | (string & {})
-    | "remote_hangup"
-    | (string & {})
-    | "connection_lost"
-    | (string & {});
+  reason: "close_requested" | "expired" | "content" | "remote_hangup" | "connection_lost";
   /**
    * The resolved Live session configuration and server-assigned session metadata.
    */
   session: LiveSessionResourceParam;
   /**
-   * The final cumulative Live audio usage after session finalization.
+   * The final cumulative Live usage after session finalization.
    */
   usage: LiveSessionUsage;
   [key: string]: any;
@@ -154,9 +145,6 @@ export interface LiveSessionClosed {
  * @example {"type":"session.close","event_id":"evt_close_001"}
  */
 export interface LiveSessionCloseParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.close`.
@@ -172,13 +160,17 @@ export interface LiveSessionCreateParams {
   /**
    * The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
    *
-   * @example "gpt-live-1"
+   * @example "gpt-live-1.2"
    */
   model: ModelIdsLive;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
+  safetyIdentifier?: string | null;
   instructions?: string | null;
+  /**
+   * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`, the
+   * model gives the caller more time to continue speaking. With `high`, the model may reply sooner
+   * or interrupt a caller who pauses to think. Immutable after startup.
+   */
+  speechEagerness?: LiveSpeechEagerness;
   /**
    * Ordered text-only history supplied before startup. Supports developer, user, and assistant
    * messages with one text part each; at most 128 messages and a configured rendered-token limit
@@ -186,7 +178,7 @@ export interface LiveSessionCreateParams {
    */
   input?: LiveInitialItem[];
   /**
-   * Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup.
+   * Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice, gain, and format are immutable after startup.
    */
   audio?: LiveInitialSessionAudioParam;
   /**
@@ -198,7 +190,7 @@ export interface LiveSessionCreateParams {
    * delegation. On update, omit triggers to keep the current configuration, send a list to replace
    * it, or send an empty list to disable triggers.
    */
-  triggers?: LiveDecisionTriggerInputParam2[];
+  triggers?: LiveDecisionTriggerInputParam[];
   /**
    * Whether to store the session for later forking and recording download. Defaults to false for new sessions.
    */
@@ -221,7 +213,7 @@ export interface UnknownLiveSessionCreateParamsDelegation {
 export type LiveSessionCreateParamsDelegation =
   | LiveClientDelegationParam
   | LiveResponsesDelegationParam
-  | LiveDecisionsDelegationParam2
+  | LiveDecisionsDelegationParam
   | UnknownLiveSessionCreateParamsDelegation
   | null;
 
@@ -256,19 +248,41 @@ export type LiveSessionCreateRequestTransport =
   | UnknownLiveSessionCreateRequestTransport;
 
 /**
+ * Sent when the idle timeout pauses inference in a Live WebRTC session. The WebRTC connection,
+ * sideband, and session ID persist. Delivered to the sideband and, when permitted by its event
+ * settings, the data channel.
+ *
+ * @example {"type":"session.paused","event_id":"evt_paused_001"}
+ */
+export interface LiveSessionPaused {
+  /**
+   * The unique ID of the Live server event.
+   */
+  eventId: string;
+  /**
+   * The event_id of the client command associated with this server event, when supplied.
+   */
+  clientEventId?: string;
+  type: "session.paused";
+  [key: string]: any;
+}
+
+/**
  * The resolved Live session configuration and server-assigned session metadata.
  */
 export interface LiveSessionResourceParam {
   /**
    * The Live model. Required in the session configuration for every transport; do not pass it as a URL query parameter.
    *
-   * @example "gpt-live-1"
+   * @example "gpt-live-1.2"
    */
   model: ModelIdsLive;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
+  safetyIdentifier?: string | null;
   instructions?: string | null;
+  /**
+   * The speech eagerness resolved at session startup.
+   */
+  speechEagerness: LiveSpeechEagerness;
   /**
    * Ordered text-only history supplied before startup. Supports developer, user, and assistant
    * messages with one text part each; at most 128 messages and a configured rendered-token limit
@@ -276,7 +290,7 @@ export interface LiveSessionResourceParam {
    */
   input?: LiveInitialItem[];
   /**
-   * Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice and format are immutable after startup.
+   * Startup audio configuration. Only primary WebSockets accept audio.format; WebRTC and SIP negotiate their media format. Voice, gain, and format are immutable after startup.
    */
   audio?: LiveInitialSessionAudioParam;
   /**
@@ -288,7 +302,7 @@ export interface LiveSessionResourceParam {
    * delegation. On update, omit triggers to keep the current configuration, send a list to replace
    * it, or send an empty list to disable triggers.
    */
-  triggers?: LiveDecisionTriggerInputParam2[];
+  triggers?: LiveDecisionTriggerInputParam[];
   /**
    * Whether to store the session for later forking and recording download. Defaults to false for new sessions.
    */
@@ -308,7 +322,7 @@ export interface LiveSessionResourceParam {
   /**
    * The status of the session snapshot. Always `active`, including the final snapshot in session.closed; use the event type to determine that the session has closed.
    */
-  status: "active" | (string & {});
+  status: "active";
   [key: string]: any;
 }
 
@@ -323,9 +337,29 @@ export interface UnknownLiveSessionResourceParamDelegation {
 export type LiveSessionResourceParamDelegation =
   | LiveClientDelegationParam
   | LiveResponsesDelegationParam
-  | LiveDecisionsDelegationParam2
+  | LiveDecisionsDelegationParam
   | UnknownLiveSessionResourceParamDelegation
   | null;
+
+/**
+ * Sent when speech wakes inference and it is ready for audio in a Live WebRTC session. This occurs
+ * on the first wake and after each later wake. Delivered to the sideband and, when permitted by its
+ * event settings, the data channel.
+ *
+ * @example {"type":"session.resumed","event_id":"evt_resumed_001"}
+ */
+export interface LiveSessionResumed {
+  /**
+   * The unique ID of the Live server event.
+   */
+  eventId: string;
+  /**
+   * The event_id of the client command associated with this server event, when supplied.
+   */
+  clientEventId?: string;
+  type: "session.resumed";
+  [key: string]: any;
+}
 
 /**
  * Returned when a Live session has started. Contains the resolved session configuration, including server defaults.
@@ -336,10 +370,11 @@ export type LiveSessionResourceParamDelegation =
  *   "client_event_id": "evt_start_001",
  *   "session": {
  *     "id": "live_abc123",
- *     "model": "gpt-live-1",
+ *     "model": "gpt-live-1.2",
  *     "status": "active",
  *     "expires_at": 1788555600,
  *     "instructions": "Help the caller plan a restaurant reservation. Confirm details before booking.",
+ *     "speech_eagerness": "medium",
  *     "input": [],
  *     "audio": {
  *       "format": {
@@ -383,7 +418,7 @@ export interface LiveSessionStarted {
  *   "type": "session.start",
  *   "event_id": "evt_start_001",
  *   "session": {
- *     "model": "gpt-live-1",
+ *     "model": "gpt-live-1.2",
  *     "instructions": "Help the caller plan a restaurant reservation. Confirm details before booking.",
  *     "audio": {
  *       "format": {
@@ -401,9 +436,6 @@ export interface LiveSessionStarted {
  * }
  */
 export interface LiveSessionStartEvent {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.start`.
@@ -427,10 +459,11 @@ export interface LiveSessionStartEvent {
  *   "client_event_id": "evt_update_001",
  *   "session": {
  *     "id": "live_def456",
- *     "model": "gpt-live-1",
+ *     "model": "gpt-live-1.2",
  *     "status": "active",
  *     "expires_at": 1788555600,
  *     "instructions": "Help the caller plan a restaurant reservation. Confirm details before booking.",
+ *     "speech_eagerness": "medium",
  *     "input": [],
  *     "audio": {
  *       "format": {
@@ -444,7 +477,7 @@ export interface LiveSessionStartEvent {
  *     "delegation": {
  *       "type": "responses",
  *       "responses": {
- *         "model": "gpt-6-astra",
+ *         "model": "gpt-6.3-astra",
  *         "instructions": "Check restaurant availability. Ask before confirming a booking.",
  *         "max_output_tokens": 1024,
  *         "tools": []
@@ -491,9 +524,6 @@ export interface LiveSessionUpdated {
  * }
  */
 export interface LiveSessionUpdateParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.update`.
@@ -520,7 +550,7 @@ export interface LiveSessionUpdateParams {
    * delegation. On update, omit triggers to keep the current configuration, send a list to replace
    * it, or send an empty list to disable triggers.
    */
-  triggers?: LiveDecisionTriggerInputParam2[];
+  triggers?: LiveDecisionTriggerInputParam[];
   [key: string]: any;
 }
 
@@ -540,50 +570,24 @@ export type LiveSessionUpdateParamsDelegation =
   | null;
 
 /**
- * Cumulative audio duration for a Live session. Values are totals for the session, not increments to sum across usage events.
+ * Cumulative billable duration for a Live session. Eligible WebRTC sessions also report the active and paused breakdown. Do not sum values across usage events.
  */
 export interface LiveSessionUsage {
   /**
-   * The cumulative Live audio duration in seconds. Do not sum this value across usage events.
+   * The cumulative billable duration in whole seconds. When present, the active and paused breakdown adds up to this total.
    */
   seconds: number;
-  [key: string]: any;
-}
-
-/**
- * Reports cumulative Live audio usage and, when available, the most recent context-window usage. Delegated Responses token usage is reported separately in response.event events.
- *
- * @example {
- *   "type": "session.usage.updated",
- *   "event_id": "evt_usage_001",
- *   "usage": {
- *     "seconds": 32.5
- *   },
- *   "context_window": {
- *     "usage_ratio": 0.12
- *   }
- * }
- */
-export interface LiveSessionUsageUpdated {
   /**
-   * The unique ID of the Live server event.
+   * Cumulative billable video duration in whole seconds. Video overlaps `seconds` and is charged separately. Omitted when video metering does not apply.
    */
-  eventId: string;
+  videoSeconds?: number;
   /**
-   * The event_id of the client command associated with this server event, when supplied.
+   * The remaining billable seconds attributed to active audio and any unused prepaid duration.
    */
-  clientEventId?: string;
+  activeSeconds?: number;
   /**
-   * The event type, always `session.usage.updated`.
+   * Billable time attributed to paused inference at the configured rate, rounded down to whole seconds.
    */
-  type: "session.usage.updated";
-  /**
-   * The cumulative Live audio usage so far.
-   */
-  usage: LiveSessionUsage;
-  /**
-   * The latest measured Live context-window usage. Omitted when the context limit is unknown.
-   */
-  contextWindow?: LiveContextWindowUsage;
+  pausedSeconds?: number;
   [key: string]: any;
 }

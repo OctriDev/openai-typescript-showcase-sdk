@@ -45,7 +45,7 @@ function _listGroupUsers(
 ): SdkPromise<SdkResource<UserListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -70,25 +70,24 @@ function _listGroupUsers(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkUserListResource),
+              checkResponse(response.data, checkUserListResource),
               "UserListResource",
             ) as UserListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the users assigned to a group. Use `after` to continue from the last user's identifier in a
- * previous response, and use `limit` and `order` to control the page size and sort order. The
- * response indicates whether more users are available and provides the cursor for the next page.
+ * Lists the users assigned to a group. Use `after` to continue from the last user ID in a previous
+ * response, and use `limit` and `order` to control the page size and sort direction.
  *
  * Lists the users assigned to a group.
  *
@@ -112,8 +111,8 @@ export async function* listGroupUsers(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -128,10 +127,10 @@ export async function* listGroupUsersPages(
     const _page = await _listGroupUsers(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -143,8 +142,9 @@ export type AddGroupUserParams = CreateGroupUserBody & {
 };
 
 /**
- * Adds a user to a group in the organization. Supply the user's identifier in `user_id` to specify
- * the membership to create. The response confirms the added user and the group they were added to.
+ * Adds a user to a group in the organization. Provide the user’s ID in `user_id` and identify the
+ * target group with `group_id`. A 200 response confirms the group and user IDs associated with the
+ * membership.
  *
  * Adds a user to a group.
  *
@@ -177,17 +177,17 @@ export function addGroupUser(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupUserAssignment),
+              checkResponse(response.data, checkGroupUserAssignment),
               "GroupUserAssignment",
             ) as GroupUserAssignment,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -200,9 +200,7 @@ export interface RetrieveGroupUserParams {
 }
 
 /**
- * Retrieves a user's membership details for a group. Provide both `group_id` and `user_id` to
- * identify the membership to inspect. The response includes the user's name, email, profile
- * picture, account type, and service-account status.
+ * Retrieves a user who belongs to an organization group. Use `group_id` and `user_id` to identify the group membership to inspect.
  *
  * Retrieves a user in a group.
  *
@@ -230,17 +228,17 @@ export function retrieveGroupUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupMemberUser),
+              checkResponse(response.data, checkGroupMemberUser),
               "GroupMemberUser",
             ) as GroupMemberUser,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -253,7 +251,8 @@ export interface RemoveGroupUserParams {
 }
 
 /**
- * Removes a user's membership from a group. Supply `group_id` and `user_id` to identify the group membership to remove. The response confirms whether the membership was deleted.
+ * Removes a user’s membership from a group in the organization. Use `group_id` and `user_id` to
+ * identify the group membership to remove. A 200 response confirms that the membership was deleted.
  *
  * Removes a user from a group.
  *
@@ -282,10 +281,10 @@ export function removeGroupUser(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkGroupUserDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkGroupUserDeletedResource)),
+        response.data,
       ),
   );
 }
@@ -294,9 +293,8 @@ export class GroupUsersNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists the users assigned to a group. Use `after` to continue from the last user's identifier in a
-   * previous response, and use `limit` and `order` to control the page size and sort order. The
-   * response indicates whether more users are available and provides the cursor for the next page.
+   * Lists the users assigned to a group. Use `after` to continue from the last user ID in a previous
+   * response, and use `limit` and `order` to control the page size and sort direction.
    *
    * Lists the users assigned to a group.
    */
@@ -313,8 +311,9 @@ export class GroupUsersNamespace {
     return listGroupUsersPages(this._config, params, requestOptions);
   }
   /**
-   * Adds a user to a group in the organization. Supply the user's identifier in `user_id` to specify
-   * the membership to create. The response confirms the added user and the group they were added to.
+   * Adds a user to a group in the organization. Provide the user’s ID in `user_id` and identify the
+   * target group with `group_id`. A 200 response confirms the group and user IDs associated with the
+   * membership.
    *
    * Adds a user to a group.
    */
@@ -325,9 +324,7 @@ export class GroupUsersNamespace {
     return addGroupUser(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a user's membership details for a group. Provide both `group_id` and `user_id` to
-   * identify the membership to inspect. The response includes the user's name, email, profile
-   * picture, account type, and service-account status.
+   * Retrieves a user who belongs to an organization group. Use `group_id` and `user_id` to identify the group membership to inspect.
    *
    * Retrieves a user in a group.
    */
@@ -338,7 +335,8 @@ export class GroupUsersNamespace {
     return retrieveGroupUser(this._config, params, requestOptions);
   }
   /**
-   * Removes a user's membership from a group. Supply `group_id` and `user_id` to identify the group membership to remove. The response confirms whether the membership was deleted.
+   * Removes a user’s membership from a group in the organization. Use `group_id` and `user_id` to
+   * identify the group membership to remove. A 200 response confirms that the membership was deleted.
    *
    * Removes a user from a group.
    */

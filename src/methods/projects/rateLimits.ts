@@ -57,25 +57,25 @@ function _listProjectRateLimits(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectRateLimitListResponse),
+              checkResponse(response.data, checkProjectRateLimitListResponse),
               "ProjectRateLimitListResponse",
             ) as ProjectRateLimitListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the rate limits configured for a project, with each result describing limits for a model.
- * Use `limit` to set the number of results and `after` or `before` to navigate the list using
- * cursors.
+ * Lists rate limits configured for the models in a project. Use `limit`, `after`, and `before` to
+ * control how many results are returned and to navigate the list. Results include pagination
+ * metadata and the rate limit settings for each model.
  *
  * Returns the rate limits per model for a project.
  *
@@ -108,8 +108,8 @@ export async function* listProjectRateLimits(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -128,10 +128,10 @@ export async function* listProjectRateLimitsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -144,9 +144,9 @@ export type UpdateProjectRateLimitsParams = ProjectRateLimitUpdateRequest & {
 };
 
 /**
- * Updates a rate limit configuration for a project. Use `project_id` and `rate_limit_id` to
- * identify the project and rate limit, then provide the limit values to change. The response
- * returns the updated rate limit configuration.
+ * Updates the configured limits for a model in a project. Supply the limit fields you want to
+ * change; fields for audio, images, or batch input tokens apply only to relevant models. The
+ * response returns the updated rate limit configuration.
  *
  * Updates a project rate limit.
  *
@@ -202,17 +202,17 @@ export function updateProjectRateLimits(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectRateLimit),
+              checkResponse(response.data, checkProjectRateLimit),
               "ProjectRateLimit",
             ) as ProjectRateLimit,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

@@ -4,7 +4,7 @@
 
 The OpenAI REST API. Please see https://platform.openai.com/docs/api-reference for more details.
 
-> Package `@octridev/openai` · Version `2.3.0` · 360 operations
+> Package `@octridev/openai` · Version `2.3.0` · 437 operations
 
 ## Installation
 
@@ -41,6 +41,8 @@ main().catch(console.error);
 
 Keep credentials outside source control. The quickstart reads them from the environment and the client sends each one only on the operations whose security requirement accepts its scheme.
 
+When you pass no credential at all, the client reads `OPENAI_API_KEY`, or `OPENAI_ADMIN_KEY` from the environment.
+
 | Scheme          | ClientAuth field  | Sent as                   |
 | --------------- | ----------------- | ------------------------- |
 | ApiKeyAuth      | `apiKeyAuth`      | `Authorization: Bearer …` |
@@ -50,8 +52,8 @@ Keep credentials outside source control. The quickstart reads them from the envi
 
 - Base URL: `https://api.openai.com/v1`.
 - Transport: Fetch API.
-- Timeout: 30,000 ms per attempt.
-- Retries: up to 3 attempts for status codes `408`, `425`, `429`, `500`, `502`, `503`, `504`, with 500–8,000 ms backoff. Only `GET`, `HEAD`, `PUT`, `DELETE` and `OPTIONS` requests retry on every listed status; other methods, such as `POST` and `PATCH`, retry only on `429` and `503`.
+- Timeout: 600,000 ms per attempt.
+- Retries: up to 3 attempts for status codes `408`, `425`, `429`, `500`, `502`, `503`, `504`, with 500–60,000 ms backoff. A `Retry-After` header is waited for up to 60 seconds; when the API asks for more, the error comes at once. Only `GET`, `HEAD`, `PUT`, `DELETE` and `OPTIONS` requests retry on every listed status; other methods, such as `POST` and `PATCH`, retry only on `429` and `503`, unless the operation takes an idempotency key and the request has one.
 - Idempotency: enabled for `POST`, `PATCH` using `Idempotency-Key`.
 - Error telemetry: off. This build has no reporting endpoint and sends no error reports.
 
@@ -59,14 +61,14 @@ High-level operation methods return the typed response body directly. The low-le
 
 ## Examples
 
-They use the `client` of the quickstart. A bare name such as `messages` stands for a value of your own.
+They use the `client` of the quickstart.
 
 ### Read a list
 
 The method asks for the next page when it needs one. Leaving the loop stops it.
 
 ```ts
-for await (const item of client.assistants.list()) {
+for await (const item of client.audio.listVoiceConsents()) {
   console.log(item);
 }
 ```
@@ -76,10 +78,9 @@ for await (const item of client.assistants.list()) {
 Each event arrives as it is sent. Leaving the loop closes the connection.
 
 ```ts
-for await (const event of client.audio.createSpeechStream({
-  model: "model",
-  input: "input",
-  voice: voice,
+for await (const event of client.chat.createCompletionStream({
+  model: "gpt-6.3-astra",
+  messages: [{ content: "content", role: "developer" }],
 })) {
   console.log(event);
 }
@@ -92,8 +93,10 @@ A `File` holds the content, the name and the type.
 ```ts
 import { readFile } from "node:fs/promises";
 
-const file = new File([await readFile("report.pdf")], "report.pdf", { type: "application/pdf" });
-await client.audio.createTranscription({ file: file, model: "gpt-4o-transcribe" });
+const file = new File([new Uint8Array(await readFile("audio.mp3"))], "audio.mp3", {
+  type: "audio/mpeg",
+});
+await client.audio.createTranscription({ file: file, model: "gpt-transcribe" });
 ```
 
 ### Download to a file
@@ -102,7 +105,7 @@ await client.audio.createTranscription({ file: file, model: "gpt-4o-transcribe" 
 
 ```ts
 await client.audio
-  .createSpeech({ model: "model", input: "input", voice: voice })
+  .createSpeech({ model: "gpt-4o-mini-tts", input: "input", voice: "fable" })
   .saveTo("download.bin");
 ```
 
@@ -114,7 +117,7 @@ Check for the status you handle, then for `SdkHttpError`.
 import { SdkHttpError, SdkRateLimitError } from "@octridev/openai";
 
 try {
-  await client.assistants.get({ assistantId: "assistant-1" });
+  await client.audio.getVoiceConsent({ consentId: "consent-1" });
 } catch (error) {
   if (error instanceof SdkRateLimitError) {
     console.log(`Try again in ${error.retryAfter ?? 1} seconds`);
@@ -131,8 +134,8 @@ try {
 The last argument sets headers, the timeout, retries, the idempotency key and an `AbortSignal` for a single call.
 
 ```ts
-await client.assistants.get(
-  { assistantId: "assistant-1" },
+await client.audio.getVoiceConsent(
+  { consentId: "consent-1" },
   { timeoutMs: 5_000, retry: { maxAttempts: 1 } },
 );
 ```
@@ -142,7 +145,7 @@ await client.assistants.get(
 `null` clears a field that can be null. A field you leave out is not sent, so the API keeps what it has.
 
 ```ts
-await client.evals.update({ evalId: "eval-1", metadata: null });
+await client.projects.modify({ projectId: "project-1", name: null });
 ```
 
 ### Use a field the package does not know
@@ -150,10 +153,9 @@ await client.evals.update({ evalId: "eval-1", metadata: null });
 Write it beside the others, under the name the API has for it. `toObject()` returns the answer as it was sent, with every field.
 
 ```ts
-const result = await client.batch.create({
-  inputFileId: "input_file-1",
-  endpoint: endpoint,
-  completionWindow: completionWindow,
+const result = await client.images.create({
+  prompt: "A cute baby sea otter",
+  model: "gpt-image-2.6-flare",
   new_field: "value",
 });
 console.log(result.toObject().new_field);
@@ -182,7 +184,7 @@ An operation that declares error models also exports `<Operation>Error`, the uni
 
 ## Pagination
 
-78 operations expose generated pagination helpers. The operation is a lazy `AsyncGenerator` that yields items rather than page envelopes.
+95 operations expose generated pagination helpers. The operation is a lazy `AsyncGenerator` that yields items rather than page envelopes.
 
 Pagination follows the cursor, offset, page-number, or next-URL contract declared by the OpenAPI operation. It stops when the API signals completion and does not prefetch the entire collection.
 
@@ -190,13 +192,49 @@ Pagination follows the cursor, offset, page-number, or next-URL contract declare
 
 15 operations stream Server-Sent Events as `AsyncIterable<T>`. The runtime handles SSE framing, ignores keep-alive comments, and treats `[DONE]` as the terminal marker. Cancel or stop iteration when the consumer no longer needs events so the underlying connection can close promptly.
 
+## Webhooks
+
+Check that a delivery comes from the API and read its event in one step. Pass the body exactly as it was received, because the signature covers every byte, with the headers of the request and the secret of the webhook:
+
+```ts
+import { unwrapWebhook, WebhookVerificationError } from "@octridev/openai";
+
+export const receive = async (request: Request): Promise<Response> => {
+  try {
+    const delivery = await unwrapWebhook(
+      await request.text(),
+      request.headers,
+      process.env.WEBHOOK_SECRET ?? "",
+    );
+    console.log(delivery.kind);
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    if (error instanceof WebhookVerificationError)
+      return new Response(error.reason, { status: 400 });
+    throw error;
+  }
+};
+```
+
+A `WebhookVerificationError` says in its reason what is wrong: a header is missing, the signature does not match, or the delivery is more than five minutes old. An event this version does not know arrives with its type and its body. `verifyWebhook` checks a delivery without reading it.
+
 ## Project layout and API discovery
 
 - Operation implementations are grouped under `src/methods/`.
-- 2246 component models are split by API domain under `src/types/<domain>.ts` or `src/types/<tag path>/models.ts`, re-exported by `src/types/index.ts` and the package root.
+- 2922 component models are split by API domain under `src/types/<domain>.ts` or `src/types/<tag path>/models.ts`, re-exported by `src/types/index.ts` and the package root.
 - Component schemas can choose a nested model folder with `x-octri-sdk-tags: ["Billing/Invoices"]`; the first tag owns the model and `/` creates nesting.
 - [`sdk-manifest.json`](sdk-manifest.json) is the language-neutral public API index: operations, request/response modes, model properties, enum values, and generation settings.
 - Public barrel/module exports are the compatibility boundary. Import public model names from those exports; internal domain filenames may evolve without changing model names.
+
+## Command-line client
+
+This build includes the generated CLI. Run:
+
+```sh
+@octridev/openai-cli --help
+```
+
+A list prints one page, a stream each event as it comes, and `--output-file` saves a download. Use the typed library for complex request bodies.
 
 ## Links
 

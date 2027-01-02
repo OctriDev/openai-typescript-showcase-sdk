@@ -20,12 +20,7 @@ export type CreateDecisionParams = DecisionRequest;
  * @param input - The input to evaluate for every question. Provide a text string
  *   or an ordered array of messages, function calls and outputs, or custom tool
  *   calls and outputs. Each tool output must identify a matching call by call ID.
- *   User messages and tool outputs can contain text and images; developer and
- *   system messages can contain only input text, and assistant messages can
- *   contain output text or refusals. Images can be base64 data URLs or publicly
- *   accessible HTTP(S) URLs; at most 128 images are allowed per request. Files,
- *   audio, and item references are not supported.
- * @param questions - Ask 1–200 questions about the input. Each question can be a
+ * @param questions - Ask 1–400 questions about the input. Each question can be a
  *   predicate, choice, or score. Answers come back in the same order.
  * @param safetyIdentifier - Opaque caller-provided end-user identifier, scoped
  *   by the verified org. Match Responses' limit; this is never the authenticated
@@ -58,13 +53,13 @@ export function createDecision(
     async () => {
       validateLength("model", model, { min: 0, max: 1048576 });
 
-      validateItems("questions", questions, { min: 1, max: 200 });
+      validateItems("questions", questions, { min: 1, max: 400 });
 
-      if (safetyIdentifier != null) {
+      if (safetyIdentifier !== undefined && safetyIdentifier !== null) {
         validateLength("safety_identifier", safetyIdentifier, { min: 0, max: 128 });
       }
 
-      if (promptCacheKey != null) {
+      if (promptCacheKey !== undefined && promptCacheKey !== null) {
         validateLength("prompt_cache_key", promptCacheKey, { min: 0, max: 64 });
       }
 
@@ -77,7 +72,7 @@ export function createDecision(
         body: {
           model,
           input: toWire(input, "DecisionInput"),
-          questions,
+          questions: toWire(questions, "QuestionParam"),
           safety_identifier: safetyIdentifier,
           prompt_cache_key: promptCacheKey,
           prompt_cache_options: promptCacheOptions,
@@ -85,17 +80,17 @@ export function createDecision(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkDecisionResponse),
+              checkResponse(response.data, checkDecisionResponse),
               "DecisionResponse",
             ) as DecisionResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

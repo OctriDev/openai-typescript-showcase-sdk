@@ -30,6 +30,7 @@ export * from "./invites";
 export * from "./live";
 export * from "./models";
 export * from "./moderations";
+export * from "./organization";
 export * from "./projectGroupRoleAssignments";
 export * from "./projectGroups";
 export * from "./projectUserRoleAssignments";

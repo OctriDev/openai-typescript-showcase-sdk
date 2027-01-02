@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -29,6 +30,20 @@ import {
   deleteContainerFile,
   retrieveContainerFileContent,
 } from "../../dist/methods/containers.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_domains",
+  "domain_secrets",
+  "expires_after",
+  "file_id",
+  "file_ids",
+  "media_type",
+  "memory_limit",
+  "network_policy",
+  "skill_id",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -69,9 +84,12 @@ const CALL = {
         name: bag.__body?.["name"],
         fileIds: bag.__body?.["file_ids"],
         expiresAfter: bag.__body?.["expires_after"],
-        skills: bag.__body?.["skills"],
+        skills: inSdkNames(bag.__body?.["skills"], "CreateContainerBodySkillsItem"),
         memoryLimit: bag.__body?.["memory_limit"],
-        networkPolicy: bag.__body?.["network_policy"],
+        networkPolicy: inSdkNames(
+          bag.__body?.["network_policy"],
+          "CreateContainerBodyNetworkPolicy",
+        ),
       }),
   },
   retrieveContainer: {
@@ -160,7 +178,9 @@ const CALL = {
 
 test("containers methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -266,7 +286,7 @@ test("containers methods reach the mock server and decode its responses", async 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -277,7 +297,7 @@ test("containers methods reach the mock server and decode its responses", async 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

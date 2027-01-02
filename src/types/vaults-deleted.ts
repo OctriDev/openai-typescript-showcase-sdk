@@ -14,7 +14,7 @@ export interface DeletedVaultCredentialResource {
   /**
    * The object type. Always `vault.credential.deleted`.
    */
-  object: "vault.credential.deleted" | (string & {});
+  object: "vault.credential.deleted";
   /**
    * Whether the resource was deleted. Always `true`.
    */
@@ -37,7 +37,7 @@ export interface DeletedVaultResource {
   /**
    * The object type. Always `vault.deleted`.
    */
-  object: "vault.deleted" | (string & {});
+  object: "vault.deleted";
   /**
    * Whether the resource was deleted. Always `true`.
    */

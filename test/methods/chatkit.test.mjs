@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -26,6 +27,21 @@ import {
   deleteChatkitThread,
   listChatkitThreads,
 } from "../../dist/methods/chatkit.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "automatic_thread_titling",
+  "chatkit_configuration",
+  "expires_after",
+  "file_upload",
+  "max_file_size",
+  "max_files",
+  "max_requests_per_1_minute",
+  "rate_limits",
+  "recent_threads",
+  "state_variables",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -63,11 +79,14 @@ const CALL = {
     ],
     invoke: (bag) =>
       createChatkitSession(config, {
-        workflow: bag.__body?.["workflow"],
+        workflow: inSdkNames(bag.__body?.["workflow"], "WorkflowParam"),
         user: bag.__body?.["user"],
         expiresAfter: bag.__body?.["expires_after"],
-        rateLimits: bag.__body?.["rate_limits"],
-        chatkitConfiguration: bag.__body?.["chatkit_configuration"],
+        rateLimits: inSdkNames(bag.__body?.["rate_limits"], "RateLimitsParam"),
+        chatkitConfiguration: inSdkNames(
+          bag.__body?.["chatkit_configuration"],
+          "ChatkitConfigurationParam",
+        ),
       }),
   },
   listChatkitThreadItems: {
@@ -115,7 +134,9 @@ const CALL = {
 
 test("chatkit methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -221,7 +242,7 @@ test("chatkit methods reach the mock server and decode its responses", async (t)
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -232,7 +253,7 @@ test("chatkit methods reach the mock server and decode its responses", async (t)
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

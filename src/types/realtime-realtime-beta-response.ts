@@ -3,7 +3,7 @@
 
 import type { RealtimeConversationItem } from "./realtime-realtime-conversation";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import type { Prompt } from "./shared-prompt";
 
@@ -22,7 +22,7 @@ export interface RealtimeBetaResponse {
   /**
    * The object type, must be `realtime.response`.
    */
-  object?: "realtime.response" | (string & {});
+  object?: "realtime.response";
   /**
    * The final status of the response (`completed`, `cancelled`, `failed`, or
    * `incomplete`, `in_progress`).
@@ -79,7 +79,7 @@ export interface RealtimeBetaResponse {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -199,7 +199,7 @@ export interface RealtimeBetaResponse {
    * Maximum number of output tokens for a single assistant response,
    * inclusive of tool calls, that was used in this response.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   [key: string]: any;
 }
 
@@ -233,7 +233,7 @@ export interface RealtimeBetaResponseCreateParams {
    * `marin`, and `cedar`. You may also provide a custom voice object with an
    * `id`, for example `{ "id": "voice_1234" }`. Voice cannot be changed during
    * the session once the model has responded with audio at least once.
-   * Custom voices must be created from audio samples.
+   * Custom voices must be created from audio samples. Voices created from text prompts are supported only in Live.
    */
   voice?: VoiceIdsOrCustomVoice;
   /**
@@ -247,7 +247,7 @@ export interface RealtimeBetaResponseCreateParams {
     /**
      * The type of the tool, i.e. `function`.
      */
-    type?: "function" | (string & {});
+    type?: "function";
     /**
      * The name of the function.
      */
@@ -279,7 +279,7 @@ export interface RealtimeBetaResponseCreateParams {
    * limit output tokens, or `inf` for the maximum available tokens for a
    * given model. Defaults to `inf`.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   /**
    * Controls which conversation the response is added to. Currently supports
    * `auto` and `none`, with `auto` as the default value. The `auto` value
@@ -291,7 +291,7 @@ export interface RealtimeBetaResponseCreateParams {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -299,7 +299,10 @@ export interface RealtimeBetaResponseCreateParams {
   metadata?: Metadata | null;
   /**
    * Reference to a prompt template and its variables.
-   * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+   *
+   * This field is deprecated in favor of
+   * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+   * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
    */
   prompt?: Prompt | null;
   /**

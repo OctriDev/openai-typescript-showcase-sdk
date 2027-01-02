@@ -5,13 +5,7 @@ import type { SummaryTextResource } from "./agents";
 
 import type { OutputItemStatusResource } from "./agents-output";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkItems,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkItems, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkSummaryTextResource } from "./agents";
 
@@ -23,6 +17,7 @@ export type ReasoningEffortParam =
   | "high"
   | "xhigh"
   | "max"
+  | "persistent"
   | (string & {});
 
 export type ReasoningEffortResource =
@@ -33,6 +28,7 @@ export type ReasoningEffortResource =
   | "high"
   | "xhigh"
   | "max"
+  | "persistent"
   | (string & {});
 
 /**
@@ -65,7 +61,6 @@ export interface ReasoningItemResource {
 export const checkReasoningItemResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "turn_id", "summary"]);
   nullWhenMissing(value, ["status"]);
-  checkEnum(value, path, "type", ["reasoning"]);
   checkItems(value, path, "summary", checkSummaryTextResource);
 };
 

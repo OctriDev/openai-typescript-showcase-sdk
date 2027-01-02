@@ -13,7 +13,7 @@ import type {
 import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 /**
- * Typed representation of the `RunGraderRequest` API schema.
+ * RunGraderRequest
  */
 export interface RunGraderRequest {
   /**
@@ -51,131 +51,41 @@ export type RunGraderRequestGrader =
   | GraderMulti
   | UnknownRunGraderRequestGrader;
 
-/**
- * Typed representation of the `RunGraderResponse` API schema.
- */
 export interface RunGraderResponse {
-  /**
-   * Required `number` value serialized in the `reward` wire field.
-   */
   reward: number;
-  /**
-   * Required object value serialized in the `metadata` wire field.
-   */
   metadata: {
-    /**
-     * Required `string` value serialized in the `name` wire field.
-     */
     name: string;
-    /**
-     * Required `string` value serialized in the `type` wire field.
-     */
     type: string;
-    /**
-     * Required object value serialized in the `errors` wire field.
-     */
     errors: {
-      /**
-       * Required `boolean` value serialized in the `formula_parse_error` wire field.
-       */
       formulaParseError: boolean;
-      /**
-       * Required `boolean` value serialized in the `sample_parse_error` wire field.
-       */
       sampleParseError: boolean;
-      /**
-       * Required `boolean` value serialized in the `truncated_observation_error` wire field.
-       */
       truncatedObservationError: boolean;
-      /**
-       * Required `boolean` value serialized in the `unresponsive_reward_error` wire field.
-       */
       unresponsiveRewardError: boolean;
-      /**
-       * Required `boolean` value serialized in the `invalid_variable_error` wire field.
-       */
       invalidVariableError: boolean;
-      /**
-       * Required `boolean` value serialized in the `other_error` wire field.
-       */
       otherError: boolean;
-      /**
-       * Required `boolean` value serialized in the `python_grader_server_error` wire field.
-       */
       pythonGraderServerError: boolean;
-      /**
-       * Required `string` value serialized in the `python_grader_server_error_type` wire field.
-       */
       pythonGraderServerErrorType: string | null;
-      /**
-       * Required `boolean` value serialized in the `python_grader_runtime_error` wire field.
-       */
       pythonGraderRuntimeError: boolean;
-      /**
-       * Required `string` value serialized in the `python_grader_runtime_error_details` wire field.
-       */
       pythonGraderRuntimeErrorDetails: string | null;
-      /**
-       * Required `boolean` value serialized in the `model_grader_server_error` wire field.
-       */
       modelGraderServerError: boolean;
-      /**
-       * Required `boolean` value serialized in the `model_grader_refusal_error` wire field.
-       */
       modelGraderRefusalError: boolean;
-      /**
-       * Required `boolean` value serialized in the `model_grader_parse_error` wire field.
-       */
       modelGraderParseError: boolean;
-      /**
-       * Required `string` value serialized in the `model_grader_server_error_details` wire field.
-       */
       modelGraderServerErrorDetails: string | null;
       [key: string]: any;
     };
-    /**
-     * Required `number` value serialized in the `execution_time` wire field.
-     */
     executionTime: number;
-    /**
-     * Required object value serialized in the `scores` wire field.
-     */
     scores: { [key: string]: unknown };
-    /**
-     * Required object value serialized in the `token_usage` wire field.
-     */
     tokenUsage: {
-      /**
-       * Required `integer` value serialized in the `prompt_tokens` wire field.
-       */
       promptTokens: number;
-      /**
-       * Required `integer` value serialized in the `total_tokens` wire field.
-       */
       totalTokens: number;
-      /**
-       * Optional `integer` value serialized in the `completion_tokens` wire field.
-       */
       completionTokens?: number | null;
-      /**
-       * Optional `integer` value serialized in the `cached_tokens` wire field.
-       */
       cachedTokens?: number | null;
       [key: string]: any;
     } | null;
-    /**
-     * Required `string` value serialized in the `sampled_model_name` wire field.
-     */
     sampledModelName: string | null;
     [key: string]: any;
   };
-  /**
-   * Required object value serialized in the `sub_rewards` wire field.
-   */
   subRewards: { [key: string]: unknown };
-  /**
-   * Required object value serialized in the `model_grader_token_usage_per_model` wire field.
-   */
   modelGraderTokenUsagePerModel: { [key: string]: unknown };
   [key: string]: any;
 }

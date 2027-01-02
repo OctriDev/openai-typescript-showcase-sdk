@@ -3,13 +3,7 @@
 
 import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `SafetyCaseNotice` API schema.
- */
 export interface SafetyCaseNotice {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: SafetyCaseNoticeType;
   [key: string]: any;
 }
@@ -21,33 +15,12 @@ export const checkSafetyCaseNotice: ResponseCheck = (value, path) => {
 
 export type SafetyCaseNoticeType = "warning" | "deactivation" | (string & {});
 
-/**
- * Typed representation of the `SafetyCaseResource` API schema.
- */
 export interface SafetyCaseResource {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "safety.case" | (string & {});
-  /**
-   * Required `unixtime`-formatted value serialized in the `created_at` wire field.
-   */
+  object: "safety.case";
   createdAt: number;
-  /**
-   * Required `string` value serialized in the `entity_identifier` wire field.
-   */
   entityIdentifier: string;
-  /**
-   * Required `string` value serialized in the `reason` wire field.
-   */
   reason: string | null;
-  /**
-   * Required object value serialized in the `notice` wire field.
-   */
   notice: SafetyCaseNotice;
   [key: string]: any;
 }

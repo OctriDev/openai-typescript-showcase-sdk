@@ -31,6 +31,7 @@ import {
   sdkPromise,
   sdkRequest,
   sdkResource,
+  toWire,
 } from "../../client";
 
 export type ListProjectServiceAccountsError = ErrorResponse | PermissionErrorResponse;
@@ -66,17 +67,17 @@ function _listProjectServiceAccounts(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectServiceAccountListResponse),
+              checkResponse(response.data, checkProjectServiceAccountListResponse),
               "ProjectServiceAccountListResponse",
             ) as ProjectServiceAccountListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -109,8 +110,8 @@ export async function* listProjectServiceAccounts(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -129,10 +130,10 @@ export async function* listProjectServiceAccountsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -144,16 +145,15 @@ export type CreateProjectServiceAccountParams = ProjectServiceAccountCreateReque
 };
 
 /**
- * Creates a service account in a project and, by default, returns an unredacted API key for it.
- * Supply a `name`; set `create_service_account_only` to create the account without default roles or
- * an API key, and use `expires_in_seconds` to configure the initial key's lifetime.
+ * Creates a service account in the specified project, optionally with default project membership
+ * and an initial API key. Supply `name`; set `create_service_account_only` to true to create the
+ * account without default roles or an API key. The response includes the service account details
+ * and an API key value when one is created.
  *
  * Creates a new service account in the project. By default, this also returns an unredacted API key for the service account.
  *
  * @param projectId - The ID of the project.
  * @param name - The name of the service account being created.
- * @param createServiceAccountOnly - Optional `boolean` value serialized in the
- *   `create_service_account_only` wire field.
  * @param expiresInSeconds - Number of seconds until the initial API key expires.
  *   If omitted or null, the key does not expire unless the effective organization
  *   or project policy requires an expiration. When a policy sets a maximum
@@ -165,6 +165,7 @@ export function createProjectServiceAccount(
   {
     projectId,
     name,
+    spendLimit,
     createServiceAccountOnly,
     expiresInSeconds,
     ..._bodyExtras
@@ -188,22 +189,23 @@ export function createProjectServiceAccount(
         body: {
           ..._bodyExtras,
           name,
+          spend_limit: toWire(spendLimit, "PropertiesSpendLimit"),
           create_service_account_only: createServiceAccountOnly,
           expires_in_seconds: expiresInSeconds,
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectServiceAccountCreateResponse),
+              checkResponse(response.data, checkProjectServiceAccountCreateResponse),
               "ProjectServiceAccountCreateResponse",
             ) as ProjectServiceAccountCreateResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -216,7 +218,7 @@ export interface RetrieveProjectServiceAccountParams {
 }
 
 /**
- * Retrieves a service account in a project. Use the project and service account identifiers to inspect the account's name, role, and creation timestamp.
+ * Retrieves a service account from a project. Use the project and service account identifiers to select the account whose role, name, and creation details you need.
  *
  * Retrieves a service account in the project.
  *
@@ -244,17 +246,17 @@ export function retrieveProjectServiceAccount(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectServiceAccount),
+              checkResponse(response.data, checkProjectServiceAccount),
               "ProjectServiceAccount",
             ) as ProjectServiceAccount,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -267,7 +269,8 @@ export type UpdateProjectServiceAccountParams = UpdateProjectServiceAccountBody 
 };
 
 /**
- * Updates a service account in a project. Supply `name` or `role` to change the corresponding account property; the role must be `member` or `owner`.
+ * Updates a service account in a project. Send `name`, `role`, or both to change the account;
+ * `role` accepts `member` or `owner`. The response contains the updated service account details.
  *
  * Updates a service account in the project.
  *
@@ -302,17 +305,17 @@ export function updateProjectServiceAccount(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectServiceAccount),
+              checkResponse(response.data, checkProjectServiceAccount),
               "ProjectServiceAccount",
             ) as ProjectServiceAccount,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -352,10 +355,12 @@ export function deleteProjectServiceAccount(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectServiceAccountDeleteResponse)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkProjectServiceAccountDeleteResponse),
+        ),
+        response.data,
       ),
   );
 }
@@ -368,9 +373,9 @@ export type CreateProjectsServiceAccountApiKeyParams = CreateProjectServiceAccou
 };
 
 /**
- * Creates an API key for a service account in a project. Use `name` and `scopes` to set the key's
- * label and scopes, and `expires_in_seconds` to configure its lifetime. The response includes the
- * unredacted key value and its identifier.
+ * Creates an API key for a service account in a project. Use the optional body fields to name the
+ * key, set its expiration, assign scopes, or configure a monthly hard spend limit. The response
+ * includes the unredacted key value alongside its identifier and creation time.
  *
  * Creates an API key for a service account in the project.
  *
@@ -378,8 +383,6 @@ export type CreateProjectsServiceAccountApiKeyParams = CreateProjectServiceAccou
  * @param serviceAccountId - The ID of the service account.
  * @param name - API key name.
  * @param scopes - API key scopes.
- * @param expiresInSeconds - Optional API value serialized in the
- *   `expires_in_seconds` wire field.
  */
 export function createProjectsServiceAccountApiKey(
   config: ClientConfig,
@@ -389,6 +392,7 @@ export function createProjectsServiceAccountApiKey(
     name,
     scopes,
     expiresInSeconds,
+    spendLimit,
     ..._bodyExtras
   }: CreateProjectsServiceAccountApiKeyParams,
   requestOptions?: RequestOptions,
@@ -403,7 +407,6 @@ export function createProjectsServiceAccountApiKey(
           "400": "ErrorResponse",
           "403": "PermissionErrorResponse",
           "404": "ErrorResponse",
-          "409": "ErrorResponse",
           "429": "ErrorResponse",
         },
         responseDecoder: "json",
@@ -413,20 +416,21 @@ export function createProjectsServiceAccountApiKey(
           name,
           scopes,
           expires_in_seconds: expiresInSeconds,
+          spend_limit: toWire(spendLimit, "CreateSpendLimitParams"),
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkServiceAccountApiKeyBody),
+              checkResponse(response.data, checkServiceAccountApiKeyBody),
               "ServiceAccountApiKeyBody",
             ) as ServiceAccountApiKeyBody,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

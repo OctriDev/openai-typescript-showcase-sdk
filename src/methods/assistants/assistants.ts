@@ -45,7 +45,7 @@ function _listAssistants(
         method: "GET",
         path: `/assistants`,
         operationId: "listAssistants",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -56,27 +56,29 @@ function _listAssistants(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListAssistantsResponse),
+              checkResponse(response.data, checkListAssistantsResponse),
               "ListAssistantsResponse",
             ) as ListAssistantsResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists assistant configurations available to the authenticated user. Use `after` or `before` to
- * navigate the list, and `limit` and `order` to control page size and sorting. This operation is
- * closing down and will be removed on a date not specified here.
+ * Lists assistants available to your account, returning a cursor-paginated collection. Use `limit`
+ * to set the page size, `order` to sort by creation time, and `after` or `before` to navigate the
+ * list. This operation is closing down and will be removed on August 26, 2026.
  *
- * Returns a list of assistants.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Returns a list of assistants.
  *
  * @param limit - A limit on the number of objects to be returned. Limit can
  *   range between 1 and 100, and the default is 20.
@@ -106,8 +108,8 @@ export async function* listAssistants(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -122,10 +124,10 @@ export async function* listAssistantsPages(
     const _page = await _listAssistants(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -135,25 +137,20 @@ export type CreateAssistantError = ErrorResponse;
 export type CreateAssistantParams = CreateAssistantRequest;
 
 /**
- * Creates an assistant configuration with a model and optional instructions, tools, and response
- * settings. Supply `model` and add only the configuration fields you need; numeric sampling
- * settings and text lengths have schema limits. This operation is closing down and will be removed
- * on a date not specified here.
+ * Creates an assistant configured with a model and optional instructions, tools, and other
+ * settings. Provide `model` and set any optional configuration fields you need, such as `tools`,
+ * `temperature`, or `response_format`. This operation is closing down and will be removed on August
+ * 26, 2026.
  *
- * Create an assistant with a model and instructions.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Create an assistant with a model and instructions.
  *
  * @param model - ID of the model to use. You can use the [List
- *   models](https://developers.openai.com/api/reference/resources/models/methods/l
- *   ist) API to see all of your available models, or see our [Model
+ *   models](https://developers.openai.com/api/reference/resources/models/methods/list)
+ *   API to see all of your available models, or see our [Model
  *   overview](https://developers.openai.com/api/docs/models) for descriptions of
  *   them.
- * @param name - Optional API value serialized in the `name` wire field.
- * @param description - Optional API value serialized in the `description` wire
- *   field.
- * @param instructions - Optional API value serialized in the `instructions` wire
- *   field.
- * @param reasoningEffort - Optional API value serialized in the
- *   `reasoning_effort` wire field.
  * @param tools - A list of tool enabled on the assistant. There can be a maximum
  *   of 128 tools per assistant. Tools can be of types `code_interpreter`,
  *   `file_search`, or `function`.
@@ -163,14 +160,8 @@ export type CreateAssistantParams = CreateAssistantRequest;
  *   tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
- * @param temperature - Optional API value serialized in the `temperature` wire
- *   field.
- * @param topP - Optional API value serialized in the `top_p` wire field.
- * @param responseFormat - Optional API value serialized in the `response_format`
- *   wire field.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -193,7 +184,7 @@ export function createAssistant(
 ): SdkPromise<SdkResource<AssistantObject>> {
   return sdkPromise(
     async () => {
-      if (tools != null) {
+      if (tools !== undefined) {
         validateItems("tools", tools, { max: 128 });
       }
 
@@ -201,7 +192,7 @@ export function createAssistant(
         method: "POST",
         path: `/assistants`,
         operationId: "createAssistant",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -220,17 +211,17 @@ export function createAssistant(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssistantObject),
+              checkResponse(response.data, checkAssistantObject),
               "AssistantObject",
             ) as AssistantObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -242,11 +233,13 @@ export interface GetAssistantParams {
 }
 
 /**
- * Retrieves an assistant configuration by its identifier. Use `assistant_id` to select the
- * assistant whose model, instructions, tools, and other settings you need to inspect. This
- * operation is closing down and will be removed on a date not specified here.
+ * Retrieves an assistant by its identifier, including its model, instructions, tools, and
+ * configuration. Provide the `assistant_id` for the assistant you want to inspect. This operation
+ * is closing down and will be removed on August 26, 2026.
  *
- * Retrieves an assistant.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Retrieves an assistant.
  *
  * @param assistantId - The ID of the assistant to retrieve.
  * @deprecated This operation is deprecated and may be removed in a future
@@ -263,22 +256,22 @@ export function getAssistant(
         method: "GET",
         path: `/assistants/${encodePathSegment(assistantId, "assistant_id")}`,
         operationId: "getAssistant",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssistantObject),
+              checkResponse(response.data, checkAssistantObject),
               "AssistantObject",
             ) as AssistantObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -290,25 +283,20 @@ export type ModifyAssistantParams = ModifyAssistantRequest & {
 };
 
 /**
- * Updates an assistant's model, instructions, tools, or other configuration. Supply only the fields
- * you want to change; fields not included in the request are not specified for update. This
- * operation is closing down and will be removed on a date not specified here.
+ * Updates the configuration of an existing assistant. Supply the `assistant_id` and any settings
+ * you want to modify; all body fields are optional. This operation is closing down and will be
+ * removed on August 26, 2026.
  *
- * Modifies an assistant.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Modifies an assistant.
  *
  * @param assistantId - The ID of the assistant to modify.
  * @param model - ID of the model to use. You can use the [List
- *   models](https://developers.openai.com/api/reference/resources/models/methods/l
- *   ist) API to see all of your available models, or see our [Model
+ *   models](https://developers.openai.com/api/reference/resources/models/methods/list)
+ *   API to see all of your available models, or see our [Model
  *   overview](https://developers.openai.com/api/docs/models) for descriptions of
  *   them.
- * @param reasoningEffort - Optional API value serialized in the
- *   `reasoning_effort` wire field.
- * @param name - Optional API value serialized in the `name` wire field.
- * @param description - Optional API value serialized in the `description` wire
- *   field.
- * @param instructions - Optional API value serialized in the `instructions` wire
- *   field.
  * @param tools - A list of tool enabled on the assistant. There can be a maximum
  *   of 128 tools per assistant. Tools can be of types `code_interpreter`,
  *   `file_search`, or `function`.
@@ -318,14 +306,8 @@ export type ModifyAssistantParams = ModifyAssistantRequest & {
  *   tool requires a list of vector store IDs.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
- * @param temperature - Optional API value serialized in the `temperature` wire
- *   field.
- * @param topP - Optional API value serialized in the `top_p` wire field.
- * @param responseFormat - Optional API value serialized in the `response_format`
- *   wire field.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
  * @deprecated This operation is deprecated and may be removed in a future
  *   release.
  */
@@ -349,7 +331,7 @@ export function modifyAssistant(
 ): SdkPromise<SdkResource<AssistantObject>> {
   return sdkPromise(
     async () => {
-      if (tools != null) {
+      if (tools !== undefined) {
         validateItems("tools", tools, { max: 128 });
       }
 
@@ -357,7 +339,7 @@ export function modifyAssistant(
         method: "POST",
         path: `/assistants/${encodePathSegment(assistantId, "assistant_id")}`,
         operationId: "modifyAssistant",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -376,17 +358,17 @@ export function modifyAssistant(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssistantObject),
+              checkResponse(response.data, checkAssistantObject),
               "AssistantObject",
             ) as AssistantObject,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -398,11 +380,11 @@ export interface DeleteAssistantParams {
 }
 
 /**
- * Deletes an assistant configuration identified by `assistant_id`. Use this operation when the
- * assistant is no longer needed; the response confirms the deletion. This operation is closing down
- * and will be removed on a date not specified here.
+ * Deletes an assistant by its identifier. Provide the `assistant_id` of the assistant to remove. This operation is closing down and will be removed on August 26, 2026.
  *
- * Delete an assistant.
+ * The Assistants API shut down on August 26, 2026. [Migrate to Responses and
+ * Conversations](https://developers.openai.com/api/docs/assistants/migration). Historical operation
+ * — Delete an assistant.
  *
  * @param assistantId - The ID of the assistant to delete.
  * @deprecated This operation is deprecated and may be removed in a future
@@ -419,15 +401,15 @@ export function deleteAssistant(
         method: "DELETE",
         path: `/assistants/${encodePathSegment(assistantId, "assistant_id")}`,
         operationId: "deleteAssistant",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteAssistantResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteAssistantResponse)),
+        response.data,
       ),
   );
 }

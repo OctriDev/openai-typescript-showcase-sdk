@@ -7,13 +7,7 @@ import type {
   InputTextContentParam,
 } from "./shared-input";
 
-/**
- * Typed representation of the `UserMessageItemParam` API schema.
- */
 export interface UserMessageItemParam {
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The item type. Always `message`.
@@ -22,14 +16,11 @@ export interface UserMessageItemParam {
   /**
    * The message role. Always `user`.
    */
-  role: "user" | (string & {});
+  role: "user";
   /**
    * The message content, as an array of content parts.
    */
   content: UserMessageItemParamContentItem[] | string;
-  /**
-   * Optional `string` value serialized in the `status` wire field.
-   */
   status?: string | null;
   [key: string]: any;
 }

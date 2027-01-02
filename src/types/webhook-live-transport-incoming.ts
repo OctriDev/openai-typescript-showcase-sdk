@@ -22,7 +22,7 @@ export interface WebhookLiveTransportIncoming {
     /**
      * The incoming transport type. Always `sip`.
      */
-    type: "sip" | (string & {});
+    type: "sip";
     /**
      * The `live_...` ID of the pending SIP session. Forward this value
      * unchanged when accepting or rejecting the call through the Live API.
@@ -56,10 +56,10 @@ export interface WebhookLiveTransportIncoming {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `live.transport.incoming`.
    */
-  type: "live.transport.incoming" | (string & {});
+  type: "live.transport.incoming";
   [key: string]: any;
 }

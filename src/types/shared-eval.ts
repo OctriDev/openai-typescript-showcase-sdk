@@ -6,7 +6,6 @@ import type { InputAudio, InputTextContent } from "./shared-input";
 import {
   type ResponseCheck,
   checkEach,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -35,7 +34,7 @@ export interface EvalItem {
   /**
    * The type of the message input. Always `message`.
    */
-  type?: "message" | (string & {});
+  type?: "message";
   [key: string]: any;
 }
 
@@ -111,7 +110,6 @@ export interface EvalItemContentOutputText {
 /** Checks a {@link EvalItemContentOutputText} as the API sent it. */
 export const checkEvalItemContentOutputText: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text"]);
-  checkEnum(value, path, "type", ["output_text"]);
 };
 
 export type EvalItemContentText = string;
@@ -138,5 +136,4 @@ export interface EvalItemInputImage {
 /** Checks a {@link EvalItemInputImage} as the API sent it. */
 export const checkEvalItemInputImage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "image_url"]);
-  checkEnum(value, path, "type", ["input_image"]);
 };

@@ -2,5 +2,6 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./responses-beta-response-shared";
-export * from "./responses-beta-response-in-progress-event";
+export * from "./responses-beta-response-incomplete-event";
+export * from "./responses-beta-response-beta-responses-count-input-tokens";
 export * from "./responses-beta-response-beta-list-input-items";

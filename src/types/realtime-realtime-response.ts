@@ -7,7 +7,7 @@ import type { RealtimeConversationItem } from "./realtime-realtime-conversation"
 
 import type { RealtimeReasoning } from "./realtime-realtime-reasoning";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import type { MCPTool } from "./shared-mcptool";
 
@@ -28,7 +28,7 @@ export interface RealtimeResponse {
   /**
    * The object type, must be `realtime.response`.
    */
-  object?: "realtime.response" | (string & {});
+  object?: "realtime.response";
   /**
    * The final status of the response (`completed`, `cancelled`, `failed`, or
    * `incomplete`, `in_progress`).
@@ -84,7 +84,7 @@ export interface RealtimeResponse {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -94,9 +94,6 @@ export interface RealtimeResponse {
    * Configuration for audio output.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * The format of the output audio.
@@ -216,7 +213,7 @@ export interface RealtimeResponse {
    * Maximum number of output tokens for a single assistant response,
    * inclusive of tool calls, that was used in this response.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   [key: string]: any;
 }
 
@@ -244,9 +241,6 @@ export interface RealtimeResponseCreateParams {
    * Configuration for audio input and output.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
       /**
        * The format of the output audio.
@@ -258,7 +252,7 @@ export interface RealtimeResponseCreateParams {
        * `marin`, and `cedar`. You may also provide a custom voice object with
        * an `id`, for example `{ "id": "voice_1234" }`. Voice cannot be changed
        * during the session once the model has responded with audio at least once.
-       * Custom voices must be created from audio samples.
+       * Custom voices must be created from audio samples. Voices created from text prompts are supported only in Live.
        * We recommend `marin` and `cedar` for best quality.
        */
       voice?: VoiceIdsOrCustomVoice;
@@ -277,11 +271,11 @@ export interface RealtimeResponseCreateParams {
   toolChoice?: RealtimeResponseCreateParamsToolChoice;
   /**
    * Whether the model may call multiple tools in parallel. Only supported by
-   * reasoning Realtime models such as `gpt-realtime-2`.
+   * reasoning Realtime models such as `gpt-realtime-2.1`.
    */
   parallelToolCalls?: boolean;
   /**
-   * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2`.
+   * Configuration for reasoning-capable Realtime models such as `gpt-realtime-2.1`.
    */
   reasoning?: RealtimeReasoning;
   /**
@@ -290,7 +284,7 @@ export interface RealtimeResponseCreateParams {
    * limit output tokens, or `inf` for the maximum available tokens for a
    * given model. Defaults to `inf`.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   /**
    * Controls which conversation the response is added to. Currently supports
    * `auto` and `none`, with `auto` as the default value. The `auto` value
@@ -302,7 +296,7 @@ export interface RealtimeResponseCreateParams {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -310,7 +304,10 @@ export interface RealtimeResponseCreateParams {
   metadata?: Metadata | null;
   /**
    * Reference to a prompt template and its variables.
-   * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+   *
+   * This field is deprecated in favor of
+   * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+   * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
    */
   prompt?: Prompt | null;
   /**
@@ -320,7 +317,7 @@ export interface RealtimeResponseCreateParams {
    * Note that this can include references to items that previously appeared in the session
    * using their id.
    */
-  input?: RealtimeConversationItem[];
+  input?: RealtimeResponseInputItem[];
   [key: string]: any;
 }
 
@@ -339,3 +336,155 @@ export type RealtimeResponseCreateParamsToolChoice =
   | UnknownRealtimeResponseCreateParamsToolChoice;
 
 export type RealtimeResponseCreateParamsToolsItem = RealtimeFunctionTool | MCPTool;
+
+/**
+ * Realtime response input audio
+ */
+export interface RealtimeResponseInputAudio {
+  type: "input_audio";
+  /**
+   * Base64 audio bytes in the session input audio format.
+   */
+  audio: string;
+  /**
+   * Optional text to associate with the input audio.
+   */
+  transcript?: string | null;
+}
+
+/**
+ * A function call supplied as input to a Realtime response.
+ */
+export interface RealtimeResponseInputFunctionCall {
+  id?: string | null;
+  type: "function_call";
+  status?: "completed" | "incomplete" | (string & {}) | null;
+  callId: string;
+  name: string;
+  arguments: string;
+}
+
+/**
+ * The result of a function call supplied as input to a Realtime response.
+ */
+export interface RealtimeResponseInputFunctionCallOutput {
+  id?: string | null;
+  type: "function_call_output";
+  status?: "completed" | "incomplete" | (string & {}) | null;
+  callId: string;
+  output: string;
+}
+
+/**
+ * Realtime response input image
+ */
+export interface RealtimeResponseInputImage {
+  type: "input_image";
+  /**
+   * A base64 data URL with an image MIME type; use PNG or JPEG.
+   */
+  imageUrl: string;
+  detail?: "low" | "high" | "auto" | (string & {}) | null;
+}
+
+/**
+ * A `RealtimeResponseInputItem` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownRealtimeResponseInputItem {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type RealtimeResponseInputItem =
+  | RealtimeResponseInputMessage
+  | RealtimeResponseInputFunctionCall
+  | RealtimeResponseInputFunctionCallOutput
+  | RealtimeResponseItemReference
+  | UnknownRealtimeResponseInputItem;
+
+/**
+ * A `RealtimeResponseInputMessage` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownRealtimeResponseInputMessage {
+  role: string & {};
+  [key: string]: any;
+}
+
+export type RealtimeResponseInputMessage = {
+  type: "message";
+  [key: string]: any;
+} & (
+  | RealtimeResponseInputMessageSystem
+  | RealtimeResponseInputMessageDeveloper
+  | RealtimeResponseInputMessageUser
+  | RealtimeResponseInputMessageAssistant
+  | UnknownRealtimeResponseInputMessage
+);
+
+export type RealtimeResponseInputMessageAssistant = RealtimeResponseInputMessageFields & {
+  role?: "assistant";
+  content?: {
+    type: "output_text" | (string & {});
+    text: string;
+  }[];
+  [key: string]: any;
+};
+
+export type RealtimeResponseInputMessageDeveloper = RealtimeResponseInputMessageFields & {
+  role?: "developer";
+  content?: RealtimeResponseInputText[];
+  [key: string]: any;
+};
+
+/**
+ * Realtime response input message fields
+ */
+export interface RealtimeResponseInputMessageFields {
+  /**
+   * An optional client ID. The value `root` is reserved.
+   */
+  id?: string | null;
+  type: "message";
+  /**
+   * Optional input status. Omission or null defaults to completed.
+   */
+  status?: "completed" | "incomplete" | (string & {}) | null;
+  role: string;
+  content: unknown[];
+}
+
+export type RealtimeResponseInputMessageSystem = RealtimeResponseInputMessageFields & {
+  role?: "system";
+  content?: RealtimeResponseInputText[];
+  [key: string]: any;
+};
+
+export type RealtimeResponseInputMessageUser = RealtimeResponseInputMessageFields & {
+  role?: "user";
+  content?: (RealtimeResponseInputText | RealtimeResponseInputAudio | RealtimeResponseInputImage)[];
+  [key: string]: any;
+};
+
+/**
+ * Realtime response input text
+ */
+export interface RealtimeResponseInputText {
+  type: "input_text";
+  text: string;
+}
+
+/**
+ * Reference an existing item in this Realtime session as response.create input.
+ * Item references are only accepted in the response input array, not as new
+ * conversation items.
+ */
+export interface RealtimeResponseItemReference {
+  /**
+   * The type of this item. Always `item_reference`.
+   */
+  type: "item_reference";
+  /**
+   * The ID of an existing item in the same Realtime session.
+   */
+  id: string;
+}

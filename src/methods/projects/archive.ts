@@ -47,13 +47,13 @@ export function archiveProject(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProject), "Project") as Project,
+          response,
+          () => fromWire(checkResponse(response.data, checkProject), "Project") as Project,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

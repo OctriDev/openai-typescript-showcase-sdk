@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -30,6 +31,22 @@ import {
   rotateVaultCredential,
   deleteVaultCredential,
 } from "../../dist/methods/vaults.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "access_token",
+  "allowed_hosts",
+  "client_id",
+  "client_secret",
+  "expires_at",
+  "mcp_server_url",
+  "refresh_token",
+  "secret_name",
+  "secret_value",
+  "token_endpoint",
+  "token_endpoint_auth",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -111,7 +128,7 @@ const CALL = {
     invoke: (bag) =>
       createVaultCredential(config, {
         name: bag.__body?.["name"],
-        auth: bag.__body?.["auth"],
+        auth: inSdkNames(bag.__body?.["auth"], "CreateVaultCredentialAuthParam"),
         metadata: bag.__body?.["metadata"],
         vaultId: bag["vault_id"],
       }),
@@ -134,7 +151,7 @@ const CALL = {
     renamedKeys: ["vault_id", "created_at", "updated_at"],
     invoke: (bag) =>
       rotateVaultCredential(config, {
-        auth: bag.__body?.["auth"],
+        auth: inSdkNames(bag.__body?.["auth"], "RotateVaultCredentialAuthParam"),
         metadata: bag.__body?.["metadata"],
         vaultId: bag["vault_id"],
         credentialId: bag["credential_id"],
@@ -154,7 +171,9 @@ const CALL = {
 
 test("vaults methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -260,7 +279,7 @@ test("vaults methods reach the mock server and decode its responses", async (t) 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -271,7 +290,7 @@ test("vaults methods reach the mock server and decode its responses", async (t) 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

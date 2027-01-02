@@ -40,6 +40,7 @@ import { ResponsesNamespace } from "./methods/responses";
 import { UploadsNamespace } from "./methods/uploads";
 import { VectorStoresNamespace } from "./methods/vectorStores";
 import { SafetyNamespace } from "./methods/safety";
+import { OrganizationNamespace } from "./methods/organization";
 import { ExternalStorageNamespace } from "./methods/externalStorage";
 import { SpendLimitsNamespace } from "./methods/spendLimits";
 import { ContentProvenanceChecksNamespace } from "./methods/contentProvenanceChecks";
@@ -92,6 +93,7 @@ export class OpenAI {
   readonly uploads: UploadsNamespace;
   readonly vectorStores: VectorStoresNamespace;
   readonly safety: SafetyNamespace;
+  readonly organization: OrganizationNamespace;
   readonly externalStorage: ExternalStorageNamespace;
   readonly spendLimits: SpendLimitsNamespace;
   readonly contentProvenanceChecks: ContentProvenanceChecksNamespace;
@@ -104,7 +106,7 @@ export class OpenAI {
   readonly webhookEndpoints: WebhookEndpointsNamespace;
   readonly webhookEventTypes: WebhookEventTypesNamespace;
 
-  constructor(config: ClientConfig) {
+  constructor(config: ClientConfig = {}) {
     this._config = config;
     this.assistants = new AssistantsNamespace(config);
     this.audio = new AudioNamespace(config);
@@ -144,6 +146,7 @@ export class OpenAI {
     this.uploads = new UploadsNamespace(config);
     this.vectorStores = new VectorStoresNamespace(config);
     this.safety = new SafetyNamespace(config);
+    this.organization = new OrganizationNamespace(config);
     this.externalStorage = new ExternalStorageNamespace(config);
     this.spendLimits = new SpendLimitsNamespace(config);
     this.contentProvenanceChecks = new ContentProvenanceChecksNamespace(config);

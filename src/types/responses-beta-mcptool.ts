@@ -11,7 +11,6 @@ import type {
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -91,9 +90,6 @@ export interface BetaMCPTool {
    * or other purposes.
    */
   headers?: { [key: string]: string } | null;
-  /**
-   * Optional API value serialized in the `allowed_tools` wire field.
-   */
   allowedTools?: string[] | BetaMCPToolFilter | null;
   /**
    * The tool invocation context(s).
@@ -113,7 +109,6 @@ export interface BetaMCPTool {
 /** Checks a {@link BetaMCPTool} as the API sent it. */
 export const checkBetaMCPTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "server_label"]);
-  checkEnum(value, path, "type", ["mcp"]);
 };
 
 /**
@@ -144,9 +139,6 @@ export interface BetaMCPToolCall {
    * A JSON string of the arguments passed to the tool.
    */
   arguments: string;
-  /**
-   * Optional `string` value serialized in the `output` wire field.
-   */
   output?: string | null;
   /**
    * The error from the tool call, if any.
@@ -156,9 +148,6 @@ export interface BetaMCPToolCall {
    * The status of the tool call. One of `in_progress`, `completed`, `incomplete`, `calling`, or `failed`.
    */
   status?: BetaMCPToolCallStatus;
-  /**
-   * Optional `string` value serialized in the `approval_request_id` wire field.
-   */
   approvalRequestId?: string | null;
   [key: string]: any;
 }
@@ -167,7 +156,6 @@ export interface BetaMCPToolCall {
 export const checkBetaMCPToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "server_label", "name", "arguments"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["mcp_call"]);
   checkField(value, path, "error", checkBetaMCPToolCallError);
 };
 
@@ -208,17 +196,8 @@ export type BetaMCPToolCallStatus =
   | "failed"
   | (string & {});
 
-/**
- * Typed representation of the `BetaMCPToolExecutionError` API schema.
- */
 export interface BetaMCPToolExecutionError {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "mcp_tool_execution_error";
-  /**
-   * Required API value serialized in the `content` wire field.
-   */
   content: unknown;
   [key: string]: any;
 }
@@ -227,7 +206,6 @@ export interface BetaMCPToolExecutionError {
 export const checkBetaMCPToolExecutionError: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   nullWhenMissing(value, ["content"]);
-  checkEnum(value, path, "type", ["mcp_tool_execution_error"]);
 };
 
 /**

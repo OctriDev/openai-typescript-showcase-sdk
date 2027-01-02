@@ -22,18 +22,65 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     containerId: { wire: "container_id" },
     fileId: { wire: "file_id" },
   },
+  CompactResponseMethodPublicBody: {
+    input: { wire: "input", type: "InputParam" },
+    previousResponseId: { wire: "previous_response_id" },
+    safetyIdentifier: { wire: "safety_identifier" },
+    tools: { wire: "tools", type: "Tool" },
+    reasoning: { wire: "reasoning", type: "Reasoning" },
+    image: { wire: "image", type: "ImageOptionsParam" },
+    promptCacheKey: { wire: "prompt_cache_key" },
+    promptCacheRetention: { wire: "prompt_cache_retention" },
+    promptCacheOptions: { wire: "prompt_cache_options" },
+    serviceTier: { wire: "service_tier" },
+  },
   ErrorPayload: {
     misalignment: { wire: "misalignment", type: "MisalignmentErrorDetailsResource" },
   },
   TranscriptionChunkingStrategy: "VadConfig",
+  ConversationInputItem: [
+    "EasyInputMessage",
+    "InputMessage",
+    "OutputMessage",
+    "FileSearchToolCall",
+    "ComputerToolCall",
+    "ComputerCallOutputItemParam",
+    "WebSearchToolCall",
+    "FunctionToolCall",
+    "FunctionCallOutputItemParam",
+    "ToolSearchCallItemParam",
+    "ToolSearchOutputItemParam",
+    "AdditionalToolsItemParam",
+    "ReasoningItem",
+    "CompactionSummaryItemParam",
+    "ImageGenToolCall",
+    "CodeInterpreterToolCall",
+    "FunctionShellCallItemParam",
+    "FunctionShellCallOutputItemParam",
+    "ApplyPatchToolCallItemParam",
+    "ApplyPatchToolCallOutputItemParam",
+    "MCPListTools",
+    "MCPApprovalRequest",
+    "MCPApprovalResponse",
+    "MCPToolCall",
+    "CustomToolCallOutput",
+    "CustomToolCall",
+    "ProgramItemParam",
+    "ProgramOutputItemParam",
+  ],
+  Delegation: [
+    "LiveClientDelegationParam",
+    "LiveResponsesDelegationParam",
+    "LiveDecisionsDelegationParam",
+  ],
   CodeInterpreterFileOutput: {
     files: {
       wire: "files",
       fields: { mimeType: { wire: "mime_type" }, fileId: { wire: "file_id" } },
     },
   },
-  PublicRotateSecretBody: {
-    keepOldSecretActiveFor24Hours: { wire: "keep_old_secret_active_for_24_hours" },
+  TypedOrganizationResource: {
+    createdAt: { wire: "created_at" },
   },
   SafetyCaseResource: {
     createdAt: { wire: "created_at" },
@@ -54,35 +101,11 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
       fields: { promptTokens: { wire: "prompt_tokens" }, totalTokens: { wire: "total_tokens" } },
     },
   },
-  CreateProjectServiceAccountApiKeyBody: {
-    expiresInSeconds: { wire: "expires_in_seconds" },
+  OrganizationRotateSecretBody: {
+    keepOldSecretActiveFor24Hours: { wire: "keep_old_secret_active_for_24_hours" },
   },
-  ServiceAccountApiKeyBody: {
-    createdAt: { wire: "created_at" },
-    expiresAt: { wire: "expires_at" },
-  },
-  ListModelsResponse: {
-    data: { wire: "data", type: "Model" },
-  },
-  Model: {
-    ownedBy: { wire: "owned_by" },
-    shutdownDate: { wire: "shutdown_date" },
-  },
-  SafetyAlertResource: {
-    createdAt: { wire: "created_at" },
-    requestId: { wire: "request_id" },
-    responseId: { wire: "response_id" },
-    requestPaused: { wire: "request_paused" },
-    errorType: { wire: "error_type" },
-    detailedExplanation: { wire: "detailed_explanation" },
-  },
-  PublicTestEndpointBody: {
-    eventType: { wire: "event_type" },
-  },
-  WebhookEndpointTestResultResource: {
-    webhookEndpointId: { wire: "webhook_endpoint_id" },
-    eventType: { wire: "event_type" },
-    statusCode: { wire: "status_code" },
+  PublicRotateSecretBody: {
+    keepOldSecretActiveFor24Hours: { wire: "keep_old_secret_active_for_24_hours" },
   },
   ThreadResource: {
     createdAt: { wire: "created_at" },
@@ -92,6 +115,16 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     firstId: { wire: "first_id" },
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
+  },
+  ListModelsResponse: {
+    data: { wire: "data", type: "Model" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  Model: {
+    ownedBy: { wire: "owned_by" },
+    shutdownDate: { wire: "shutdown_date" },
   },
   PublicCreateOrganizationRoleBody: {
     roleName: { wire: "role_name" },
@@ -114,60 +147,6 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
   },
-  CreateModerationRequest: {
-    input: { wire: "input", type: "CreateModerationRequestInputItemImageUrl" },
-  },
-  CreateModerationRequestInputItemImageUrl: {
-    ["type"]: { wire: "type", is: "image_url" },
-    imageUrl: { wire: "image_url" },
-  },
-  CreateModerationResponse: {
-    results: {
-      wire: "results",
-      fields: {
-        categories: {
-          wire: "categories",
-          fields: {
-            hateThreatening: { wire: "hate/threatening" },
-            harassmentThreatening: { wire: "harassment/threatening" },
-            illicitViolent: { wire: "illicit/violent" },
-            selfHarm: { wire: "self-harm" },
-            selfHarmIntent: { wire: "self-harm/intent" },
-            selfHarmInstructions: { wire: "self-harm/instructions" },
-            sexualMinors: { wire: "sexual/minors" },
-            violenceGraphic: { wire: "violence/graphic" },
-          },
-        },
-        categoryScores: {
-          wire: "category_scores",
-          fields: {
-            hateThreatening: { wire: "hate/threatening" },
-            harassmentThreatening: { wire: "harassment/threatening" },
-            illicitViolent: { wire: "illicit/violent" },
-            selfHarm: { wire: "self-harm" },
-            selfHarmIntent: { wire: "self-harm/intent" },
-            selfHarmInstructions: { wire: "self-harm/instructions" },
-            sexualMinors: { wire: "sexual/minors" },
-            violenceGraphic: { wire: "violence/graphic" },
-          },
-        },
-        categoryAppliedInputTypes: {
-          wire: "category_applied_input_types",
-          fields: {
-            hateThreatening: { wire: "hate/threatening" },
-            harassmentThreatening: { wire: "harassment/threatening" },
-            illicitViolent: { wire: "illicit/violent" },
-            selfHarm: { wire: "self-harm" },
-            selfHarmIntent: { wire: "self-harm/intent" },
-            selfHarmInstructions: { wire: "self-harm/instructions" },
-            sexualMinors: { wire: "sexual/minors" },
-            violenceGraphic: { wire: "violence/graphic" },
-          },
-        },
-      },
-    },
-  },
-  CreateModerationRequestInputItem: "CreateModerationRequestInputItemImageUrl",
   UserListResponse: {
     data: { wire: "data", type: "User" },
     firstId: { wire: "first_id" },
@@ -190,6 +169,30 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     webSearch: { wire: "web_search" },
     imageGeneration: { wire: "image_generation" },
     codeInterpreter: { wire: "code_interpreter" },
+  },
+  OrganizationServiceTierSettingsResource: {
+    enabledTiers: { wire: "enabled_tiers" },
+  },
+  UpdateOrganizationServiceTierSettingsBody: {
+    enabledTiers: { wire: "enabled_tiers" },
+  },
+  ProjectServiceTierSettingsResource: {
+    enabledTiers: { wire: "enabled_tiers" },
+  },
+  UpdateProjectServiceTierSettingsBody: {
+    enabledTiers: { wire: "enabled_tiers" },
+  },
+  OrganizationTextWatermarkingResource: {
+    enabledModelIds: { wire: "enabled_model_ids" },
+  },
+  UpdateOrganizationTextWatermarkingBody: {
+    enabledModelIds: { wire: "enabled_model_ids" },
+  },
+  ProjectTextWatermarkingResource: {
+    enabledModelIds: { wire: "enabled_model_ids" },
+  },
+  UpdateProjectTextWatermarkingBody: {
+    enabledModelIds: { wire: "enabled_model_ids" },
   },
   GroupListResource: {
     data: { wire: "data", type: "GroupResponse" },
@@ -272,36 +275,22 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     "InputImageContentParamAutoParam",
     "InputFileContentParam",
   ],
-  AgentSessionActionRequiredPayloadResource: {
-    requiredAction: { wire: "required_action" },
+  OrganizationTestEndpointBody: {
+    eventType: { wire: "event_type" },
   },
-  AgentSessionConnectPayloadResource: {
-    remoteUrl: { wire: "remote_url" },
+  OrganizationWebhookEndpointTestResultResource: {
+    webhookEndpointId: { wire: "webhook_endpoint_id" },
+    eventType: { wire: "event_type" },
+    statusCode: { wire: "status_code" },
   },
-  AgentSessionCreatedPayloadResource: {
-    environmentId: { wire: "environment_id" },
-    environmentType: { wire: "environment_type" },
-    connect: { wire: "connect", type: "AgentSessionConnectPayloadResource" },
+  PublicTestEndpointBody: {
+    eventType: { wire: "event_type" },
   },
-  AgentSessionEnvironmentPayloadResource: {
-    environmentId: { wire: "environment_id" },
-    environmentType: { wire: "environment_type" },
+  WebhookEndpointTestResultResource: {
+    webhookEndpointId: { wire: "webhook_endpoint_id" },
+    eventType: { wire: "event_type" },
+    statusCode: { wire: "status_code" },
   },
-  C2PAProvenanceResult: {
-    ["type"]: { wire: "type", is: "c2pa" },
-    validationState: { wire: "validation_state" },
-    generatedAt: { wire: "generated_at" },
-  },
-  SynthIDProvenanceResult: {
-    ["type"]: { wire: "type", is: "synthid" },
-    generatedAt: { wire: "generated_at" },
-  },
-  ProvenanceResource: {
-    createdAt: { wire: "created_at" },
-    results: { wire: "results", type: "ProvenanceResourceResultsItem" },
-  },
-  Content: ["InputTextContent", "InputImageContent", "InputFileContent", "OutputTextContent"],
-  ProvenanceResourceResultsItem: ["C2PAProvenanceResult", "SynthIDProvenanceResult"],
   CompleteUploadRequest: {
     partIds: { wire: "part_ids" },
   },
@@ -338,6 +327,31 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     firstId: { wire: "first_id" },
     lastId: { wire: "last_id" },
   },
+  AgentSessionActionRequiredPayloadResource: {
+    requiredAction: { wire: "required_action" },
+  },
+  AgentSessionRequestedActionPayloadResource: {
+    turnId: { wire: "turn_id" },
+    callId: { wire: "call_id" },
+  },
+  AgentSessionAsyncActionRequestedPayloadResource: {
+    requestedAction: {
+      wire: "requested_action",
+      type: "AgentSessionRequestedActionPayloadResource",
+    },
+  },
+  AgentSessionConnectPayloadResource: {
+    remoteUrl: { wire: "remote_url" },
+  },
+  AgentSessionCreatedPayloadResource: {
+    environmentId: { wire: "environment_id" },
+    environmentType: { wire: "environment_type" },
+    connect: { wire: "connect", type: "AgentSessionConnectPayloadResource" },
+  },
+  AgentSessionEnvironmentPayloadResource: {
+    environmentId: { wire: "environment_id" },
+    environmentType: { wire: "environment_type" },
+  },
   ContainerListResource: {
     data: { wire: "data", type: "ContainerResource" },
     firstId: { wire: "first_id" },
@@ -363,6 +377,28 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
   },
   CreateContainerBodySkillsItem: ["SkillReferenceParam", "InlineSkillParam"],
   CreateContainerBodyNetworkPolicy: "ContainerNetworkPolicyAllowlistParam",
+  PlatformFederationRule: {
+    workloadIdentityProviderId: { wire: "workload_identity_provider_id" },
+    projectId: { wire: "project_id" },
+    serviceAccountId: { wire: "service_account_id" },
+    attributeMatchers: { wire: "attribute_matchers" },
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
+  },
+  PlatformFederationRuleListResource: {
+    data: { wire: "data", type: "PlatformFederationRule" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  CreatePlatformWorkloadIdentityFederationRuleBody: {
+    projectId: { wire: "project_id" },
+    serviceAccountId: { wire: "service_account_id" },
+    attributeMatchers: { wire: "attribute_matchers" },
+  },
+  UpdatePlatformWorkloadIdentityFederationRuleBody: {
+    attributeMatchers: { wire: "attribute_matchers" },
+  },
   ContainerFileListResource: {
     data: { wire: "data", type: "ContainerFileResource" },
     firstId: { wire: "first_id" },
@@ -476,6 +512,35 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
     lastId: { wire: "last_id" },
     hasMore: { wire: "has_more" },
   },
+  ContentPartBufferReference: {
+    ["type"]: { wire: "type", is: "content_part_buffer_reference" },
+    bufferId: { wire: "buffer_id" },
+  },
+  C2PAProvenanceResult: {
+    ["type"]: { wire: "type", is: "c2pa" },
+    validationState: { wire: "validation_state" },
+    generatedAt: { wire: "generated_at" },
+  },
+  SynthIDProvenanceResult: {
+    ["type"]: { wire: "type", is: "synthid" },
+    generatedAt: { wire: "generated_at" },
+  },
+  ProvenanceResource: {
+    createdAt: { wire: "created_at" },
+    results: { wire: "results", type: "ProvenanceResourceResultsItem" },
+  },
+  ContentPartBufferAudio: {
+    format: { wire: "format", type: "InputAudioFormat" },
+  },
+  Content: [
+    "InputTextContent",
+    "InputImageContent",
+    "InputFileContent",
+    "InputAudioContent",
+    "InputVideoReference",
+    "OutputTextContent",
+  ],
+  ProvenanceResourceResultsItem: ["C2PAProvenanceResult", "SynthIDProvenanceResult"],
   Error2: {
     misalignment: { wire: "misalignment", type: "MisalignmentErrorDetailsResource" },
   },
@@ -505,128 +570,34 @@ export const wireMisc: Record<string, WireSchema | WireType> = {
   VideoCharacterResource: {
     createdAt: { wire: "created_at" },
   },
-  ExternalStorageListResource: {
-    data: { wire: "data", type: "ExternalStorageResponse" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
+  ApiKeyCreationSettings: {
+    userOwnedProjectKeys: { wire: "user_owned_project_keys" },
+    serviceAccountKeys: { wire: "service_account_keys" },
   },
-  AwsExternalStorageProviderParams: {
-    ["type"]: { wire: "type", is: "aws" },
-    roleArn: { wire: "role_arn" },
+  OrganizationApiKeySettingsResource: {
+    creation: { wire: "creation", type: "ApiKeyCreationSettings" },
   },
-  AzureExternalStorageProviderParams: {
-    ["type"]: { wire: "type", is: "azure" },
-    tenantId: { wire: "tenant_id" },
-    subscriptionId: { wire: "subscription_id" },
-    resourceGroup: { wire: "resource_group" },
-    accountName: { wire: "account_name" },
+  ApiKeyCreationSettingsInputParam: {
+    userOwnedProjectKeys: { wire: "user_owned_project_keys" },
+    serviceAccountKeys: { wire: "service_account_keys" },
   },
-  GcpExternalStorageProviderParams: {
-    ["type"]: { wire: "type", is: "gcp" },
-    workloadIdentityProjectNumber: { wire: "workload_identity_project_number" },
-    workloadIdentityPoolId: { wire: "workload_identity_pool_id" },
-    workloadIdentityProviderId: { wire: "workload_identity_provider_id" },
+  UpdateOrganizationApiKeySettingsBody: {
+    creation: { wire: "creation", type: "ApiKeyCreationSettingsInputParam" },
   },
-  OciExternalStorageProviderParams: {
-    ["type"]: { wire: "type", is: "oci" },
-    tenancyOcid: { wire: "tenancy_ocid" },
+  OrganizationApiKeyExpiryPolicyResource: {
+    maxExpirySeconds: { wire: "max_expiry_seconds" },
   },
-  CreateExternalStorageBody: {
-    projectId: { wire: "project_id" },
-    provider: { wire: "provider", type: "CreateExternalStorageBodyProvider" },
+  ProjectApiKeyExpiryPolicyResource: {
+    maxExpirySeconds: { wire: "max_expiry_seconds" },
+    effectiveMaxExpirySeconds: { wire: "effective_max_expiry_seconds" },
   },
-  CreateExternalStorageBodyProvider: [
-    "AwsExternalStorageProviderParams",
-    "AzureExternalStorageProviderParams",
-    "GcpExternalStorageProviderParams",
-    "OciExternalStorageProviderParams",
-  ],
-  Certificate: {
+  CreateProjectServiceAccountApiKeyBody: {
+    expiresInSeconds: { wire: "expires_in_seconds" },
+    spendLimit: { wire: "spend_limit", type: "CreateSpendLimitParams" },
+  },
+  ServiceAccountApiKeyBody: {
+    spendLimit: { wire: "spend_limit", type: "ApiKeySpendLimitBody" },
     createdAt: { wire: "created_at" },
-    certificateDetails: {
-      wire: "certificate_details",
-      fields: { validAt: { wire: "valid_at" }, expiresAt: { wire: "expires_at" } },
-    },
-  },
-  ListCertificatesResponse: {
-    data: { wire: "data", type: "OrganizationCertificate" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  ListProjectCertificatesResponse: {
-    data: { wire: "data", type: "OrganizationProjectCertificate" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  OrganizationCertificate: {
-    createdAt: { wire: "created_at" },
-    certificateDetails: {
-      wire: "certificate_details",
-      fields: { validAt: { wire: "valid_at" }, expiresAt: { wire: "expires_at" } },
-    },
-  },
-  OrganizationCertificateActivationResponse: {
-    data: { wire: "data", type: "OrganizationCertificate" },
-  },
-  OrganizationCertificateDeactivationResponse: {
-    data: { wire: "data", type: "OrganizationCertificate" },
-  },
-  OrganizationProjectCertificate: {
-    createdAt: { wire: "created_at" },
-    certificateDetails: {
-      wire: "certificate_details",
-      fields: { validAt: { wire: "valid_at" }, expiresAt: { wire: "expires_at" } },
-    },
-  },
-  OrganizationProjectCertificateActivationResponse: {
-    data: { wire: "data", type: "OrganizationProjectCertificate" },
-  },
-  OrganizationProjectCertificateDeactivationResponse: {
-    data: { wire: "data", type: "OrganizationProjectCertificate" },
-  },
-  ToggleCertificatesRequest: {
-    certificateIds: { wire: "certificate_ids" },
-  },
-  CreateSpendAlertBody: {
-    thresholdAmount: { wire: "threshold_amount" },
-    notificationChannel: { wire: "notification_channel", type: "SpendAlertNotificationChannel" },
-  },
-  OrganizationSpendAlert: {
-    thresholdAmount: { wire: "threshold_amount" },
-    notificationChannel: { wire: "notification_channel", type: "SpendAlertNotificationChannel" },
-  },
-  OrganizationSpendAlertListResource: {
-    data: { wire: "data", type: "OrganizationSpendAlert" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  ProjectSpendAlert: {
-    thresholdAmount: { wire: "threshold_amount" },
-    notificationChannel: { wire: "notification_channel", type: "SpendAlertNotificationChannel" },
-  },
-  ProjectSpendAlertListResource: {
-    data: { wire: "data", type: "ProjectSpendAlert" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  SpendAlertNotificationChannel: {
-    subjectPrefix: { wire: "subject_prefix" },
-  },
-  OrganizationSpendLimitResource: {
-    thresholdAmount: { wire: "threshold_amount" },
-  },
-  UpdateOrganizationSpendLimitBody: {
-    thresholdAmount: { wire: "threshold_amount" },
-  },
-  ProjectSpendLimitResource: {
-    thresholdAmount: { wire: "threshold_amount" },
-  },
-  UpdateProjectSpendLimitBody: {
-    thresholdAmount: { wire: "threshold_amount" },
+    expiresAt: { wire: "expires_at" },
   },
 };

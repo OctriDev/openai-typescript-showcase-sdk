@@ -12,7 +12,7 @@ import {
   checkEvalRunOutputItem,
   checkEvalRunOutputItemList,
 } from "../../types/evals-eval";
-import { CreateEvalRunRequest } from "../../types/evals-create";
+import { CreateEvalRunRequestRequest } from "../../types/evals-create";
 import { checkResponse } from "../../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../../client";
 import {
@@ -48,7 +48,7 @@ function _getEvalRuns(
         method: "GET",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs`,
         operationId: "getEvalRuns",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -59,23 +59,21 @@ function _getEvalRuns(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkEvalRunList), "EvalRunList") as EvalRunList,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkEvalRunList), "EvalRunList") as EvalRunList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists runs for a specified evaluation, with optional cursor pagination, ordering, and status
- * filtering. Use `after` to continue from a run in a previous response, and use `status` to limit
- * results to runs in a particular state.
- *
- * Get a list of runs for an evaluation.
+ * Get a list of runs for an evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to retrieve runs for.
  * @param after - Identifier for the last run from the previous pagination
@@ -85,6 +83,8 @@ function _getEvalRuns(
  *   or `desc` for descending order. Defaults to `asc`.
  * @param status - Filter runs by status. One of `queued` | `in_progress` |
  *   `failed` | `completed` | `canceled`.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* getEvalRuns(
   config: ClientConfig,
@@ -99,8 +99,8 @@ export async function* getEvalRuns(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -115,38 +115,40 @@ export async function* getEvalRunsPages(
     const _page = await _getEvalRuns(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
 
 export type CreateEvalRunError = ErrorResponse;
 
-export type CreateEvalRunParams = CreateEvalRunRequest & {
+export type CreateEvalRunParams = CreateEvalRunRequestRequest & {
   evalId: string;
 };
 
 /**
  * Creates and starts a run for an evaluation using a specified data source and model configuration.
- * The run's data source is validated against the schema defined by the evaluation; provide
- * `data_source` in one of the supported formats. Use the returned run identifier to monitor the
- * evaluation run.
+ * Provide `data_source` with a source configuration that matches the schema defined by the
+ * evaluation; you can also set a run name and metadata. This operation is closing down and will be
+ * removed on November 30, 2026.
  *
  * Kicks off a new run for a given evaluation, specifying the data source, and what model
  * configuration to use to test. The datasource will be validated against the schema specified in
- * the config of the evaluation.
+ * the config of the evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to create a run for.
  * @param dataSource - Details about the run's data source.
  * @param name - The name of the run.
  * @param metadata - Set of 16 key-value pairs that can be attached to an object.
  *   This can be useful for storing additional information about the object in a
- *   structured format, and querying for objects via API or the dashboard. Keys are
- *   strings with a maximum length of 64 characters. Values are strings with a
- *   maximum length of 512 characters.
+ *   structured format. Keys are strings with a maximum length of 64 characters.
+ *   Values are strings with a maximum length of 512 characters.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createEvalRun(
   config: ClientConfig,
@@ -159,29 +161,24 @@ export function createEvalRun(
         method: "POST",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs`,
         operationId: "createEvalRun",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           ..._bodyExtras,
-          data_source: toWire(dataSource, "CreateEvalRunRequestDataSource"),
+          data_source: toWire(dataSource, "CreateEvalRunRequestDataSourceRequest"),
           name,
           metadata,
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkEvalRun), "EvalRun") as EvalRun,
+          response,
+          () => fromWire(checkResponse(response.data, checkEvalRun), "EvalRun") as EvalRun,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -194,12 +191,13 @@ export interface GetEvalRunParams {
 }
 
 /**
- * Retrieves a specific run for an evaluation. Use this endpoint to inspect the run's status, results, report URL, and usage details after creating or canceling a run.
- *
- * Get an evaluation run by ID.
+ * Get an evaluation run by ID. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to retrieve runs for.
  * @param runId - The ID of the run to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getEvalRun(
   config: ClientConfig,
@@ -212,18 +210,18 @@ export function getEvalRun(
         method: "GET",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs/${encodePathSegment(runId, "run_id")}`,
         operationId: "getEvalRun",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkEvalRun), "EvalRun") as EvalRun,
+          response,
+          () => fromWire(checkResponse(response.data, checkEvalRun), "EvalRun") as EvalRun,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -236,12 +234,13 @@ export interface DeleteEvalRunParams {
 }
 
 /**
- * Deletes a run from an evaluation. Use this endpoint to remove a finished run; a run cannot be deleted while it is still in progress.
- *
- * Delete an eval run.
+ * Delete an eval run. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to delete the run from.
  * @param runId - The ID of the run to delete.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function deleteEvalRun(
   config: ClientConfig,
@@ -249,17 +248,14 @@ export function deleteEvalRun(
   requestOptions?: RequestOptions,
 ): SdkPromise<{
   /**
-   *
    * @example "eval.run.deleted"
    */
   object?: string;
   /**
-   *
    * @example true
    */
   deleted?: boolean;
   /**
-   *
    * @example "evalrun_677469f564d48190807532a852da3afb"
    */
   runId?: string;
@@ -269,17 +265,14 @@ export function deleteEvalRun(
     () =>
       sdkRequest<{
         /**
-         *
          * @example "eval.run.deleted"
          */
         object?: string;
         /**
-         *
          * @example true
          */
         deleted?: boolean;
         /**
-         *
          * @example "evalrun_677469f564d48190807532a852da3afb"
          */
         runId?: string;
@@ -288,28 +281,25 @@ export function deleteEvalRun(
         method: "DELETE",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs/${encodePathSegment(runId, "run_id")}`,
         operationId: "deleteEvalRun",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkDecode(
-        _resp,
+        response,
         () =>
-          fromWire(_resp.data, "deleteEvalRun response") as {
+          fromWire(response.data, "deleteEvalRun response") as {
             /**
-             *
              * @example "eval.run.deleted"
              */
             object?: string;
             /**
-             *
              * @example true
              */
             deleted?: boolean;
             /**
-             *
              * @example "evalrun_677469f564d48190807532a852da3afb"
              */
             runId?: string;
@@ -327,12 +317,13 @@ export interface CancelEvalRunParams {
 }
 
 /**
- * Cancels an ongoing evaluation run. Use this endpoint to stop a run that is still in progress; the response contains the canceled run object.
- *
- * Cancel an ongoing evaluation run.
+ * Cancel an ongoing evaluation run. The Evals API shut down on November 30, 2026. [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation whose run you want to cancel.
  * @param runId - The ID of the run to cancel.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function cancelEvalRun(
   config: ClientConfig,
@@ -345,18 +336,18 @@ export function cancelEvalRun(
         method: "POST",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs/${encodePathSegment(runId, "run_id")}/cancel`,
         operationId: "cancelEvalRun",
-        errors: { "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkEvalRun), "EvalRun") as EvalRun,
+          response,
+          () => fromWire(checkResponse(response.data, checkEvalRun), "EvalRun") as EvalRun,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -383,7 +374,7 @@ function _getEvalRunOutputItems(
         method: "GET",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs/${encodePathSegment(runId, "run_id")}/output_items`,
         operationId: "getEvalRunOutputItems",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -394,27 +385,25 @@ function _getEvalRunOutputItems(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkEvalRunOutputItemList),
+              checkResponse(response.data, checkEvalRunOutputItemList),
               "EvalRunOutputItemList",
             ) as EvalRunOutputItemList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists output items for a specific evaluation run, with optional cursor pagination, status
- * filtering, and timestamp ordering. Use `after` to continue from a previous response and `status`
- * to view only passing or failing output items.
- *
- * Get a list of output items for an evaluation run.
+ * Get a list of output items for an evaluation run. The Evals API shut down on November 30, 2026.
+ * [Migrate to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to retrieve runs for.
  * @param runId - The ID of the run to retrieve output items for.
@@ -425,6 +414,8 @@ function _getEvalRunOutputItems(
  *   failed output items or `pass` to filter by passed output items.
  * @param order - Sort order for output items by timestamp. Use `asc` for
  *   ascending order or `desc` for descending order. Defaults to `asc`.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* getEvalRunOutputItems(
   config: ClientConfig,
@@ -443,8 +434,8 @@ export async function* getEvalRunOutputItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -463,10 +454,10 @@ export async function* getEvalRunOutputItemsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -480,15 +471,15 @@ export interface GetEvalRunOutputItemParams {
 }
 
 /**
- * Retrieves a specific output item from an evaluation run. Use `eval_id`, `run_id`, and
- * `output_item_id` to identify the evaluation, run, and item whose grader results and sample you
- * need.
- *
- * Get an evaluation run output item by ID.
+ * Get an evaluation run output item by ID. The Evals API shut down on November 30, 2026. [Migrate
+ * to
+ * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
  *
  * @param evalId - The ID of the evaluation to retrieve runs for.
  * @param runId - The ID of the run to retrieve.
  * @param outputItemId - The ID of the output item to retrieve.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function getEvalRunOutputItem(
   config: ClientConfig,
@@ -501,22 +492,22 @@ export function getEvalRunOutputItem(
         method: "GET",
         path: `/evals/${encodePathSegment(evalId, "eval_id")}/runs/${encodePathSegment(runId, "run_id")}/output_items/${encodePathSegment(outputItemId, "output_item_id")}`,
         operationId: "getEvalRunOutputItem",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkEvalRunOutputItem),
+              checkResponse(response.data, checkEvalRunOutputItem),
               "EvalRunOutputItem",
             ) as EvalRunOutputItem,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

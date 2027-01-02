@@ -43,7 +43,7 @@ function _listProjectGroupRoleAssignments(
 ): SdkPromise<SdkResource<RoleListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -67,17 +67,17 @@ function _listProjectGroupRoleAssignments(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRoleListResource),
+              checkResponse(response.data, checkRoleListResource),
               "RoleListResource",
             ) as RoleListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -109,8 +109,8 @@ export async function* listProjectGroupRoleAssignments(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -129,10 +129,10 @@ export async function* listProjectGroupRoleAssignmentsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -176,17 +176,17 @@ export function assignProjectGroupRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkGroupRoleAssignment),
+              checkResponse(response.data, checkGroupRoleAssignment),
               "GroupRoleAssignment",
             ) as GroupRoleAssignment,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -200,7 +200,9 @@ export interface RetrieveProjectGroupRoleParams {
 }
 
 /**
- * Retrieves a role assigned to a group within a project. Use the project, group, and role identifiers to locate the assignment and inspect its permissions and assignment details.
+ * Retrieves a role assignment for a group within a project. Use `project_id`, `group_id`, and
+ * `role_id` to identify the project, group, and role assignment to inspect. The response includes
+ * the role's permissions and available assignment details.
  *
  * Retrieves a project role assigned to a group.
  *
@@ -229,17 +231,17 @@ export function retrieveProjectGroupRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAssignedRoleDetails),
+              checkResponse(response.data, checkAssignedRoleDetails),
               "AssignedRoleDetails",
             ) as AssignedRoleDetails,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -281,10 +283,10 @@ export function unassignProjectGroupRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedRoleAssignmentResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedRoleAssignmentResource)),
+        response.data,
       ),
   );
 }
@@ -317,7 +319,9 @@ export class ProjectGroupRoleAssignmentsNamespace {
     return assignProjectGroupRole(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a role assigned to a group within a project. Use the project, group, and role identifiers to locate the assignment and inspect its permissions and assignment details.
+   * Retrieves a role assignment for a group within a project. Use `project_id`, `group_id`, and
+   * `role_id` to identify the project, group, and role assignment to inspect. The response includes
+   * the role's permissions and available assignment details.
    *
    * Retrieves a project role assigned to a group.
    */

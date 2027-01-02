@@ -5,9 +5,16 @@ import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
 import type { BetaApplyPatchToolParam } from "./responses-beta-apply";
 
+import type { BetaClockToolParam } from "./responses-beta-clock";
+
 import type { BetaCodeInterpreterTool } from "./responses-beta-code";
 
 import type { BetaComputerTool, BetaComputerUsePreviewTool } from "./responses-beta-computer";
+
+import type {
+  BetaConfigurationToolDefinition,
+  BetaConfigurationToolRef,
+} from "./responses-beta-configuration";
 
 import type { BetaCustomToolParam } from "./responses-beta-custom";
 
@@ -22,16 +29,11 @@ import type {
   BetaFunctionCallItemStatus,
   BetaFunctionCallOutputStatusEnum,
   BetaFunctionCallStatus,
-} from "./responses-beta-function-shared";
-
-import type {
   BetaFunctionShellToolParam,
   BetaFunctionTool,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-shared";
 
 import type { BetaImageGenTool } from "./responses-beta-image";
-
-import type { BetaLocalShellToolParam } from "./responses-beta-local";
 
 import type { BetaMCPTool } from "./responses-beta-mcptool";
 
@@ -42,10 +44,17 @@ import type {
   BetaProgramToolCallCallerParam,
 } from "./responses-beta-program";
 
+import type { BetaPromptCacheBreakpointParam } from "./responses-beta-prompt";
+
+import type { BetaResponseVideoReadTool } from "./responses-beta-response-incomplete-event";
+
+import type { BetaReturnedInputAudioFormat } from "./responses-beta-returned";
+
 import type {
   BetaCallableToolAllowedCaller,
   BetaEmptyModelParam,
   BetaProgrammaticToolCallingParam,
+  BetaReplayTool,
 } from "./responses-beta-shared";
 
 import type {
@@ -54,7 +63,11 @@ import type {
   BetaSpecificProgrammaticToolCallingParam,
 } from "./responses-beta-specific";
 
-import type { BetaWebSearchPreviewTool, BetaWebSearchTool } from "./responses-beta-web";
+import type {
+  BetaWebSearchPreviewTool,
+  BetaWebSearchPreviewToolRequest,
+  BetaWebSearchTool,
+} from "./responses-beta-web";
 
 import {
   type ResponseCheck,
@@ -71,9 +84,16 @@ import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-age
 
 import { checkBetaApplyPatchToolParam } from "./responses-beta-apply";
 
+import { checkBetaClockToolParam } from "./responses-beta-clock";
+
 import { checkBetaCodeInterpreterTool } from "./responses-beta-code";
 
 import { checkBetaComputerTool, checkBetaComputerUsePreviewTool } from "./responses-beta-computer";
+
+import {
+  checkBetaConfigurationToolDefinition,
+  checkBetaConfigurationToolRef,
+} from "./responses-beta-configuration";
 
 import { checkBetaCustomToolParam } from "./responses-beta-custom";
 
@@ -87,11 +107,9 @@ import { checkBetaFileSearchTool } from "./responses-beta-file";
 import {
   checkBetaFunctionShellToolParam,
   checkBetaFunctionTool,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-shared";
 
 import { checkBetaImageGenTool } from "./responses-beta-image";
-
-import { checkBetaLocalShellToolParam } from "./responses-beta-local";
 
 import { checkBetaMCPTool } from "./responses-beta-mcptool";
 
@@ -102,7 +120,16 @@ import {
   checkBetaProgramToolCallCallerParam,
 } from "./responses-beta-program";
 
-import { checkBetaProgrammaticToolCallingParam } from "./responses-beta-shared";
+import {
+  checkBetaProgrammaticToolCallingParam,
+  checkBetaReplayTool,
+} from "./responses-beta-shared";
+
+import { checkBetaPromptCacheBreakpointParam } from "./responses-beta-prompt";
+
+import { checkBetaResponseVideoReadTool } from "./responses-beta-response-incomplete-event";
+
+import { checkBetaReturnedInputAudioFormat } from "./responses-beta-returned";
 
 import {
   checkBetaSpecificApplyPatchParam,
@@ -128,15 +155,16 @@ export type BetaTool =
   | BetaWebSearchTool
   | BetaMCPTool
   | BetaCodeInterpreterTool
+  | BetaClockToolParam
   | BetaProgrammaticToolCallingParam
   | BetaImageGenTool
-  | BetaLocalShellToolParam
   | BetaFunctionShellToolParam
   | BetaCustomToolParam
   | BetaNamespaceToolParam
   | BetaToolSearchToolParam
   | BetaWebSearchPreviewTool
   | BetaApplyPatchToolParam
+  | BetaResponseVideoReadTool
   | UnknownBetaTool;
 
 /** Checks a {@link BetaTool} as the API sent it. */
@@ -151,9 +179,9 @@ export const checkBetaTool: ResponseCheck = (value, path) => {
       "web_search_2025_08_26",
       "mcp",
       "code_interpreter",
+      "clock",
       "programmatic_tool_calling",
       "image_generation",
-      "local_shell",
       "shell",
       "custom",
       "namespace",
@@ -161,6 +189,7 @@ export const checkBetaTool: ResponseCheck = (value, path) => {
       "web_search_preview",
       "web_search_preview_2025_03_11",
       "apply_patch",
+      "video_read",
     ])
   ) {
     if (typeof value === "object") {
@@ -172,18 +201,49 @@ export const checkBetaTool: ResponseCheck = (value, path) => {
         checkBetaWebSearchTool,
         checkBetaMCPTool,
         checkBetaCodeInterpreterTool,
+        checkBetaClockToolParam,
         checkBetaProgrammaticToolCallingParam,
         checkBetaImageGenTool,
-        checkBetaLocalShellToolParam,
         checkBetaFunctionShellToolParam,
         checkBetaCustomToolParam,
         checkBetaNamespaceToolParam,
         checkBetaToolSearchToolParam,
         checkBetaWebSearchPreviewTool,
         checkBetaApplyPatchToolParam,
+        checkBetaResponseVideoReadTool,
       ]);
     }
   }
+};
+
+/**
+ * Each recording has exactly one uploaded file ID or base64 data URL. Submit tool audio when
+ * creating a response over HTTP or WebSocket (`response.create`), counting input tokens, or
+ * compacting. `response.steer` and direct Conversations writes do not support tool audio.
+ */
+export interface BetaToolAudioContent {
+  /**
+   * The type of the input item. Always `input_audio`.
+   */
+  type: "input_audio";
+  /**
+   * The base64-encoded audio data URL.
+   */
+  audioUrl?: string;
+  /**
+   * The ID of the uploaded audio file.
+   */
+  fileId?: string;
+  format?: BetaReturnedInputAudioFormat;
+  promptCacheBreakpoint?: BetaPromptCacheBreakpointParam | null;
+  [key: string]: any;
+}
+
+/** Checks a {@link BetaToolAudioContent} as the API sent it. */
+export const checkBetaToolAudioContent: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  checkField(value, path, "format", checkBetaReturnedInputAudioFormat);
+  checkField(value, path, "prompt_cache_breakpoint", checkBetaPromptCacheBreakpointParam);
 };
 
 /**
@@ -269,7 +329,6 @@ export interface BetaToolChoiceAllowed {
 /** Checks a {@link BetaToolChoiceAllowed} as the API sent it. */
 export const checkBetaToolChoiceAllowed: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "mode", "tools"]);
-  checkEnum(value, path, "type", ["allowed_tools"]);
 };
 
 /**
@@ -290,7 +349,6 @@ export interface BetaToolChoiceCustom {
 /** Checks a {@link BetaToolChoiceCustom} as the API sent it. */
 export const checkBetaToolChoiceCustom: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name"]);
-  checkEnum(value, path, "type", ["custom"]);
 };
 
 /**
@@ -311,7 +369,6 @@ export interface BetaToolChoiceFunction {
 /** Checks a {@link BetaToolChoiceFunction} as the API sent it. */
 export const checkBetaToolChoiceFunction: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name"]);
-  checkEnum(value, path, "type", ["function"]);
 };
 
 /**
@@ -326,9 +383,6 @@ export interface BetaToolChoiceMCP {
    * The label of the MCP server to use.
    */
   serverLabel: string;
-  /**
-   * Optional `string` value serialized in the `name` wire field.
-   */
   name?: string | null;
   [key: string]: any;
 }
@@ -336,7 +390,6 @@ export interface BetaToolChoiceMCP {
 /** Checks a {@link BetaToolChoiceMCP} as the API sent it. */
 export const checkBetaToolChoiceMCP: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "server_label"]);
-  checkEnum(value, path, "type", ["mcp"]);
 };
 
 export type BetaToolChoiceOptions = "none" | "auto" | "required" | (string & {});
@@ -442,9 +495,62 @@ export const checkBetaToolChoiceTypes: ResponseCheck = (value, path) => {
   ]);
 };
 
+export interface BetaToolDefinitionEntryParam {
+  /**
+   * A tool that can be used to generate a response.
+   */
+  definition: BetaConfigurationToolDefinition;
+}
+
+/** Checks a {@link BetaToolDefinitionEntryParam} as the API sent it. */
+export const checkBetaToolDefinitionEntryParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["definition"]);
+  checkField(value, path, "definition", checkBetaConfigurationToolDefinition);
+};
+
+export interface BetaToolOutputWithAudio {
+  output: unknown[];
+  [key: string]: any;
+}
+
+export interface BetaToolReferenceEntryParam {
+  reference: BetaConfigurationToolRef;
+}
+
+/** Checks a {@link BetaToolReferenceEntryParam} as the API sent it. */
+export const checkBetaToolReferenceEntryParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["reference"]);
+  checkField(value, path, "reference", checkBetaConfigurationToolRef);
+};
+
 /**
- * Typed representation of the `BetaToolSearchCall` API schema.
+ * A `BetaToolRequest` of a kind this SDK does not know, kept as received.
  */
+export interface UnknownBetaToolRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaToolRequest =
+  | BetaFunctionTool
+  | BetaFileSearchTool
+  | BetaComputerTool
+  | BetaComputerUsePreviewTool
+  | BetaWebSearchTool
+  | BetaMCPTool
+  | BetaCodeInterpreterTool
+  | BetaClockToolParam
+  | BetaProgrammaticToolCallingParam
+  | BetaImageGenTool
+  | BetaFunctionShellToolParam
+  | BetaCustomToolParam
+  | BetaNamespaceToolParam
+  | BetaToolSearchToolParam
+  | BetaWebSearchPreviewToolRequest
+  | BetaApplyPatchToolParam
+  | BetaResponseVideoReadTool
+  | UnknownBetaToolRequest;
+
 export interface BetaToolSearchCall {
   /**
    * The agent that produced this item.
@@ -458,9 +564,6 @@ export interface BetaToolSearchCall {
    * The unique ID of the tool search call item.
    */
   id: string;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string | null;
   /**
    * Whether tool search was executed by the server or by the client.
@@ -486,24 +589,11 @@ export const checkBetaToolSearchCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "execution", "status"]);
   nullWhenMissing(value, ["call_id", "arguments"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["tool_search_call"]);
 };
 
-/**
- * Typed representation of the `BetaToolSearchCallItemParam` API schema.
- */
 export interface BetaToolSearchCallItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Optional API value serialized in the `call_id` wire field.
-   */
   callId?: string | null;
   /**
    * The item type. Always `tool_search_call`.
@@ -517,9 +607,6 @@ export interface BetaToolSearchCallItemParam {
    * The arguments supplied to the tool search call.
    */
   arguments: BetaEmptyModelParam;
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionCallItemStatus | null;
   [key: string]: any;
 }
@@ -528,14 +615,10 @@ export interface BetaToolSearchCallItemParam {
 export const checkBetaToolSearchCallItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "arguments"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["tool_search_call"]);
 };
 
 export type BetaToolSearchExecutionType = "server" | "client" | (string & {});
 
-/**
- * Typed representation of the `BetaToolSearchOutput` API schema.
- */
 export interface BetaToolSearchOutput {
   /**
    * The agent that produced this item.
@@ -549,9 +632,6 @@ export interface BetaToolSearchOutput {
    * The unique ID of the tool search output item.
    */
   id: string;
-  /**
-   * Required `string` value serialized in the `call_id` wire field.
-   */
   callId: string | null;
   /**
    * Whether tool search was executed by the server or by the client.
@@ -560,7 +640,7 @@ export interface BetaToolSearchOutput {
   /**
    * The loaded tool definitions returned by tool search.
    */
-  tools: BetaTool[];
+  tools: BetaReplayTool[];
   /**
    * The status of the tool search output item that was recorded.
    */
@@ -577,33 +657,17 @@ export const checkBetaToolSearchOutput: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "execution", "tools", "status"]);
   nullWhenMissing(value, ["call_id"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["tool_search_output"]);
-  checkItems(value, path, "tools", checkBetaTool);
+  checkItems(value, path, "tools", checkBetaReplayTool);
 };
 
-/**
- * Typed representation of the `BetaToolSearchOutputFunctionToolParam` API schema.
- */
 export interface BetaToolSearchOutputFunctionToolParam {
   /**
    * The name of the loaded function tool.
    */
   name: string;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
   description?: string | null;
-  /**
-   * Optional API value serialized in the `parameters` wire field.
-   */
   parameters?: BetaEmptyModelParam | null;
-  /**
-   * Optional `boolean` value serialized in the `strict` wire field.
-   */
   strict?: boolean | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "function";
   /**
    * Whether the tool response can be returned asynchronously versus immediately returned on next response creation.
@@ -627,24 +691,11 @@ export interface BetaToolSearchOutputFunctionToolParam {
 /** Checks a {@link BetaToolSearchOutputFunctionToolParam} as the API sent it. */
 export const checkBetaToolSearchOutputFunctionToolParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["name", "type"]);
-  checkEnum(value, path, "type", ["function"]);
 };
 
-/**
- * Typed representation of the `BetaToolSearchOutputItemParam` API schema.
- */
 export interface BetaToolSearchOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
-  /**
-   * Optional API value serialized in the `call_id` wire field.
-   */
   callId?: string | null;
   /**
    * The item type. Always `tool_search_output`.
@@ -658,9 +709,6 @@ export interface BetaToolSearchOutputItemParam {
    * The loaded tool definitions returned by the tool search output.
    */
   tools: BetaToolSearchOutputTool[];
-  /**
-   * Optional API value serialized in the `status` wire field.
-   */
   status?: BetaFunctionCallItemStatus | null;
   [key: string]: any;
 }
@@ -669,9 +717,28 @@ export interface BetaToolSearchOutputItemParam {
 export const checkBetaToolSearchOutputItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "tools"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["tool_search_output"]);
   checkItems(value, path, "tools", checkBetaToolSearchOutputTool);
 };
+
+export interface BetaToolSearchOutputItemParamRequest {
+  agent?: Beta_AgentTagParam | null;
+  id?: string | null;
+  callId?: string | null;
+  /**
+   * The item type. Always `tool_search_output`.
+   */
+  type: "tool_search_output";
+  /**
+   * Whether tool search was executed by the server or by the client.
+   */
+  execution?: BetaToolSearchExecutionType;
+  /**
+   * The loaded tool definitions returned by the tool search output.
+   */
+  tools: BetaToolSearchOutputToolRequest[];
+  status?: BetaFunctionCallItemStatus | null;
+  [key: string]: any;
+}
 
 /**
  * Groups function/custom tools under a shared namespace.
@@ -699,7 +766,6 @@ export interface BetaToolSearchOutputNamespaceToolParam {
 /** Checks a {@link BetaToolSearchOutputNamespaceToolParam} as the API sent it. */
 export const checkBetaToolSearchOutputNamespaceToolParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "name", "description", "tools"]);
-  checkEnum(value, path, "type", ["namespace"]);
   checkItems(value, path, "tools", checkBetaToolSearchOutputNamespaceToolParamToolsItem);
 };
 
@@ -749,7 +815,6 @@ export type BetaToolSearchOutputTool =
   | BetaCodeInterpreterTool
   | BetaProgrammaticToolCallingParam
   | BetaImageGenTool
-  | BetaLocalShellToolParam
   | BetaFunctionShellToolParam
   | BetaCustomToolParam
   | BetaToolSearchOutputNamespaceToolParam
@@ -772,7 +837,6 @@ export const checkBetaToolSearchOutputTool: ResponseCheck = (value, path) => {
       "code_interpreter",
       "programmatic_tool_calling",
       "image_generation",
-      "local_shell",
       "shell",
       "custom",
       "namespace",
@@ -793,7 +857,6 @@ export const checkBetaToolSearchOutputTool: ResponseCheck = (value, path) => {
         checkBetaCodeInterpreterTool,
         checkBetaProgrammaticToolCallingParam,
         checkBetaImageGenTool,
-        checkBetaLocalShellToolParam,
         checkBetaFunctionShellToolParam,
         checkBetaCustomToolParam,
         checkBetaToolSearchOutputNamespaceToolParam,
@@ -804,6 +867,32 @@ export const checkBetaToolSearchOutputTool: ResponseCheck = (value, path) => {
     }
   }
 };
+
+/**
+ * A `BetaToolSearchOutputToolRequest` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaToolSearchOutputToolRequest {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaToolSearchOutputToolRequest =
+  | BetaFunctionTool
+  | BetaFileSearchTool
+  | BetaComputerTool
+  | BetaComputerUsePreviewTool
+  | BetaWebSearchTool
+  | BetaMCPTool
+  | BetaCodeInterpreterTool
+  | BetaProgrammaticToolCallingParam
+  | BetaImageGenTool
+  | BetaFunctionShellToolParam
+  | BetaCustomToolParam
+  | BetaToolSearchOutputNamespaceToolParam
+  | BetaToolSearchToolParam
+  | BetaWebSearchPreviewToolRequest
+  | BetaApplyPatchToolParam
+  | UnknownBetaToolSearchOutputToolRequest;
 
 /**
  * Hosted or BYOT tool search configuration for deferred tools.
@@ -817,13 +906,7 @@ export interface BetaToolSearchToolParam {
    * Whether tool search is executed by the server or by the client.
    */
   execution?: BetaToolSearchExecutionType;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
   description?: string | null;
-  /**
-   * Optional API value serialized in the `parameters` wire field.
-   */
   parameters?: BetaEmptyModelParam | null;
   [key: string]: any;
 }
@@ -831,5 +914,4 @@ export interface BetaToolSearchToolParam {
 /** Checks a {@link BetaToolSearchToolParam} as the API sent it. */
 export const checkBetaToolSearchToolParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["tool_search"]);
 };

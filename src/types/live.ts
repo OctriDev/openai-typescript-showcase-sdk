@@ -9,24 +9,26 @@ import type { LiveDecisionsDelegationParam } from "./live-live-decisions";
 
 import type { LiveInitialItem } from "./live-live-initial";
 
-import type { LiveResponsesDelegationParam } from "./live-live-responses";
+import type { LiveResponsesDelegationParamRequest } from "./live-live-responses";
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
 /**
- * A `Delegation` of a kind this SDK does not know, kept as received.
+ * A `DelegationRequest` of a kind this SDK does not know, kept as received.
  */
-export interface UnknownDelegation {
+export interface UnknownDelegationRequest {
   ["type"]: string & {};
   [key: string]: any;
 }
 
-export type Delegation =
+export type DelegationRequest =
   | LiveClientDelegationParam
-  | LiveResponsesDelegationParam
+  | LiveResponsesDelegationParamRequest
   | LiveDecisionsDelegationParam
-  | UnknownDelegation
+  | UnknownDelegationRequest
   | null;
+
+export type IdleTimeoutS = number;
 
 export type Input = LiveInitialItem[];
 
@@ -35,6 +37,8 @@ export type Instructions = string | null;
 export type ModelIdsLive = string;
 
 export type PropertiesStore = boolean;
+
+export type SafetyIdentifier = string | null;
 
 /**
  * The newly created Live session. Use its ID for session controls and sideband connections.

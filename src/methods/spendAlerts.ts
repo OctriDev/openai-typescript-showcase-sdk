@@ -50,7 +50,7 @@ function _listProjectSpendAlerts(
 ): SdkPromise<SdkResource<ProjectSpendAlertListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -74,25 +74,25 @@ function _listProjectSpendAlerts(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendAlertListResource),
+              checkResponse(response.data, checkProjectSpendAlertListResource),
               "ProjectSpendAlertListResource",
             ) as ProjectSpendAlertListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists spend alerts configured for a project, with cursor-based pagination. Use `limit` to set the
- * page size, `order` to choose the sort direction, and `after` or `before` to move through the
- * results.
+ * Lists spend alerts configured for a project. Use `after` or `before` to navigate between pages,
+ * and `order` to choose the sort direction. The response includes alert records and pagination
+ * cursors.
  *
  * Lists project spend alerts.
  *
@@ -122,8 +122,8 @@ export async function* listProjectSpendAlerts(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -142,10 +142,10 @@ export async function* listProjectSpendAlertsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -157,9 +157,9 @@ export type CreateProjectSpendAlertParams = CreateSpendAlertBody & {
 };
 
 /**
- * Creates a spend alert for a project to notify recipients when spending reaches a threshold.
- * Provide the threshold in cents, the currency and evaluation interval, and email notification
- * settings.
+ * Creates a spend alert for a project to monitor spending against a threshold. Provide the
+ * threshold, currency, evaluation interval, and email notification settings; the supported currency
+ * is USD and the interval is monthly. The response contains the created alert and its identifier.
  *
  * Creates a project spend alert.
  *
@@ -207,17 +207,17 @@ export function createProjectSpendAlert(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendAlert),
+              checkResponse(response.data, checkProjectSpendAlert),
               "ProjectSpendAlert",
             ) as ProjectSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -230,7 +230,7 @@ export interface RetrieveProjectSpendAlertParams {
 }
 
 /**
- * Retrieves a spend alert configured for a project. Use the project and alert identifiers to inspect its threshold, currency, evaluation interval, and notification channel.
+ * Retrieves a spend alert configured for a project. Use the project and alert identifiers to select the alert whose threshold and notification settings you need.
  *
  * Retrieves a project spend alert.
  *
@@ -257,17 +257,17 @@ export function retrieveProjectSpendAlert(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendAlert),
+              checkResponse(response.data, checkProjectSpendAlert),
               "ProjectSpendAlert",
             ) as ProjectSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -280,7 +280,9 @@ export type UpdateProjectSpendAlertParams = CreateSpendAlertBody & {
 };
 
 /**
- * Updates a spend alert configured for a project. Provide the alert's threshold, currency, evaluation interval, and notification channel in the request body.
+ * Updates a spend alert configured for a project. Provide the alert's threshold, currency,
+ * evaluation interval, and notification channel in the update request. The response contains the
+ * updated alert configuration.
  *
  * Updates a project spend alert.
  *
@@ -330,17 +332,17 @@ export function updateProjectSpendAlert(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendAlert),
+              checkResponse(response.data, checkProjectSpendAlert),
               "ProjectSpendAlert",
             ) as ProjectSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -353,7 +355,7 @@ export interface DeleteProjectSpendAlertParams {
 }
 
 /**
- * Deletes a spend alert from a project. Use the project and alert identifiers to select the alert to remove, then check the deletion confirmation in the response.
+ * Deletes a spend alert from a project. Provide the project and alert identifiers to select the alert to remove. The response confirms deletion and identifies the deleted alert.
  *
  * Deletes a project spend alert.
  *
@@ -380,10 +382,12 @@ export function deleteProjectSpendAlert(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectSpendAlertDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkProjectSpendAlertDeletedResource),
+        ),
+        response.data,
       ),
   );
 }
@@ -404,7 +408,7 @@ function _listOrganizationSpendAlerts(
 ): SdkPromise<SdkResource<OrganizationSpendAlertListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -428,25 +432,24 @@ function _listOrganizationSpendAlerts(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendAlertListResource),
+              checkResponse(response.data, checkOrganizationSpendAlertListResource),
               "OrganizationSpendAlertListResource",
             ) as OrganizationSpendAlertListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists spend alerts configured for the organization. Use `limit` and `order` to control the result
- * page, and use `after` or `before` to navigate from a spend alert in a previous response. The
- * response includes cursor IDs and a `has_more` flag for pagination.
+ * Lists organization spend alerts in a cursor-paginated collection. Use `after` to fetch the next
+ * page or `before` to fetch the previous page, and use `limit` and `order` to control the results.
  *
  * Lists organization spend alerts.
  *
@@ -475,8 +478,8 @@ export async function* listOrganizationSpendAlerts(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -495,10 +498,10 @@ export async function* listOrganizationSpendAlertsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -508,9 +511,8 @@ export type CreateOrganizationSpendAlertError = ErrorResponse | PermissionErrorR
 export type CreateOrganizationSpendAlertParams = CreateSpendAlertBody;
 
 /**
- * Creates a spend alert at the organization level. Set `threshold_amount` in cents and configure
- * the monthly evaluation interval and email notification recipients. The response includes the
- * created alert and its identifier.
+ * Creates a spend alert for the organization. Supply the threshold amount, currency, evaluation
+ * interval, and email notification settings; the alert uses USD and a monthly interval.
  *
  * Creates an organization spend alert.
  *
@@ -552,17 +554,17 @@ export function createOrganizationSpendAlert(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendAlert),
+              checkResponse(response.data, checkOrganizationSpendAlert),
               "OrganizationSpendAlert",
             ) as OrganizationSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -574,7 +576,8 @@ export interface RetrieveOrganizationSpendAlertParams {
 }
 
 /**
- * Retrieves a spend alert configured at the organization level. Use `alert_id` to identify the alert whose threshold and notification settings you want to view.
+ * Retrieves a specific spend alert configured at the organization level. Supply the alert's
+ * `alert_id` to fetch its threshold, currency, evaluation interval, and notification settings.
  *
  * Retrieves an organization spend alert.
  *
@@ -596,17 +599,17 @@ export function retrieveOrganizationSpendAlert(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendAlert),
+              checkResponse(response.data, checkOrganizationSpendAlert),
               "OrganizationSpendAlert",
             ) as OrganizationSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -618,9 +621,7 @@ export type UpdateOrganizationSpendAlertParams = CreateSpendAlertBody & {
 };
 
 /**
- * Updates a spend alert configured at the organization level. Provide the threshold, currency,
- * evaluation interval, and email notification settings for the alert. The response contains the
- * updated alert configuration.
+ * Updates a spend alert configured at the organization level. Provide the alert's threshold amount, currency, evaluation interval, and notification settings in the request body.
  *
  * Updates an organization spend alert.
  *
@@ -668,17 +669,17 @@ export function updateOrganizationSpendAlert(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendAlert),
+              checkResponse(response.data, checkOrganizationSpendAlert),
               "OrganizationSpendAlert",
             ) as OrganizationSpendAlert,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -690,7 +691,7 @@ export interface DeleteOrganizationSpendAlertParams {
 }
 
 /**
- * Deletes a spend alert configured at the organization level. Use `alert_id` to identify the alert to remove; the response confirms whether it was deleted.
+ * Deletes a specific spend alert from the organization. Supply the alert's `alert_id` to identify which organization spend alert to remove.
  *
  * Deletes an organization spend alert.
  *
@@ -712,12 +713,12 @@ export function deleteOrganizationSpendAlert(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () =>
-          checkResponse(_resp.data, checkOrganizationSpendAlertDeletedResource),
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkOrganizationSpendAlertDeletedResource),
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -726,9 +727,9 @@ export class SpendAlertsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists spend alerts configured for a project, with cursor-based pagination. Use `limit` to set the
-   * page size, `order` to choose the sort direction, and `after` or `before` to move through the
-   * results.
+   * Lists spend alerts configured for a project. Use `after` or `before` to navigate between pages,
+   * and `order` to choose the sort direction. The response includes alert records and pagination
+   * cursors.
    *
    * Lists project spend alerts.
    */
@@ -745,9 +746,9 @@ export class SpendAlertsNamespace {
     return listProjectSpendAlertsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a spend alert for a project to notify recipients when spending reaches a threshold.
-   * Provide the threshold in cents, the currency and evaluation interval, and email notification
-   * settings.
+   * Creates a spend alert for a project to monitor spending against a threshold. Provide the
+   * threshold, currency, evaluation interval, and email notification settings; the supported currency
+   * is USD and the interval is monthly. The response contains the created alert and its identifier.
    *
    * Creates a project spend alert.
    */
@@ -758,7 +759,7 @@ export class SpendAlertsNamespace {
     return createProjectSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a spend alert configured for a project. Use the project and alert identifiers to inspect its threshold, currency, evaluation interval, and notification channel.
+   * Retrieves a spend alert configured for a project. Use the project and alert identifiers to select the alert whose threshold and notification settings you need.
    *
    * Retrieves a project spend alert.
    */
@@ -769,7 +770,9 @@ export class SpendAlertsNamespace {
     return retrieveProjectSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Updates a spend alert configured for a project. Provide the alert's threshold, currency, evaluation interval, and notification channel in the request body.
+   * Updates a spend alert configured for a project. Provide the alert's threshold, currency,
+   * evaluation interval, and notification channel in the update request. The response contains the
+   * updated alert configuration.
    *
    * Updates a project spend alert.
    */
@@ -780,7 +783,7 @@ export class SpendAlertsNamespace {
     return updateProjectSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Deletes a spend alert from a project. Use the project and alert identifiers to select the alert to remove, then check the deletion confirmation in the response.
+   * Deletes a spend alert from a project. Provide the project and alert identifiers to select the alert to remove. The response confirms deletion and identifies the deleted alert.
    *
    * Deletes a project spend alert.
    */
@@ -791,9 +794,8 @@ export class SpendAlertsNamespace {
     return deleteProjectSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Lists spend alerts configured for the organization. Use `limit` and `order` to control the result
-   * page, and use `after` or `before` to navigate from a spend alert in a previous response. The
-   * response includes cursor IDs and a `has_more` flag for pagination.
+   * Lists organization spend alerts in a cursor-paginated collection. Use `after` to fetch the next
+   * page or `before` to fetch the previous page, and use `limit` and `order` to control the results.
    *
    * Lists organization spend alerts.
    */
@@ -810,9 +812,8 @@ export class SpendAlertsNamespace {
     return listOrganizationSpendAlertsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a spend alert at the organization level. Set `threshold_amount` in cents and configure
-   * the monthly evaluation interval and email notification recipients. The response includes the
-   * created alert and its identifier.
+   * Creates a spend alert for the organization. Supply the threshold amount, currency, evaluation
+   * interval, and email notification settings; the alert uses USD and a monthly interval.
    *
    * Creates an organization spend alert.
    */
@@ -823,7 +824,8 @@ export class SpendAlertsNamespace {
     return createOrganizationSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a spend alert configured at the organization level. Use `alert_id` to identify the alert whose threshold and notification settings you want to view.
+   * Retrieves a specific spend alert configured at the organization level. Supply the alert's
+   * `alert_id` to fetch its threshold, currency, evaluation interval, and notification settings.
    *
    * Retrieves an organization spend alert.
    */
@@ -834,9 +836,7 @@ export class SpendAlertsNamespace {
     return retrieveOrganizationSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Updates a spend alert configured at the organization level. Provide the threshold, currency,
-   * evaluation interval, and email notification settings for the alert. The response contains the
-   * updated alert configuration.
+   * Updates a spend alert configured at the organization level. Provide the alert's threshold amount, currency, evaluation interval, and notification settings in the request body.
    *
    * Updates an organization spend alert.
    */
@@ -847,7 +847,7 @@ export class SpendAlertsNamespace {
     return updateOrganizationSpendAlert(this._config, params, requestOptions);
   }
   /**
-   * Deletes a spend alert configured at the organization level. Use `alert_id` to identify the alert to remove; the response confirms whether it was deleted.
+   * Deletes a specific spend alert from the organization. Supply the alert's `alert_id` to identify which organization spend alert to remove.
    *
    * Deletes an organization spend alert.
    */

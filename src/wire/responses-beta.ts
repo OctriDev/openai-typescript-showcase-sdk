@@ -20,6 +20,17 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "skill_reference" },
     skillId: { wire: "skill_id" },
   },
+  BetaReplaceToolUpdateParam: {
+    replace: { wire: "replace", type: "BetaConfigurationToolEntry" },
+  },
+  BetaMcpToolRefParam: {
+    ["type"]: { wire: "type", is: "mcp" },
+    serverLabel: { wire: "server_label" },
+  },
+  BetaIncrementalToolUpdateParam: {
+    add: { wire: "add", type: "BetaConfigurationToolEntry" },
+    remove: { wire: "remove", type: "BetaConfigurationToolRef" },
+  },
   BetaRankingOptions: {
     scoreThreshold: { wire: "score_threshold" },
     hybridSearch: { wire: "hybrid_search", type: "BetaHybridSearchOptions" },
@@ -31,9 +42,36 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
   BetaLogProb: {
     topLogprobs: { wire: "top_logprobs" },
   },
+  BetaClientVideoReferenceParam: {
+    ["type"]: { wire: "type", is: "input_video_reference" },
+    execution: { wire: "execution", is: "client" },
+    videoId: { wire: "video_id" },
+    promptCacheBreakpoint: { wire: "prompt_cache_breakpoint" },
+  },
+  BetaCachedUsageDetails: {
+    cachedTextTokens: { wire: "cached_text_tokens" },
+    cachedImageTokens: { wire: "cached_image_tokens" },
+  },
   BetaContextManagementParam: {
     compactThreshold: { wire: "compact_threshold" },
   },
+  BetaStorageRoutingParam: {
+    routingKey: { wire: "routing_key" },
+  },
+  BetaReplayTool: [
+    "BetaFunctionTool",
+    "BetaFileSearchTool",
+    "BetaComputerUsePreviewTool",
+    "BetaWebSearchTool",
+    "BetaMCPTool",
+    "BetaCodeInterpreterTool",
+    "BetaImageGenTool",
+    "BetaFunctionShellToolParam",
+    "BetaCustomToolParam",
+    "BetaNamespaceToolParam",
+    "BetaWebSearchPreviewTool",
+    "BetaApplyPatchToolParam",
+  ],
   BetaAnnotation: [
     "BetaFileCitationBody",
     "BetaUrlCitationBody",
@@ -41,6 +79,19 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     "BetaFilePath",
   ],
   BetaToolsArray: "BetaTool",
+  BetaToolsArrayRequest: "BetaToolRequest",
+  BetaBackgroundOptionsParam: {
+    completionWindow: { wire: "completion_window" },
+    continuationId: { wire: "continuation_id" },
+  },
+  BetaCacheWriteTokensDetails: {
+    ttl30mTokens: { wire: "ttl_30m_tokens" },
+    ttl12hTokens: { wire: "ttl_12h_tokens" },
+  },
+  Beta_RawAudioFormatParam: {
+    ["type"]: { wire: "type", is: "audio/pcm" },
+    sampleRate: { wire: "sample_rate" },
+  },
   BetaMisalignmentErrorDetailsResource: {
     reviewTarget: { wire: "review_target" },
     errorType: { wire: "error_type" },
@@ -66,6 +117,24 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
   BetaError: {
     misalignment: { wire: "misalignment", type: "BetaMisalignmentErrorDetailsResource" },
   },
+  BetaHostedVideoReferenceParam: {
+    ["type"]: { wire: "type", is: "input_video_reference" },
+    execution: { wire: "execution", is: "server" },
+    fileId: { wire: "file_id" },
+    promptCacheBreakpoint: { wire: "prompt_cache_breakpoint" },
+  },
+  BetaResolvedImageOptions: {
+    contextCompression: { wire: "context_compression" },
+  },
+  BetaResolvedReasoning: {
+    generateSummary: { wire: "generate_summary" },
+  },
+  BetaSvgUsage: {
+    inputTokens: { wire: "input_tokens" },
+    outputTokens: { wire: "output_tokens" },
+    totalTokens: { wire: "total_tokens" },
+    reasoningTokens: { wire: "reasoning_tokens" },
+  },
   BetaInlineSkillParam: {
     ["type"]: { wire: "type", is: "inline" },
     source: { wire: "source", type: "BetaInlineSkillSourceParam" },
@@ -88,13 +157,14 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "encrypted_content" },
     encryptedContent: { wire: "encrypted_content" },
   },
-  BetaReasoningItem: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "reasoning" },
-    encryptedContent: { wire: "encrypted_content" },
+  BetaCurrentTimeReminderItemParam: {
+    ["type"]: { wire: "type", is: "current_time_reminder" },
+    currentTime: { wire: "current_time" },
   },
-  BetaReasoning: {
-    generateSummary: { wire: "generate_summary" },
+  BetaCurrentTimeReminder: {
+    agent: { wire: "agent", type: "BetaAgentTag" },
+    ["type"]: { wire: "type", is: "current_time_reminder" },
+    currentTime: { wire: "current_time" },
   },
   BetaMCPListTools: {
     agent: { wire: "agent", type: "BetaAgentTag" },
@@ -105,6 +175,16 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
   BetaMCPListToolsTool: {
     inputSchema: { wire: "input_schema" },
   },
+  BetaReturnedInputAudioFormat: {
+    sampleRate: { wire: "sample_rate" },
+  },
+  BetaReturnedInputContent: [
+    "BetaInputTextContent",
+    "BetaInputImageContent",
+    "BetaInputFileContent",
+    "BetaInputAudioContent",
+    "BetaInputVideoReference",
+  ],
   BetaUrlCitationBody: {
     ["type"]: { wire: "type", is: "url_citation" },
     startIndex: { wire: "start_index" },
@@ -119,12 +199,12 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     agent: { wire: "agent", type: "Beta_AgentTagParam" },
     ["type"]: { wire: "type", is: "additional_tools" },
     role: { wire: "role", is: "developer" },
-    tools: { wire: "tools", type: "BetaTool" },
+    tools: { wire: "tools", type: "BetaReplayTool" },
   },
   BetaAdditionalTools: {
     agent: { wire: "agent", type: "BetaAgentTag" },
     ["type"]: { wire: "type", is: "additional_tools" },
-    tools: { wire: "tools", type: "BetaTool" },
+    tools: { wire: "tools", type: "BetaReplayTool" },
   },
   BetaCodeInterpreterTool: {
     ["type"]: { wire: "type", is: "code_interpreter" },
@@ -160,6 +240,18 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     variables: { wire: "variables", type: "BetaResponsePromptVariables" },
   },
   BetaPromptCacheDiagnostics: "BetaPromptCacheMissDiagnosticsBody",
+  BetaReasoningItem: {
+    agent: { wire: "agent", type: "BetaAgentTag" },
+    ["type"]: { wire: "type", is: "reasoning" },
+    encryptedContent: { wire: "encrypted_content" },
+  },
+  BetaReasoning: {
+    generateSummary: { wire: "generate_summary" },
+  },
+  BetaReasoningDeadline: {
+    agent: { wire: "agent", type: "BetaAgentTag" },
+    ["type"]: { wire: "type", is: "reasoning_deadline" },
+  },
   BetaMessage: {
     agent: { wire: "agent", type: "BetaAgentTag" },
     ["type"]: { wire: "type", is: "message" },
@@ -173,20 +265,6 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     "BetaInputFileContent",
     "BetaEncryptedContent",
   ],
-  BetaLocalShellToolCall: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "local_shell_call" },
-    callId: { wire: "call_id" },
-    action: { wire: "action", type: "BetaLocalShellExecAction" },
-  },
-  BetaLocalShellToolCallOutput: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "local_shell_call_output" },
-  },
-  BetaLocalShellExecAction: {
-    timeoutMs: { wire: "timeout_ms" },
-    workingDirectory: { wire: "working_directory" },
-  },
   BetaCompactionSummaryItemParam: {
     agent: { wire: "agent", type: "Beta_AgentTagParam" },
     ["type"]: { wire: "type", is: "compaction" },
@@ -217,47 +295,60 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "mcp_approval_response" },
     approvalRequestId: { wire: "approval_request_id" },
   },
-  BetaWebSearchToolCall: {
+  BetaConfigurationToolUpdate: ["BetaReplaceToolUpdateParam", "BetaIncrementalToolUpdateParam"],
+  BetaConfigurationToolRef: "BetaMcpToolRefParam",
+  BetaConfigurationToolEntry: ["BetaToolDefinitionEntryParam", "BetaToolReferenceEntryParam"],
+  BetaConfigurationToolDefinition: [
+    "BetaFunctionToolParam",
+    "BetaFileSearchTool",
+    "BetaComputerUsePreviewTool",
+    "BetaWebSearchTool",
+    "BetaMCPTool",
+    "BetaCodeInterpreterTool",
+    "BetaImageGenTool",
+    "BetaFunctionShellToolParam",
+    "BetaCustomToolParam",
+    "BetaNamespaceToolParam",
+    "BetaWebSearchPreviewTool",
+    "BetaApplyPatchToolParam",
+  ],
+  BetaClockCallItemParam: {
+    ["type"]: { wire: "type", is: "clock_call" },
+    callId: { wire: "call_id" },
+  },
+  BetaClockCallOutputItemParam: {
+    ["type"]: { wire: "type", is: "clock_call_output" },
+    callId: { wire: "call_id" },
+  },
+  BetaClockCall: {
     agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "web_search_call" },
+    ["type"]: { wire: "type", is: "clock_call" },
+    callId: { wire: "call_id" },
   },
-  BetaWebSearchTool: {
-    externalWebAccess: { wire: "external_web_access" },
-    filters: { wire: "filters", fields: { allowedDomains: { wire: "allowed_domains" } } },
-    userLocation: { wire: "user_location" },
-    searchContextSize: { wire: "search_context_size" },
-  },
-  BetaWebSearchPreviewTool: {
-    userLocation: { wire: "user_location" },
-    searchContextSize: { wire: "search_context_size" },
-    searchContentTypes: { wire: "search_content_types" },
-  },
-  BetaImageGenTool: {
-    ["type"]: { wire: "type", is: "image_generation" },
-    outputFormat: { wire: "output_format" },
-    outputCompression: { wire: "output_compression" },
-    inputFidelity: { wire: "input_fidelity" },
-    inputImageMask: {
-      wire: "input_image_mask",
-      fields: { imageUrl: { wire: "image_url" }, fileId: { wire: "file_id" } },
-    },
-    partialImages: { wire: "partial_images" },
-  },
-  BetaImageGenToolCall: {
+  BetaClockCallOutput: {
     agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "image_generation_call" },
-    error: { wire: "error", type: "BetaImageGenToolCallError" },
-    outputFormat: { wire: "output_format" },
-    revisedPrompt: { wire: "revised_prompt" },
+    ["type"]: { wire: "type", is: "clock_call_output" },
+    callId: { wire: "call_id" },
   },
-  BetaImageGenToolCallError: {
-    moderationDetails: {
-      wire: "moderation_details",
-      type: "BetaImageGenToolCallModerationDetails",
-    },
+  BetaCompactResource: {
+    image: { wire: "image", type: "BetaResolvedImageOptions" },
+    safetyIdentifier: { wire: "safety_identifier" },
+    output: { wire: "output", type: "BetaItemField" },
+    createdAt: { wire: "created_at" },
+    serviceTier: { wire: "service_tier" },
+    usage: { wire: "usage", type: "BetaResponseUsage" },
   },
-  BetaImageGenToolCallModerationDetails: {
-    moderationStage: { wire: "moderation_stage" },
+  BetaCompactResponseMethodPublicBodyRequest: {
+    input: { wire: "input", type: "BetaInputParamRequest" },
+    previousResponseId: { wire: "previous_response_id" },
+    safetyIdentifier: { wire: "safety_identifier" },
+    tools: { wire: "tools", type: "BetaTool" },
+    reasoning: { wire: "reasoning", type: "BetaReasoning" },
+    image: { wire: "image", type: "BetaImageOptionsParam" },
+    promptCacheKey: { wire: "prompt_cache_key" },
+    promptCacheRetention: { wire: "prompt_cache_retention" },
+    promptCacheOptions: { wire: "prompt_cache_options" },
+    serviceTier: { wire: "service_tier" },
   },
   BetaFileCitationBody: {
     ["type"]: { wire: "type", is: "file_citation" },
@@ -427,39 +518,6 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
     caller: { wire: "caller", type: "BetaToolCallCaller" },
     createdBy: { wire: "created_by" },
   },
-  BetaCreateResponse: {
-    topLogprobs: { wire: "top_logprobs" },
-    topP: { wire: "top_p" },
-    safetyIdentifier: { wire: "safety_identifier" },
-    promptCacheKey: { wire: "prompt_cache_key" },
-    promptCacheRetention: { wire: "prompt_cache_retention" },
-    promptCacheOptions: {
-      wire: "prompt_cache_options",
-      type: "BetaResponsePromptCacheOptionsParam",
-    },
-    previousResponseId: { wire: "previous_response_id" },
-    maxToolCalls: { wire: "max_tool_calls" },
-    tools: { wire: "tools", type: "BetaTool" },
-    toolChoice: { wire: "tool_choice", type: "BetaToolChoiceParam" },
-    prompt: { wire: "prompt", type: "BetaPrompt" },
-    accessPrograms: { wire: "access_programs" },
-    serviceTier: { wire: "service_tier" },
-    reasoning: { wire: "reasoning", type: "BetaReasoning" },
-    input: { wire: "input", type: "BetaInputParam" },
-    parallelToolCalls: { wire: "parallel_tool_calls" },
-    streamOptions: { wire: "stream_options", type: "BetaResponseStreamOptions" },
-    contextManagement: { wire: "context_management", type: "BetaContextManagementParam" },
-    maxOutputTokens: { wire: "max_output_tokens" },
-    multiAgent: { wire: "multi_agent", type: "BetaMultiAgentParam" },
-  },
-  BetaCreateModelResponseProperties: {
-    topLogprobs: { wire: "top_logprobs" },
-    topP: { wire: "top_p" },
-    safetyIdentifier: { wire: "safety_identifier" },
-    promptCacheKey: { wire: "prompt_cache_key" },
-    promptCacheRetention: { wire: "prompt_cache_retention" },
-    promptCacheOptions: { wire: "prompt_cache_options" },
-  },
   BetaContainerFileCitationBody: {
     ["type"]: { wire: "type", is: "container_file_citation" },
     containerId: { wire: "container_id" },
@@ -496,89 +554,4 @@ export const wireResponsesBeta: Record<string, WireSchema | WireType> = {
   },
   BetaContainerAutoParamNetworkPolicy: "BetaContainerNetworkPolicyAllowlistParam",
   BetaContainerAutoParamSkillsItem: ["BetaSkillReferenceParam", "BetaInlineSkillParam"],
-  BetaCustomToolParam: {
-    ["type"]: { wire: "type", is: "custom" },
-    deferLoading: { wire: "defer_loading" },
-    allowedCallers: { wire: "allowed_callers" },
-  },
-  BetaCustomToolCallOutput: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "custom_tool_call_output" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "BetaToolCallCallerParam" },
-    output: {
-      wire: "output",
-      type: ["BetaInputTextContent", "BetaInputImageContent", "BetaInputFileContent"],
-    },
-  },
-  BetaCustomToolCall: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "custom_tool_call" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "BetaToolCallCaller" },
-  },
-  BetaCustomToolCallResource: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "custom_tool_call" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "BetaToolCallCaller" },
-    createdBy: { wire: "created_by" },
-  },
-  BetaCustomToolCallOutputResource: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "custom_tool_call_output" },
-    callId: { wire: "call_id" },
-    caller: { wire: "caller", type: "BetaToolCallCallerParam" },
-    output: {
-      wire: "output",
-      type: ["BetaInputTextContent", "BetaInputImageContent", "BetaInputFileContent"],
-    },
-    createdBy: { wire: "created_by" },
-  },
-  BetaComputerToolCall: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "computer_call" },
-    callId: { wire: "call_id" },
-    action: { wire: "action", type: "BetaComputerAction" },
-    actions: { wire: "actions", type: "BetaComputerAction" },
-    pendingSafetyChecks: { wire: "pending_safety_checks" },
-  },
-  BetaComputerCallOutputItemParam: {
-    agent: { wire: "agent", type: "Beta_AgentTagParam" },
-    callId: { wire: "call_id" },
-    ["type"]: { wire: "type", is: "computer_call_output" },
-    output: { wire: "output", type: "BetaComputerScreenshotImage" },
-    acknowledgedSafetyChecks: { wire: "acknowledged_safety_checks" },
-  },
-  BetaComputerUsePreviewTool: {
-    ["type"]: { wire: "type", is: "computer_use_preview" },
-    displayWidth: { wire: "display_width" },
-    displayHeight: { wire: "display_height" },
-  },
-  BetaComputerScreenshotImage: {
-    imageUrl: { wire: "image_url" },
-    fileId: { wire: "file_id" },
-  },
-  BetaComputerToolCallOutputResource: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    ["type"]: { wire: "type", is: "computer_call_output" },
-    callId: { wire: "call_id" },
-    acknowledgedSafetyChecks: { wire: "acknowledged_safety_checks" },
-    output: { wire: "output", type: "BetaComputerScreenshotImage" },
-    createdBy: { wire: "created_by" },
-  },
-  BetaComputerScreenshotContent: {
-    ["type"]: { wire: "type", is: "computer_screenshot" },
-    imageUrl: { wire: "image_url" },
-    fileId: { wire: "file_id" },
-    promptCacheBreakpoint: { wire: "prompt_cache_breakpoint" },
-  },
-  BetaComputerToolCallOutput: {
-    agent: { wire: "agent", type: "BetaAgentTag" },
-    callId: { wire: "call_id" },
-    acknowledgedSafetyChecks: { wire: "acknowledged_safety_checks" },
-    output: { wire: "output", type: "BetaComputerScreenshotImage" },
-  },
-  BetaComputerActionList: "BetaComputerAction",
-  BetaComputerAction: "BetaScrollParam",
 };

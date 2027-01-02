@@ -155,7 +155,7 @@ export interface ResponseSteerFailedEvent {
     /**
      * The error type. Always `invalid_request_error`.
      */
-    type: "invalid_request_error" | (string & {});
+    type: "invalid_request_error";
     /**
      * A machine-readable steering error code. Clients should handle unknown
      * values because additional codes may be introduced. Known values include:
@@ -273,81 +273,33 @@ export interface UnknownResponseSteerRequiredInput {
 
 export type ResponseSteerRequiredInput =
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "function_call_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
-      /**
-       * Required `string` value serialized in the `name` wire field.
-       */
       name: string;
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "custom_tool_call_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "computer_call_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "shell_call_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "apply_patch_call_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "tool_search_output";
-      /**
-       * Required `string` value serialized in the `call_id` wire field.
-       */
       callId: string;
-      /**
-       * Required enumerated value serialized in the `execution` wire field.
-       */
-      execution: "client" | (string & {});
+      execution: "client";
     }
   | {
-      /**
-       * Required enumerated value serialized in the `type` wire field.
-       */
       type: "mcp_approval_response";
-      /**
-       * Required `string` value serialized in the `approval_request_id` wire field.
-       */
       approvalRequestId: string;
     }
   | UnknownResponseSteerRequiredInput;

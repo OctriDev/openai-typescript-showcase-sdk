@@ -36,21 +36,15 @@ export interface LiveAllowedServerEventParam {
   responseEvent?: string;
 }
 
-/**
- * Typed representation of the `LiveAllowedToolsChoiceParam` API schema.
- */
 export interface LiveAllowedToolsChoiceParam {
   /**
    * The tool choice type. Always `allowed_tools`.
    */
-  type: "allowed_tools" | (string & {});
+  type: "allowed_tools";
   /**
    * The tools that the delegated Responses model may call.
    */
   tools: LiveAllowedToolsChoiceParamToolsItem[];
-  /**
-   * Optional API value serialized in the `mode` wire field.
-   */
   mode?: LiveToolChoiceValueEnum | null;
   [key: string]: any;
 }

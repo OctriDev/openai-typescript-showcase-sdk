@@ -2,5 +2,5 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./realtime-realtime-beta-server-shared";
-export * from "./realtime-realtime-beta-server-event-response-audio-done";
-export * from "./realtime-realtime-beta-server-event-response-text-done";
+export * from "./realtime-realtime-beta-server-event-response-audio-transcript-delta";
+export * from "./realtime-realtime-beta-server-event-session-updated";

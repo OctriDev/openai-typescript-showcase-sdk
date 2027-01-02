@@ -26,10 +26,10 @@ export interface WebhookResponseCancelled {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `response.cancelled`.
    */
-  type: "response.cancelled" | (string & {});
+  type: "response.cancelled";
   [key: string]: any;
 }

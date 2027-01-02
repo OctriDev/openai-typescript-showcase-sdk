@@ -7,13 +7,7 @@ import type { BetaOutputItem } from "./responses-beta-output";
 
 import type { BetaAnnotation } from "./responses-beta-shared";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -55,7 +49,6 @@ export interface BetaResponseOutputItemAddedEvent {
 export const checkBetaResponseOutputItemAddedEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.output_item.added"]);
   checkField(value, path, "item", checkBetaOutputItem);
 };
 
@@ -90,7 +83,6 @@ export interface BetaResponseOutputItemDoneEvent {
 export const checkBetaResponseOutputItemDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "output_index", "item", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.output_item.done"]);
   checkField(value, path, "item", checkBetaOutputItem);
 };
 
@@ -145,6 +137,5 @@ export const checkBetaResponseOutputTextAnnotationAddedEvent: ResponseCheck = (v
   ]);
   nullWhenMissing(value, ["annotation"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.output_text.annotation.added"]);
   checkField(value, path, "annotation", checkBetaAnnotation);
 };

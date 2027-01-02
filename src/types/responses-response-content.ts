@@ -3,7 +3,7 @@
 
 import type { OutputContent } from "./responses-output";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkOutputContent } from "./responses-output";
 
@@ -48,7 +48,6 @@ export const checkResponseContentPartAddedEvent: ResponseCheck = (value, path) =
     "part",
     "sequence_number",
   ]);
-  checkEnum(value, path, "type", ["response.content_part.added"]);
   checkField(value, path, "part", checkOutputContent);
 };
 
@@ -93,6 +92,5 @@ export const checkResponseContentPartDoneEvent: ResponseCheck = (value, path) =>
     "part",
     "sequence_number",
   ]);
-  checkEnum(value, path, "type", ["response.content_part.done"]);
   checkField(value, path, "part", checkOutputContent);
 };

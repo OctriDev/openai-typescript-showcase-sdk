@@ -57,25 +57,25 @@ function _listInvites(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkInviteListResponse),
+              checkResponse(response.data, checkInviteListResponse),
               "InviteListResponse",
             ) as InviteListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists organization invites and their status, role, and project access details. Use `limit` to
- * control the number of results and `after` to continue from an invite ID. The response includes
- * `has_more` and cursor IDs to help you paginate.
+ * Lists invites in the organization. Use `after` to continue from an invite cursor and `limit` to
+ * control the number of invites returned per request; archived invite status is represented in the
+ * results.
  *
  * Returns a list of invites in the organization.
  *
@@ -99,8 +99,8 @@ export async function* listInvites(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -115,10 +115,10 @@ export async function* listInvitesPages(
     const _page = await _listInvites(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -128,7 +128,12 @@ export type CreateInvitesError = ErrorResponse | PermissionErrorResponse;
 export type CreateInvitesParams = InviteRequest;
 
 /**
- * Create an invite for a user to the organization. The invite must be accepted by the user before they have access to the organization.
+ * Create an invite for a user to the organization. The invite must be accepted by the user before
+ * they have access to the organization. Admin API keys currently cannot create invites with
+ * `role=owner`, even if the key has all permissions and was created by an organization owner. To
+ * invite an organization owner, use the [Members
+ * page](https://platform.openai.com/settings/organization/team) while signed in as an organization
+ * owner.
  *
  * @param email - Send an email to this address
  * @param role - `owner` or `reader`
@@ -164,13 +169,13 @@ export function createInvites(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkInvite), "Invite") as Invite,
+          response,
+          () => fromWire(checkResponse(response.data, checkInvite), "Invite") as Invite,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -182,7 +187,7 @@ export interface RetrieveInviteParams {
 }
 
 /**
- * Retrieves an organization invite by its identifier. Use `invite_id` to select the invite whose email address, role, status, and project access you need to inspect.
+ * Retrieves an invite from the organization. Use `invite_id` to identify the invite whose recipient, status, role, and project access details you need.
  *
  * Retrieves an invite.
  *
@@ -210,13 +215,13 @@ export function retrieveInvite(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkInvite), "Invite") as Invite,
+          response,
+          () => fromWire(checkResponse(response.data, checkInvite), "Invite") as Invite,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -253,10 +258,10 @@ export function deleteInvite(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkInviteDeleteResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkInviteDeleteResponse)),
+        response.data,
       ),
   );
 }
@@ -265,9 +270,9 @@ export class InvitesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists organization invites and their status, role, and project access details. Use `limit` to
-   * control the number of results and `after` to continue from an invite ID. The response includes
-   * `has_more` and cursor IDs to help you paginate.
+   * Lists invites in the organization. Use `after` to continue from an invite cursor and `limit` to
+   * control the number of invites returned per request; archived invite status is represented in the
+   * results.
    *
    * Returns a list of invites in the organization.
    */
@@ -284,7 +289,12 @@ export class InvitesNamespace {
     return listInvitesPages(this._config, params, requestOptions);
   }
   /**
-   * Create an invite for a user to the organization. The invite must be accepted by the user before they have access to the organization.
+   * Create an invite for a user to the organization. The invite must be accepted by the user before
+   * they have access to the organization. Admin API keys currently cannot create invites with
+   * `role=owner`, even if the key has all permissions and was created by an organization owner. To
+   * invite an organization owner, use the [Members
+   * page](https://platform.openai.com/settings/organization/team) while signed in as an organization
+   * owner.
    */
   create(
     params: CreateInvitesParams,
@@ -293,7 +303,7 @@ export class InvitesNamespace {
     return createInvites(this._config, params, requestOptions);
   }
   /**
-   * Retrieves an organization invite by its identifier. Use `invite_id` to select the invite whose email address, role, status, and project access you need to inspect.
+   * Retrieves an invite from the organization. Use `invite_id` to identify the invite whose recipient, status, role, and project access details you need.
    *
    * Retrieves an invite.
    */

@@ -5,13 +5,11 @@ import type { LiveErrorEvent, LiveInfoEvent } from "./live-live";
 
 import type { LiveCommentaryAppended } from "./live-live-commentary";
 
-import type {
-  LiveDecisionEvent,
-  LiveDecisionItemCreated,
-  LiveDecisionItemDeleted,
-} from "./live-live-decision";
+import type { LiveDecisionEvent } from "./live-live-decision";
 
-import type { LiveDelegationCreated } from "./live-live-delegation";
+import type { LiveDecisionItemCreated, LiveDecisionItemDeleted } from "./live-live-decision-item";
+
+import type { LiveDelegationCreated, LiveDelegationVideoDelta } from "./live-live-delegation";
 
 import type {
   LiveInputAudioAppend,
@@ -33,17 +31,20 @@ import type { LiveResponseEvent } from "./live-live-response";
 
 import type {
   LiveSessionClosed,
+  LiveSessionPaused,
+  LiveSessionResumed,
   LiveSessionStarted,
   LiveSessionUpdated,
-  LiveSessionUsageUpdated,
 } from "./live-live-session-shared";
+
+import type { LiveSessionUsageUpdated } from "./live-live-session-usage-updated";
 
 import type { LiveThinkingAppended } from "./live-live-thinking";
 
 import type {
   LiveTransportAnswered,
   LiveTransportDTMFReceived,
-  LiveTransportDTMFSend,
+  LiveTransportDTMFSent,
   LiveTransportFailed,
   LiveTransportRinging,
 } from "./live-live-transport";
@@ -61,6 +62,8 @@ export interface UnknownLiveServerEvent2 {
 export type LiveServerEvent2 =
   | LiveSessionStarted
   | LiveSessionUpdated
+  | LiveSessionResumed
+  | LiveSessionPaused
   | LiveInputAudioMuted
   | LiveInputAudioUnmuted
   | LiveOutputAudioFixturePlaying
@@ -73,6 +76,7 @@ export type LiveServerEvent2 =
   | LiveInputTranscriptDelta
   | LiveOutputTranscriptDelta
   | LiveDelegationCreated
+  | LiveDelegationVideoDelta
   | LiveDecisionEvent
   | LiveDecisionItemCreated
   | LiveDecisionItemDeleted
@@ -82,7 +86,7 @@ export type LiveServerEvent2 =
   | LiveErrorEvent
   | LiveInfoEvent
   | LiveTransportDTMFReceived
-  | LiveTransportDTMFSend
+  | LiveTransportDTMFSent
   | LiveTransportRinging
   | LiveTransportAnswered
   | LiveTransportFailed

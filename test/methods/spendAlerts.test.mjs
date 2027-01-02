@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -30,6 +31,10 @@ import {
   updateOrganizationSpendAlert,
   deleteOrganizationSpendAlert,
 } from "../../dist/methods/spendAlerts.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor(["notification_channel", "subject_prefix", "threshold_amount"]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -65,7 +70,10 @@ const CALL = {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
-        notificationChannel: bag.__body?.["notification_channel"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendAlertNotificationChannel",
+        ),
         projectId: bag["project_id"],
       }),
   },
@@ -87,7 +95,10 @@ const CALL = {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
-        notificationChannel: bag.__body?.["notification_channel"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendAlertNotificationChannel",
+        ),
         projectId: bag["project_id"],
         alertId: bag["alert_id"],
       }),
@@ -122,7 +133,10 @@ const CALL = {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
-        notificationChannel: bag.__body?.["notification_channel"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendAlertNotificationChannel",
+        ),
       }),
   },
   retrieveOrganizationSpendAlert: {
@@ -142,7 +156,10 @@ const CALL = {
         thresholdAmount: bag.__body?.["threshold_amount"],
         currency: bag.__body?.["currency"],
         interval: bag.__body?.["interval"],
-        notificationChannel: bag.__body?.["notification_channel"],
+        notificationChannel: inSdkNames(
+          bag.__body?.["notification_channel"],
+          "SpendAlertNotificationChannel",
+        ),
         alertId: bag["alert_id"],
       }),
   },
@@ -156,7 +173,9 @@ const CALL = {
 
 test("spendAlerts methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -262,7 +281,7 @@ test("spendAlerts methods reach the mock server and decode its responses", async
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -273,7 +292,7 @@ test("spendAlerts methods reach the mock server and decode its responses", async
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

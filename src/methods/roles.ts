@@ -41,7 +41,7 @@ function _listRoles(
 ): SdkPromise<SdkResource<PublicRoleListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -65,25 +65,25 @@ function _listRoles(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkPublicRoleListResource),
+              checkResponse(response.data, checkPublicRoleListResource),
               "PublicRoleListResource",
             ) as PublicRoleListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists roles configured for the organization. Use `limit` to control the number of roles returned
- * and `order` to choose the sort direction. Continue through the results with the `after` cursor
- * from the previous response's `next` field.
+ * Lists roles configured for the organization. Use `limit` to set the page size, `after` to
+ * continue from the previous response's `next` cursor, and `order` to choose the sort direction.
+ * The response includes a `next` cursor when another page is available.
  *
  * Lists the roles configured for the organization.
  *
@@ -105,8 +105,8 @@ export async function* listRoles(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -121,10 +121,10 @@ export async function* listRolesPages(
     const _page = await _listRoles(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -134,9 +134,8 @@ export type CreateRoleError = ErrorResponse | PermissionErrorResponse;
 export type CreateRoleParams = PublicCreateOrganizationRoleBody;
 
 /**
- * Creates a custom role for the organization. Provide `role_name` and `permissions`; you can also
- * include an optional `description`. The response includes the new role's identifier, permissions,
- * and resource type.
+ * Creates a custom role for the organization. Supply a unique `role_name` and a `permissions` array
+ * containing the permissions to grant. You can also include an optional description for the role.
  *
  * Creates a custom role for the organization.
  *
@@ -171,10 +170,13 @@ export function createRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -186,7 +188,9 @@ export interface RetrieveRoleParams {
 }
 
 /**
- * Retrieves a role configured for the organization. Use `role_id` to identify the role and review its name, permissions, and resource type.
+ * Retrieves a role configured for the organization or project. Supply `role_id` to identify the
+ * role. The response includes the role's name, description, permissions, resource type, and whether
+ * it is predefined.
  *
  * Retrieves an organization role.
  *
@@ -212,10 +216,13 @@ export function retrieveRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -227,9 +234,9 @@ export type UpdateRoleParams = PublicUpdateOrganizationRoleBody & {
 };
 
 /**
- * Updates an existing organization role. Use `role_id` to identify the role and provide any of
- * `permissions`, `description`, or `role_name` to change those values. The response contains the
- * updated role details.
+ * Updates an existing organization role. Supply `role_id` to identify the role and include any role
+ * fields you want to change in the request body. The body can update the role name, description, or
+ * permissions.
  *
  * Updates an existing organization role.
  *
@@ -265,10 +272,13 @@ export function updateRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -280,7 +290,7 @@ export interface DeleteRoleParams {
 }
 
 /**
- * Deletes a custom role from the organization. Use `role_id` to identify the role to remove. The response confirms whether the role was deleted and includes its identifier.
+ * Deletes a custom role from the organization. Supply `role_id` to identify the role to remove. The response confirms whether the role was deleted and includes its identifier.
  *
  * Deletes a custom role from the organization.
  *
@@ -307,10 +317,10 @@ export function deleteRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkRoleDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkRoleDeletedResource)),
+        response.data,
       ),
   );
 }
@@ -331,7 +341,7 @@ function _listRolesProjectRoles(
 ): SdkPromise<SdkResource<PublicRoleListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 1000 });
       }
 
@@ -355,23 +365,25 @@ function _listRolesProjectRoles(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkPublicRoleListResource),
+              checkResponse(response.data, checkPublicRoleListResource),
               "PublicRoleListResource",
             ) as PublicRoleListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the roles configured for a project in a paginated response. Use `limit` to set the page size, `after` to continue from a cursor, and `order` to choose the sort direction.
+ * Lists the roles configured for a project. Use `limit` to control the number of roles in the
+ * response, `after` to continue from a previous page, and `order` to choose the sort direction. The
+ * response provides a cursor and a `has_more` value for pagination.
  *
  * Lists the roles configured for a project.
  *
@@ -398,8 +410,8 @@ export async function* listRolesProjectRoles(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -418,10 +430,10 @@ export async function* listRolesProjectRolesPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -433,7 +445,9 @@ export type CreateRolesProjectRoleParams = PublicCreateOrganizationRoleBody & {
 };
 
 /**
- * Creates a custom role for a project with a unique name and a set of permissions. Supply `role_name` and `permissions`; you can also provide a description for the role.
+ * Creates a custom role for a project. Provide a unique `role_name` and the `permissions` to grant;
+ * you can also include a `description` for the role. The response returns the created role and its
+ * project resource type.
  *
  * Creates a custom role for a project.
  *
@@ -469,10 +483,13 @@ export function createRolesProjectRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -485,7 +502,7 @@ export interface RetrieveRolesProjectRoleParams {
 }
 
 /**
- * Retrieves a project role by its identifier. Use `project_id` and `role_id` to identify the project and role whose details you need.
+ * Retrieves a project role and its permissions. Use `project_id` and `role_id` to identify the project role you want to inspect.
  *
  * Retrieves a project role.
  *
@@ -512,10 +529,13 @@ export function retrieveRolesProjectRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -528,8 +548,7 @@ export type UpdateRolesProjectRoleParams = PublicUpdateOrganizationRoleBody & {
 };
 
 /**
- * Updates an existing project role's name, permissions, or description. Provide the fields you want
- * to change; each body field can be omitted or set to null when it does not need an update.
+ * Updates an existing project role. Send any changes through `role_name`, `description`, or `permissions`; fields you omit are not specified for update.
  *
  * Updates an existing project role.
  *
@@ -573,10 +592,13 @@ export function updateRolesProjectRole(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => fromWire(checkResponse(_resp.data, checkRole), "Role") as Role),
-        _resp.data,
+        sdkDecode(
+          response,
+          () => fromWire(checkResponse(response.data, checkRole), "Role") as Role,
+        ),
+        response.data,
       ),
   );
 }
@@ -589,7 +611,9 @@ export interface DeleteRolesProjectRoleParams {
 }
 
 /**
- * Deletes a custom role from a project. Use `project_id` and `role_id` to identify the project role to remove. A 200 response confirms deletion and identifies the deleted role.
+ * Deletes a custom role from a project. Use `project_id` and `role_id` to identify the project and
+ * role to remove. The response confirms whether the role was deleted and identifies the removed
+ * role.
  *
  * Deletes a custom role from a project.
  *
@@ -617,10 +641,10 @@ export function deleteRolesProjectRole(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkRoleDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkRoleDeletedResource)),
+        response.data,
       ),
   );
 }
@@ -629,9 +653,9 @@ export class RolesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists roles configured for the organization. Use `limit` to control the number of roles returned
-   * and `order` to choose the sort direction. Continue through the results with the `after` cursor
-   * from the previous response's `next` field.
+   * Lists roles configured for the organization. Use `limit` to set the page size, `after` to
+   * continue from the previous response's `next` cursor, and `order` to choose the sort direction.
+   * The response includes a `next` cursor when another page is available.
    *
    * Lists the roles configured for the organization.
    */
@@ -648,9 +672,8 @@ export class RolesNamespace {
     return listRolesPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a custom role for the organization. Provide `role_name` and `permissions`; you can also
-   * include an optional `description`. The response includes the new role's identifier, permissions,
-   * and resource type.
+   * Creates a custom role for the organization. Supply a unique `role_name` and a `permissions` array
+   * containing the permissions to grant. You can also include an optional description for the role.
    *
    * Creates a custom role for the organization.
    */
@@ -658,7 +681,9 @@ export class RolesNamespace {
     return createRole(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a role configured for the organization. Use `role_id` to identify the role and review its name, permissions, and resource type.
+   * Retrieves a role configured for the organization or project. Supply `role_id` to identify the
+   * role. The response includes the role's name, description, permissions, resource type, and whether
+   * it is predefined.
    *
    * Retrieves an organization role.
    */
@@ -669,9 +694,9 @@ export class RolesNamespace {
     return retrieveRole(this._config, params, requestOptions);
   }
   /**
-   * Updates an existing organization role. Use `role_id` to identify the role and provide any of
-   * `permissions`, `description`, or `role_name` to change those values. The response contains the
-   * updated role details.
+   * Updates an existing organization role. Supply `role_id` to identify the role and include any role
+   * fields you want to change in the request body. The body can update the role name, description, or
+   * permissions.
    *
    * Updates an existing organization role.
    */
@@ -679,7 +704,7 @@ export class RolesNamespace {
     return updateRole(this._config, params, requestOptions);
   }
   /**
-   * Deletes a custom role from the organization. Use `role_id` to identify the role to remove. The response confirms whether the role was deleted and includes its identifier.
+   * Deletes a custom role from the organization. Supply `role_id` to identify the role to remove. The response confirms whether the role was deleted and includes its identifier.
    *
    * Deletes a custom role from the organization.
    */
@@ -687,7 +712,9 @@ export class RolesNamespace {
     return deleteRole(this._config, params, requestOptions);
   }
   /**
-   * Lists the roles configured for a project in a paginated response. Use `limit` to set the page size, `after` to continue from a cursor, and `order` to choose the sort direction.
+   * Lists the roles configured for a project. Use `limit` to control the number of roles in the
+   * response, `after` to continue from a previous page, and `order` to choose the sort direction. The
+   * response provides a cursor and a `has_more` value for pagination.
    *
    * Lists the roles configured for a project.
    */
@@ -704,7 +731,9 @@ export class RolesNamespace {
     return listRolesProjectRolesPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a custom role for a project with a unique name and a set of permissions. Supply `role_name` and `permissions`; you can also provide a description for the role.
+   * Creates a custom role for a project. Provide a unique `role_name` and the `permissions` to grant;
+   * you can also include a `description` for the role. The response returns the created role and its
+   * project resource type.
    *
    * Creates a custom role for a project.
    */
@@ -715,7 +744,7 @@ export class RolesNamespace {
     return createRolesProjectRole(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a project role by its identifier. Use `project_id` and `role_id` to identify the project and role whose details you need.
+   * Retrieves a project role and its permissions. Use `project_id` and `role_id` to identify the project role you want to inspect.
    *
    * Retrieves a project role.
    */
@@ -726,8 +755,7 @@ export class RolesNamespace {
     return retrieveRolesProjectRole(this._config, params, requestOptions);
   }
   /**
-   * Updates an existing project role's name, permissions, or description. Provide the fields you want
-   * to change; each body field can be omitted or set to null when it does not need an update.
+   * Updates an existing project role. Send any changes through `role_name`, `description`, or `permissions`; fields you omit are not specified for update.
    *
    * Updates an existing project role.
    */
@@ -738,7 +766,9 @@ export class RolesNamespace {
     return updateRolesProjectRole(this._config, params, requestOptions);
   }
   /**
-   * Deletes a custom role from a project. Use `project_id` and `role_id` to identify the project role to remove. A 200 response confirms deletion and identifies the deleted role.
+   * Deletes a custom role from a project. Use `project_id` and `role_id` to identify the project and
+   * role to remove. The response confirms whether the role was deleted and identifies the removed
+   * role.
    *
    * Deletes a custom role from a project.
    */

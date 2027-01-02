@@ -50,7 +50,7 @@ function _listWebhookEndpoints(
 ): SdkPromise<SdkResource<WebhookEndpointListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
@@ -58,7 +58,7 @@ function _listWebhookEndpoints(
         method: "GET",
         path: `/webhook_endpoints`,
         operationId: "listWebhookEndpoints",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -68,17 +68,17 @@ function _listWebhookEndpoints(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointListResource),
+              checkResponse(response.data, checkWebhookEndpointListResource),
               "WebhookEndpointListResource",
             ) as WebhookEndpointListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -106,8 +106,8 @@ export async function* listWebhookEndpoints(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -126,10 +126,10 @@ export async function* listWebhookEndpointsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -163,7 +163,7 @@ export function createWebhookEndpoint(
         method: "POST",
         path: `/webhook_endpoints`,
         operationId: "createWebhookEndpoint",
-        errors: { "400": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -175,17 +175,17 @@ export function createWebhookEndpoint(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointWithSecretResource),
+              checkResponse(response.data, checkWebhookEndpointWithSecretResource),
               "WebhookEndpointWithSecretResource",
             ) as WebhookEndpointWithSecretResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -212,22 +212,22 @@ export function retrieveWebhookEndpoint(
         method: "GET",
         path: `/webhook_endpoints/${encodePathSegment(webhookEndpointId, "webhook_endpoint_id")}`,
         operationId: "retrieveWebhookEndpoint",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointBody),
+              checkResponse(response.data, checkWebhookEndpointBody),
               "WebhookEndpointBody",
             ) as WebhookEndpointBody,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -254,16 +254,16 @@ export function updateWebhookEndpoint(
 ): SdkPromise<SdkResource<WebhookEndpointBody>> {
   return sdkPromise(
     async () => {
-      if (name != null) {
+      if (name !== undefined) {
         validateLength("name", name, { min: 1, max: 256 });
       }
 
-      if (url != null) {
+      if (url !== undefined) {
         validateLength("url", url, { max: 2048 });
         validatePattern("url", url, "^https://");
       }
 
-      if (eventTypes != null) {
+      if (eventTypes !== undefined) {
         validateItems("event_types", eventTypes, { min: 1 });
       }
 
@@ -271,7 +271,7 @@ export function updateWebhookEndpoint(
         method: "POST",
         path: `/webhook_endpoints/${encodePathSegment(webhookEndpointId, "webhook_endpoint_id")}`,
         operationId: "updateWebhookEndpoint",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -283,17 +283,17 @@ export function updateWebhookEndpoint(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointBody),
+              checkResponse(response.data, checkWebhookEndpointBody),
               "WebhookEndpointBody",
             ) as WebhookEndpointBody,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -320,15 +320,17 @@ export function deleteWebhookEndpoint(
         method: "DELETE",
         path: `/webhook_endpoints/${encodePathSegment(webhookEndpointId, "webhook_endpoint_id")}`,
         operationId: "deleteWebhookEndpoint",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedWebhookEndpointResource)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkDeletedWebhookEndpointResource),
+        ),
+        response.data,
       ),
   );
 }
@@ -363,7 +365,7 @@ export function rotateWebhookEndpointSigningSecret(
         method: "POST",
         path: `/webhook_endpoints/${encodePathSegment(webhookEndpointId, "webhook_endpoint_id")}/rotate_secret`,
         operationId: "rotateWebhookEndpointSigningSecret",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -372,17 +374,17 @@ export function rotateWebhookEndpointSigningSecret(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointWithSecretResource),
+              checkResponse(response.data, checkWebhookEndpointWithSecretResource),
               "WebhookEndpointWithSecretResource",
             ) as WebhookEndpointWithSecretResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -410,7 +412,7 @@ export function testWebhookEndpoint(
         method: "POST",
         path: `/webhook_endpoints/${encodePathSegment(webhookEndpointId, "webhook_endpoint_id")}/test`,
         operationId: "testWebhookEndpoint",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -419,17 +421,17 @@ export function testWebhookEndpoint(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkWebhookEndpointTestResultResource),
+              checkResponse(response.data, checkWebhookEndpointTestResultResource),
               "WebhookEndpointTestResultResource",
             ) as WebhookEndpointTestResultResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

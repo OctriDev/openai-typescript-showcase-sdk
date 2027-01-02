@@ -51,22 +51,22 @@ export function cancelChatkitSession(
         method: "POST",
         path: `/chatkit/sessions/${encodePathSegment(sessionId, "session_id")}/cancel`,
         operationId: "cancelChatkitSession",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkChatSessionResource),
+              checkResponse(response.data, checkChatSessionResource),
               "ChatSessionResource",
             ) as ChatSessionResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -76,10 +76,9 @@ export type CreateChatkitSessionError = ErrorResponse;
 export type CreateChatkitSessionParams = CreateChatSessionBody;
 
 /**
- * Creates a ChatKit session powered by a specified workflow. Supply `workflow` with its required
- * `id` and a non-empty `user` identifier; optionally configure expiration, rate limits, tracing,
- * and ChatKit features. The response includes the session's client secret, expiration time, and
- * resolved configuration.
+ * Creates a ChatKit session for the specified workflow and end user. Supply `workflow` and `user`;
+ * optionally configure session expiration, request limits, or ChatKit features. The response
+ * includes an ephemeral client secret and the resolved session configuration.
  *
  * Create a ChatKit session.
  *
@@ -113,7 +112,7 @@ export function createChatkitSession(
         method: "POST",
         path: `/chatkit/sessions`,
         operationId: "createChatkitSession",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -127,17 +126,17 @@ export function createChatkitSession(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkChatSessionResource),
+              checkResponse(response.data, checkChatSessionResource),
               "ChatSessionResource",
             ) as ChatSessionResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -159,7 +158,7 @@ function _listChatkitThreadItems(
 ): SdkPromise<SdkResource<ThreadItemListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -167,7 +166,7 @@ function _listChatkitThreadItems(
         method: "GET",
         path: `/chatkit/threads/${encodePathSegment(threadId, "thread_id")}/items`,
         operationId: "listChatkitThreadItems",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -179,25 +178,25 @@ function _listChatkitThreadItems(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkThreadItemListResource),
+              checkResponse(response.data, checkThreadItemListResource),
               "ThreadItemListResource",
             ) as ThreadItemListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists items belonging to a ChatKit thread. Use `after` or `before` to select items relative to a
- * thread item ID, and use `limit` and `order` to control the result set. The response includes
- * pagination identifiers and a `has_more` flag.
+ * Lists items belonging to a ChatKit thread in creation-time order. Use `after` or `before` to
+ * navigate the result set, and `limit` and `order` to control page size and sort direction. The
+ * response includes cursor item IDs and a `has_more` flag for continuing pagination.
  *
  * List items that belong to a ChatKit thread.
  *
@@ -226,8 +225,8 @@ export async function* listChatkitThreadItems(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -246,10 +245,10 @@ export async function* listChatkitThreadItemsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -261,7 +260,7 @@ export interface RetrieveChatkitThreadParams {
 }
 
 /**
- * Retrieves a ChatKit thread by its identifier. Use `thread_id` to select the thread whose status and metadata you need.
+ * Retrieves a ChatKit thread by its identifier, including its creation time, current status, title, and user. Use `thread_id` to select the thread you want to inspect.
  *
  * Retrieve a ChatKit thread by its identifier.
  *
@@ -278,22 +277,22 @@ export function retrieveChatkitThread(
         method: "GET",
         path: `/chatkit/threads/${encodePathSegment(threadId, "thread_id")}`,
         operationId: "retrieveChatkitThread",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkThreadResource),
+              checkResponse(response.data, checkThreadResource),
               "ThreadResource",
             ) as ThreadResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -320,15 +319,15 @@ export function deleteChatkitThread(
         method: "DELETE",
         path: `/chatkit/threads/${encodePathSegment(threadId, "thread_id")}`,
         operationId: "deleteChatkitThread",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedThreadResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedThreadResource)),
+        response.data,
       ),
   );
 }
@@ -350,11 +349,11 @@ function _listChatkitThreads(
 ): SdkPromise<SdkResource<ThreadListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
-      if (user != null) {
+      if (user !== undefined) {
         validateLength("user", user, { min: 1, max: 512 });
       }
 
@@ -362,7 +361,7 @@ function _listChatkitThreads(
         method: "GET",
         path: `/chatkit/threads`,
         operationId: "listChatkitThreads",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -375,17 +374,17 @@ function _listChatkitThreads(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkThreadListResource),
+              checkResponse(response.data, checkThreadListResource),
               "ThreadListResource",
             ) as ThreadListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -415,8 +414,8 @@ export async function* listChatkitThreads(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -431,10 +430,10 @@ export async function* listChatkitThreadsPages(
     const _page = await _listChatkitThreads(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -452,10 +451,9 @@ export class ChatkitNamespace {
     return cancelChatkitSession(this._config, params, requestOptions);
   }
   /**
-   * Creates a ChatKit session powered by a specified workflow. Supply `workflow` with its required
-   * `id` and a non-empty `user` identifier; optionally configure expiration, rate limits, tracing,
-   * and ChatKit features. The response includes the session's client secret, expiration time, and
-   * resolved configuration.
+   * Creates a ChatKit session for the specified workflow and end user. Supply `workflow` and `user`;
+   * optionally configure session expiration, request limits, or ChatKit features. The response
+   * includes an ephemeral client secret and the resolved session configuration.
    *
    * Create a ChatKit session.
    */
@@ -466,9 +464,9 @@ export class ChatkitNamespace {
     return createChatkitSession(this._config, params, requestOptions);
   }
   /**
-   * Lists items belonging to a ChatKit thread. Use `after` or `before` to select items relative to a
-   * thread item ID, and use `limit` and `order` to control the result set. The response includes
-   * pagination identifiers and a `has_more` flag.
+   * Lists items belonging to a ChatKit thread in creation-time order. Use `after` or `before` to
+   * navigate the result set, and `limit` and `order` to control page size and sort direction. The
+   * response includes cursor item IDs and a `has_more` flag for continuing pagination.
    *
    * List items that belong to a ChatKit thread.
    */
@@ -485,7 +483,7 @@ export class ChatkitNamespace {
     return listChatkitThreadItemsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a ChatKit thread by its identifier. Use `thread_id` to select the thread whose status and metadata you need.
+   * Retrieves a ChatKit thread by its identifier, including its creation time, current status, title, and user. Use `thread_id` to select the thread you want to inspect.
    *
    * Retrieve a ChatKit thread by its identifier.
    */

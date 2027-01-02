@@ -55,10 +55,10 @@ export interface WebhookLiveCallIncoming {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `live.call.incoming`.
    */
-  type: "live.call.incoming" | (string & {});
+  type: "live.call.incoming";
   [key: string]: any;
 }

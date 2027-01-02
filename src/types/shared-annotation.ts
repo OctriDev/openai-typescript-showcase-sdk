@@ -3,21 +3,17 @@
 
 import type { CompoundFilter } from "./shared-compound";
 
+import type { ConfigurationToolEntry, ConfigurationToolRef } from "./shared-configuration";
+
 import type { ContainerFileCitationBody } from "./shared-container";
 
 import type { FileCitationBody, FilePath } from "./shared-file";
 
-import type { UrlCitationBody } from "./shared-http-error";
-
 import type { InputMessageContentList } from "./shared-input";
 
+import type { PersistentReasoning, TopLogProb, UrlCitationBody } from "./shared-mcp-protocol-error";
+
 import type { MessagePhase } from "./shared-message";
-
-import type { MisalignmentErrorDetailsResource } from "./shared-misalignment";
-
-import type { ModelResponseProperties } from "./shared-model";
-
-import type { PromptCacheOptionsParam } from "./shared-prompt";
 
 import {
   type ResponseCheck,
@@ -32,15 +28,19 @@ import {
 
 import { checkCompoundFilter } from "./shared-compound";
 
+import { checkConfigurationToolEntry, checkConfigurationToolRef } from "./shared-configuration";
+
 import { checkContainerFileCitationBody } from "./shared-container";
 
 import { checkFileCitationBody, checkFilePath } from "./shared-file";
 
 import { checkInputMessageContentList } from "./shared-input";
 
-import { checkMisalignmentErrorDetailsResource } from "./shared-misalignment";
-
-import { checkUrlCitationBody } from "./shared-http-error";
+import {
+  checkPersistentReasoning,
+  checkTopLogProb,
+  checkUrlCitationBody,
+} from "./shared-mcp-protocol-error";
 
 /**
  * A `Annotation` of a kind this SDK does not know, kept as received.
@@ -78,63 +78,14 @@ export const checkAnnotation: ResponseCheck = (value, path) => {
   }
 };
 
-/**
- * Typed representation of the `ApiError` API schema.
- */
-export interface ApiError {
-  /**
-   * Required `string` value serialized in the `code` wire field.
-   */
-  code: string | null;
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
-  message: string;
-  /**
-   * Required `string` value serialized in the `param` wire field.
-   */
-  param: string | null;
-  /**
-   * Required `string` value serialized in the `type` wire field.
-   */
-  type: string;
-  /**
-   * Optional object value serialized in the `misalignment` wire field.
-   */
-  misalignment?: MisalignmentErrorDetailsResource;
-  [key: string]: any;
-}
-
-/** Checks a {@link ApiError} as the API sent it. */
-export const checkApiError: ResponseCheck = (value, path) => {
-  requireFields(value, path, ["type", "message"]);
-  nullWhenMissing(value, ["param", "code"]);
-  checkField(value, path, "misalignment", checkMisalignmentErrorDetailsResource);
-};
-
-/**
- * Typed representation of the `ApproximateLocation` API schema.
- */
 export interface ApproximateLocation {
   /**
    * The type of location approximation. Always `approximate`.
    */
-  type: "approximate" | (string & {});
-  /**
-   * Optional `string` value serialized in the `country` wire field.
-   */
+  type: "approximate";
   country?: string | null;
-  /**
-   * Optional `string` value serialized in the `region` wire field.
-   */
   region?: string | null;
-  /**
-   * Optional `string` value serialized in the `city` wire field.
-   */
   city?: string | null;
-  /**
-   * Optional `string` value serialized in the `timezone` wire field.
-   */
   timezone?: string | null;
   [key: string]: any;
 }
@@ -197,13 +148,7 @@ export interface AssignedRoleDetails {
    */
   assignmentSources:
     | {
-        /**
-         * Required `string` value serialized in the `principal_id` wire field.
-         */
         principalId: string;
-        /**
-         * Required `string` value serialized in the `principal_type` wire field.
-         */
         principalType: string;
         [key: string]: any;
       }[]
@@ -228,33 +173,12 @@ export const checkAssignedRoleDetails: ResponseCheck = (value, path) => {
   });
 };
 
-/**
- * Typed representation of the `AwsExternalStorageProviderResponse` API schema.
- */
 export interface AwsExternalStorageProviderResponse {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "aws";
-  /**
-   * Required `string` value serialized in the `account_id` wire field.
-   */
   accountId: string;
-  /**
-   * Required `string` value serialized in the `region` wire field.
-   */
   region: string;
-  /**
-   * Required `string` value serialized in the `bucket` wire field.
-   */
   bucket: string;
-  /**
-   * Required `string` value serialized in the `role_arn` wire field.
-   */
   roleArn: string;
-  /**
-   * Required `string` value serialized in the `external_id` wire field.
-   */
   externalId: string;
   [key: string]: any;
 }
@@ -262,40 +186,15 @@ export interface AwsExternalStorageProviderResponse {
 /** Checks a {@link AwsExternalStorageProviderResponse} as the API sent it. */
 export const checkAwsExternalStorageProviderResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "account_id", "region", "bucket", "role_arn", "external_id"]);
-  checkEnum(value, path, "type", ["aws"]);
 };
 
-/**
- * Typed representation of the `AzureExternalStorageProviderResponse` API schema.
- */
 export interface AzureExternalStorageProviderResponse {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "azure";
-  /**
-   * Required `string` value serialized in the `tenant_id` wire field.
-   */
   tenantId: string;
-  /**
-   * Required `string` value serialized in the `subscription_id` wire field.
-   */
   subscriptionId: string;
-  /**
-   * Required `string` value serialized in the `resource_group` wire field.
-   */
   resourceGroup: string;
-  /**
-   * Required `string` value serialized in the `account_name` wire field.
-   */
   accountName: string;
-  /**
-   * Required `string` value serialized in the `container` wire field.
-   */
   container: string;
-  /**
-   * Required `string` value serialized in the `region` wire field.
-   */
   region: string;
   [key: string]: any;
 }
@@ -311,10 +210,22 @@ export const checkAzureExternalStorageProviderResponse: ResponseCheck = (value, 
     "container",
     "region",
   ]);
-  checkEnum(value, path, "type", ["azure"]);
 };
 
 export type CallableToolAllowedCaller = "direct" | "programmatic" | (string & {});
+
+export interface ClockToolParam {
+  /**
+   * The tool type. Always `clock`.
+   */
+  type: "clock";
+  [key: string]: any;
+}
+
+/** Checks a {@link ClockToolParam} as the API sent it. */
+export const checkClockToolParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+};
 
 /**
  * A filter used to compare a specified attribute key to a given value using a defined comparison operation.
@@ -449,28 +360,6 @@ export const checkCoordParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["x", "y"]);
 };
 
-export type CreateModelResponseProperties = ModelResponseProperties & {
-  /**
-   * Options for prompt caching. Supported for `gpt-5.6` and later models. By default, OpenAI
-   * automatically chooses one implicit cache breakpoint. You can add explicit breakpoints to
-   * content blocks with `prompt_cache_breakpoint`. Each request can write up to four breakpoints.
-   * For cache matching, OpenAI considers up to the latest 80 breakpoints in the conversation,
-   * without a content-block lookback limit. Set `mode` to `explicit` to disable the implicit
-   * breakpoint. The `ttl` defaults to `30m`, which is currently the only supported value. See the
-   * [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for
-   * current details.
-   */
-  promptCacheOptions?: PromptCacheOptionsParam;
-  /**
-   * An integer between 0 and 20 specifying the maximum number of most likely
-   * tokens to return at each token position, each with an associated log
-   * probability. In some cases, the number of returned tokens may be fewer than
-   * requested.
-   */
-  topLogprobs?: number;
-  [key: string]: any;
-};
-
 /**
  * Confirmation payload returned after unassigning a role.
  */
@@ -520,7 +409,6 @@ export interface DoubleClickAction {
 export const checkDoubleClickAction: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "x", "y"]);
   nullWhenMissing(value, ["keys"]);
-  checkEnum(value, path, "type", ["double_click"]);
 };
 
 /**
@@ -551,7 +439,6 @@ export interface DragParam {
 /** Checks a {@link DragParam} as the API sent it. */
 export const checkDragParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "path"]);
-  checkEnum(value, path, "type", ["drag"]);
   checkItems(value, path, "path", checkCoordParam);
 };
 
@@ -569,13 +456,10 @@ export interface EasyInputMessage {
    */
   role: "user" | "assistant" | "system" | "developer" | (string & {});
   /**
-   * Text, image, or audio input to the model, used to generate a response.
+   * Text, image, or file input to the model, used to generate a response.
    * Can also contain previous assistant responses.
    */
   content: string | InputMessageContentList;
-  /**
-   * Optional API value serialized in the `phase` wire field.
-   */
   phase?: MessagePhase | null;
   /**
    * The type of the message input. Always `message`.
@@ -588,13 +472,23 @@ export interface EasyInputMessage {
 export const checkEasyInputMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["role", "content"]);
   checkField(value, path, "content", checkInputMessageContentList);
-  checkEnum(value, path, "type", ["message"]);
 };
 
-/**
- * Typed representation of the `EmptyModelParam` API schema.
- */
 export type EmptyModelParam = Record<string, unknown>;
+
+export interface ExperimentalReasoning {
+  /**
+   * The active deadline setting is `"24h"`. The latest `reasoning_deadline` item in the conversation gives the exact UTC cutoff.
+   */
+  persistent: PersistentReasoning;
+  [key: string]: any;
+}
+
+/** Checks a {@link ExperimentalReasoning} as the API sent it. */
+export const checkExperimentalReasoning: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["persistent"]);
+  checkField(value, path, "persistent", checkPersistentReasoning);
+};
 
 /**
  * A `Filters` of a kind this SDK does not know, kept as received.
@@ -617,37 +511,13 @@ export const checkFilters: ResponseCheck = (value, path) => {
   }
 };
 
-/**
- * Typed representation of the `GcpExternalStorageProviderResponse` API schema.
- */
 export interface GcpExternalStorageProviderResponse {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "gcp";
-  /**
-   * Required `string` value serialized in the `bucket` wire field.
-   */
   bucket: string;
-  /**
-   * Required `string` value serialized in the `workload_identity_project_number` wire field.
-   */
   workloadIdentityProjectNumber: string;
-  /**
-   * Required `string` value serialized in the `workload_identity_pool_id` wire field.
-   */
   workloadIdentityPoolId: string;
-  /**
-   * Required `string` value serialized in the `workload_identity_provider_id` wire field.
-   */
   workloadIdentityProviderId: string;
-  /**
-   * Required `string` value serialized in the `region` wire field.
-   */
   region: string;
-  /**
-   * Required `string` value serialized in the `audience` wire field.
-   */
   audience: string;
   [key: string]: any;
 }
@@ -663,7 +533,158 @@ export const checkGcpExternalStorageProviderResponse: ResponseCheck = (value, pa
     "region",
     "audience",
   ]);
-  checkEnum(value, path, "type", ["gcp"]);
 };
 
 export type GrammarSyntax1 = "lark" | "regex" | (string & {});
+
+export interface HostedToolRefParam {
+  type:
+    | "code_interpreter"
+    | "programmatic_tool_calling"
+    | "clock"
+    | "tool_search"
+    | "file_search"
+    | "web_search"
+    | "web_search_preview"
+    | "web_search_preview_2025_03_11"
+    | "web_search_2025_08_26"
+    | "image_generation"
+    | "computer"
+    | "computer_use_preview"
+    | "shell"
+    | "apply_patch";
+}
+
+/** Checks a {@link HostedToolRefParam} as the API sent it. */
+export const checkHostedToolRefParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type"]);
+  checkEnum(value, path, "type", [
+    "code_interpreter",
+    "programmatic_tool_calling",
+    "clock",
+    "tool_search",
+    "file_search",
+    "web_search",
+    "web_search_preview",
+    "web_search_preview_2025_03_11",
+    "web_search_2025_08_26",
+    "image_generation",
+    "computer",
+    "computer_use_preview",
+    "shell",
+    "apply_patch",
+  ]);
+};
+
+export interface HTTPError {
+  type: "http_error";
+  code: number;
+  message: string;
+  [key: string]: any;
+}
+
+/** Checks a {@link HTTPError} as the API sent it. */
+export const checkHTTPError: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "code", "message"]);
+};
+
+export interface HybridSearchOptions {
+  /**
+   * The weight of the embedding in the reciprocal ranking fusion.
+   */
+  embeddingWeight: number;
+  /**
+   * The weight of the text in the reciprocal ranking fusion.
+   */
+  textWeight: number;
+  [key: string]: any;
+}
+
+/** Checks a {@link HybridSearchOptions} as the API sent it. */
+export const checkHybridSearchOptions: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["embedding_weight", "text_weight"]);
+};
+
+export type IncludeEnum =
+  | "file_search_call.results"
+  | "web_search_call.results"
+  | "web_search_call.action.sources"
+  | "message.input_image.image_url"
+  | "computer_call_output.output.image_url"
+  | "code_interpreter_call.outputs"
+  | "reasoning.encrypted_content"
+  | "message.output_text.logprobs"
+  | (string & {});
+
+export interface IncrementalToolUpdateParam {
+  /**
+   * Add or update tool definitions, or restore tools by reference.
+   */
+  add?: ConfigurationToolEntry[];
+  /**
+   * Disable the tools selected by these references.
+   */
+  remove?: ConfigurationToolRef[];
+}
+
+/** Checks a {@link IncrementalToolUpdateParam} as the API sent it. */
+export const checkIncrementalToolUpdateParam: ResponseCheck = (value, path) => {
+  checkItems(value, path, "add", checkConfigurationToolEntry);
+  checkItems(value, path, "remove", checkConfigurationToolRef);
+};
+
+/**
+ * An internal identifier for an item to reference.
+ */
+export interface ItemReferenceParam {
+  type?: "item_reference" | null;
+  /**
+   * The ID of the item to reference.
+   */
+  id: string;
+  [key: string]: any;
+}
+
+/** Checks a {@link ItemReferenceParam} as the API sent it. */
+export const checkItemReferenceParam: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id"]);
+};
+
+/**
+ * A collection of keypresses the model would like to perform.
+ */
+export interface KeyPressAction {
+  /**
+   * Specifies the event type. For a keypress action, this property is always set to `keypress`.
+   */
+  type: "keypress";
+  /**
+   * The combination of keys the model is requesting to be pressed. This is an array of strings, each representing a key.
+   */
+  keys: string[];
+  [key: string]: any;
+}
+
+/** Checks a {@link KeyPressAction} as the API sent it. */
+export const checkKeyPressAction: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "keys"]);
+};
+
+export type ListOrderParam = "asc" | "desc" | (string & {});
+
+/**
+ * The log probability of a token.
+ */
+export interface LogProb {
+  token: string;
+  logprob: number;
+  bytes: number[];
+  topLogprobs: TopLogProb[];
+  [key: string]: any;
+}
+
+/** Checks a {@link LogProb} as the API sent it. */
+export const checkLogProb: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["token", "logprob", "bytes", "top_logprobs"]);
+  checkItems(value, path, "top_logprobs", checkTopLogProb);
+};

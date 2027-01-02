@@ -7,6 +7,7 @@ import {
   ProjectApiKey,
   ProjectApiKeyDeleteResponse,
   ProjectApiKeyListResponse,
+  ProjectApiKeyStatusFilter,
   UpdateProjectApiKeyBody,
   checkProjectApiKey,
   checkProjectApiKeyDeleteResponse,
@@ -23,6 +24,7 @@ import {
   sdkPromise,
   sdkRequest,
   sdkResource,
+  toWire,
 } from "../../client";
 import { validateRange } from "../../validation";
 
@@ -33,11 +35,12 @@ export interface ListProjectApiKeysParams {
   limit?: number;
   after?: string;
   ownerProjectAccess?: "active" | "inactive" | "any" | (string & {});
+  status?: ProjectApiKeyStatusFilter;
 }
 
 function _listProjectApiKeys(
   config: ClientConfig,
-  { projectId, limit, after, ownerProjectAccess }: ListProjectApiKeysParams,
+  { projectId, limit, after, ownerProjectAccess, status }: ListProjectApiKeysParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ProjectApiKeyListResponse>> {
   return sdkPromise(
@@ -63,31 +66,33 @@ function _listProjectApiKeys(
             "form",
             true,
           ),
+          status: queryValue("status", status, "form", true),
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectApiKeyListResponse),
+              checkResponse(response.data, checkProjectApiKeyListResponse),
               "ProjectApiKeyListResponse",
             ) as ProjectApiKeyListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists API keys in an organization project. Use `owner_project_access` to filter keys by their
- * owner's effective project access, and `limit` and `after` to control and continue through the
- * results. The response includes redacted key values, owner details, and a `has_more` flag for
- * pagination.
- *
- * Returns a list of API keys in the project.
+ * Returns a list of API keys in the project. Use `status` to list active, inactive, or all retained
+ * keys. Inactive keys include expired, disabled, and revoked keys. Omitting `status` preserves the
+ * existing results and ordering, which can include expired keys. Status-filtered lists may take
+ * time to reflect changes, including revocations. Keep filters unchanged between pages; each page
+ * is a separate read. To check a known key's current retained metadata, use the retrieve endpoint
+ * with `include_disabled=true`. Keys whose owner or redacted value is no longer retained are
+ * omitted.
  *
  * @param projectId - The ID of the project.
  * @param limit - A limit on the number of objects to be returned. Limit can
@@ -98,9 +103,13 @@ function _listProjectApiKeys(
  *   after=obj_foo in order to fetch the next page of the list.
  * @param ownerProjectAccess - Filter API keys by whether the owner currently has
  *   effective access to the project. Use `active` for owners with access,
- *   `inactive` for owners without access, or `any` for all enabled project API
- *   keys. If omitted, the endpoint applies its existing membership-based
- *   visibility rules, which may exclude some enabled keys.
+ *   `inactive` for owners without access, or `any` to include retained keys whose
+ *   owners have lost access. This filter is independent of the key's `status`. If
+ *   omitted, the endpoint applies its existing membership-based visibility rules.
+ * @param status - Filter by the credential's status, independently of its
+ *   owner's project access. Use `active` for enabled, unexpired keys, `inactive`
+ *   for expired, disabled, or revoked keys, or `all` for both. If omitted,
+ *   existing results and ordering are preserved, which can include expired keys.
  */
 export async function* listProjectApiKeys(
   config: ClientConfig,
@@ -115,8 +124,8 @@ export async function* listProjectApiKeys(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -131,10 +140,10 @@ export async function* listProjectApiKeysPages(
     const _page = await _listProjectApiKeys(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -144,21 +153,26 @@ export type RetrieveProjectApiKeyError = ErrorResponse | PermissionErrorResponse
 export interface RetrieveProjectApiKeyParams {
   projectId: string;
   apiKeyId: string;
+  includeDisabled?: boolean;
 }
 
 /**
- * Retrieves an API key in an organization project by its identifier. Use `project_id` and
- * `api_key_id` to select the project and key whose redacted value, owner access, and usage
- * timestamps you need to inspect.
- *
- * Retrieves an API key in the project.
+ * Retrieves an API key's current retained metadata in the project. Set `include_disabled=true` to
+ * retrieve disabled or revoked keys, or active keys whose owners have lost project access. Revoked
+ * keys return `status: "inactive"`. Without this option, existing not-found responses are
+ * preserved. Keys whose owner or redacted value is no longer retained return `404` even when
+ * `include_disabled=true`.
  *
  * @param projectId - The ID of the project.
  * @param apiKeyId - The ID of the API key.
+ * @param includeDisabled - Allow retrieval of disabled or revoked keys with
+ *   retained owner and redacted metadata. Also returns active keys whose owners
+ *   have lost project access; their `owner_project_access` is `inactive`. Defaults
+ *   to `false`, preserving existing not-found responses.
  */
 export function retrieveProjectApiKey(
   config: ClientConfig,
-  { projectId, apiKeyId }: RetrieveProjectApiKeyParams,
+  { projectId, apiKeyId, includeDisabled }: RetrieveProjectApiKeyParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ProjectApiKey>> {
   return sdkPromise(
@@ -175,19 +189,22 @@ export function retrieveProjectApiKey(
         },
         responseDecoder: "json",
         ...requestOptions,
+        query: {
+          include_disabled: queryValue("include_disabled", includeDisabled, "form", true),
+        },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectApiKey),
+              checkResponse(response.data, checkProjectApiKey),
               "ProjectApiKey",
             ) as ProjectApiKey,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -200,7 +217,9 @@ export interface DeleteProjectApiKeyParams {
 }
 
 /**
- * Deletes an API key from the project. Returns confirmation of the key deletion, or an error if the key belonged to a service account.
+ * Deletes an API key from the project, including keys owned by service accounts. Requires
+ * permission to write project API keys. Deleting a service-account key does not delete the service
+ * account or its other keys. Returns confirmation of the key deletion.
  *
  * @param projectId - The ID of the project.
  * @param apiKeyId - The ID of the API key.
@@ -226,10 +245,10 @@ export function deleteProjectApiKey(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectApiKeyDeleteResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkProjectApiKeyDeleteResponse)),
+        response.data,
       ),
   );
 }
@@ -242,14 +261,19 @@ export type UpdateProjectApiKeyParams = UpdateProjectApiKeyBody & {
 };
 
 /**
- * Updates the scopes and/or expiration of an existing API key in the project, including a
- * service-account-owned key. Requires permission to write project API keys. Provide at least one of
- * `scopes` or `expires_in_seconds`. Omitted fields stay unchanged; neither field accepts `null`.
- * Both changes are saved together. `scopes` replaces the key's scope restrictions using the same
- * scope identifiers as the dashboard. An empty array means All permissions, subject to the owner's
- * effective access; it does not mean no access. Use `["api.all.read"]` for read-only access or
- * specific scopes such as `["api.files.read"]` for restricted access. This does not change user or
- * service-account roles or grant admin permissions. Scope changes follow the same
+ * Updates the scopes, expiration, or monthly hard spend limit of a project API key, including keys
+ * owned by service accounts. Provide at least one of `scopes`, `expires_in_seconds`, or
+ * `spend_limit`; omitted fields remain unchanged, and setting `spend_limit` to `null` removes the
+ * limit. The response includes a redacted key value, not the key secret.
+ *
+ * Updates the scopes, expiration, or monthly hard spend limit of an existing project API key,
+ * including keys owned by service accounts. Requires permission to write project API keys. Provide
+ * at least one of `scopes`, `expires_in_seconds`, or `spend_limit`. Omitted fields stay unchanged.
+ * Set `spend_limit` to `null` to remove the limit. `scopes` replaces the key's scope restrictions
+ * using the same scope identifiers as the dashboard. An empty array means All permissions, subject
+ * to the owner's effective access; it does not mean no access. Use `["api.all.read"]` for read-only
+ * access or specific scopes such as `["api.files.read"]` for restricted access. This does not
+ * change user or service-account roles or grant admin permissions. Scope changes follow the same
  * authentication-cache propagation as dashboard edits. Provide `expires_in_seconds` to set the
  * expiration relative to this request. The value must satisfy the organization's and project's
  * expiry policies. Expired keys cannot be updated. Retrying resets the expiration relative to the
@@ -269,12 +293,19 @@ export type UpdateProjectApiKeyParams = UpdateProjectApiKeyBody & {
  */
 export function updateProjectApiKey(
   config: ClientConfig,
-  { projectId, apiKeyId, expiresInSeconds, scopes, ..._bodyExtras }: UpdateProjectApiKeyParams,
+  {
+    projectId,
+    apiKeyId,
+    spendLimit,
+    expiresInSeconds,
+    scopes,
+    ..._bodyExtras
+  }: UpdateProjectApiKeyParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ProjectApiKey>> {
   return sdkPromise(
     async () => {
-      if (expiresInSeconds != null) {
+      if (expiresInSeconds !== undefined) {
         validateRange("expires_in_seconds", expiresInSeconds, { min: 1, max: 31536000 });
       }
 
@@ -292,23 +323,24 @@ export function updateProjectApiKey(
         ...requestOptions,
         body: {
           ..._bodyExtras,
+          spend_limit: toWire(spendLimit, "UpdateProjectKeySpendLimitParams"),
           expires_in_seconds: expiresInSeconds,
           scopes,
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectApiKey),
+              checkResponse(response.data, checkProjectApiKey),
               "ProjectApiKey",
             ) as ProjectApiKey,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

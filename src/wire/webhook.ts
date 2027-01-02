@@ -20,6 +20,10 @@ export const wireWebhook: Record<string, WireSchema | WireType> = {
     createdAt: { wire: "created_at" },
     data: { wire: "data", type: "AgentSessionActionRequiredPayloadResource" },
   },
+  WebhookAgentSessionAsyncActionRequested: {
+    createdAt: { wire: "created_at" },
+    data: { wire: "data", type: "AgentSessionAsyncActionRequestedPayloadResource" },
+  },
   WebhookAgentSessionCreated: {
     createdAt: { wire: "created_at" },
     data: { wire: "data", type: "AgentSessionCreatedPayloadResource" },
@@ -69,6 +73,12 @@ export const wireWebhook: Record<string, WireSchema | WireType> = {
   WebhookFineTuningJobSucceeded: {
     createdAt: { wire: "created_at" },
   },
+  WebhookHealthAlertResolved: {
+    createdAt: { wire: "created_at" },
+  },
+  WebhookHealthAlertTriggered: {
+    createdAt: { wire: "created_at" },
+  },
   WebhookLiveCallIncoming: {
     createdAt: { wire: "created_at" },
     data: {
@@ -79,6 +89,10 @@ export const wireWebhook: Record<string, WireSchema | WireType> = {
         sipHeaders: { wire: "sip_headers" },
       },
     },
+  },
+  WebhookLiveTransportConnected: {
+    createdAt: { wire: "created_at" },
+    data: { wire: "data", fields: { sessionId: { wire: "session_id" } } },
   },
   WebhookLiveTransportIncoming: {
     createdAt: { wire: "created_at" },
@@ -126,11 +140,29 @@ export const wireWebhook: Record<string, WireSchema | WireType> = {
   WebhookSafetyWarningIssued: {
     createdAt: { wire: "created_at" },
   },
-  WebhookEndpointBody: {
+  OrganizationWebhookEndpointBody: {
     createdAt: { wire: "created_at" },
-    updatedAt: { wire: "updated_at" },
     eventTypes: { wire: "event_types" },
     signingSecretHint: { wire: "signing_secret_hint" },
+    updatedAt: { wire: "updated_at" },
+  },
+  OrganizationWebhookEndpointListResource: {
+    data: { wire: "data", type: "OrganizationWebhookEndpointBody" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  OrganizationCreateEndpointBody: {
+    eventTypes: { wire: "event_types" },
+  },
+  OrganizationUpdateEndpointBody: {
+    eventTypes: { wire: "event_types" },
+  },
+  WebhookEndpointBody: {
+    createdAt: { wire: "created_at" },
+    eventTypes: { wire: "event_types" },
+    signingSecretHint: { wire: "signing_secret_hint" },
+    updatedAt: { wire: "updated_at" },
   },
   WebhookEndpointListResource: {
     data: { wire: "data", type: "WebhookEndpointBody" },

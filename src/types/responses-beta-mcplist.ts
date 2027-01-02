@@ -3,13 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -37,9 +31,6 @@ export interface BetaMCPListTools {
    * The tools available on the server.
    */
   tools: BetaMCPListToolsTool[];
-  /**
-   * Optional `string` value serialized in the `error` wire field.
-   */
   error?: string | null;
   [key: string]: any;
 }
@@ -48,7 +39,6 @@ export interface BetaMCPListTools {
 export const checkBetaMCPListTools: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "server_label", "tools"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["mcp_list_tools"]);
   checkItems(value, path, "tools", checkBetaMCPListToolsTool);
 };
 
@@ -60,17 +50,11 @@ export interface BetaMCPListToolsTool {
    * The name of the tool.
    */
   name: string;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
   description?: string | null;
   /**
    * The JSON schema describing the tool's input.
    */
   inputSchema: { [key: string]: unknown };
-  /**
-   * Optional object value serialized in the `annotations` wire field.
-   */
   annotations?: { [key: string]: unknown } | null;
   [key: string]: any;
 }

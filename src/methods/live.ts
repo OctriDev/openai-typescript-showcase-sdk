@@ -10,11 +10,11 @@ import {
 } from "../types/live-live-session";
 import { ErrorResponse } from "../types/shared-error";
 import {
-  LiveCallAcceptRequest,
+  LiveCallAcceptRequestRequest,
   LiveCallReferRequest,
   LiveCallRejectRequest,
 } from "../types/live-live-call";
-import { LiveForkRequest } from "../types/live-live-fork";
+import { LiveForkRequestRequest } from "../types/live-live-fork";
 import { LiveCreateResponse, checkLiveCreateResponse } from "../types/live-live-create";
 import { checkResponse } from "../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../client";
@@ -38,9 +38,12 @@ export type CreateLiveParams = LiveSessionCreateRequestRequest;
  * and [Telephony and
  * SIP](https://developers.openai.com/api/docs/guides/voice-sip?api=live#place-an-outbound-call) for
  * trunk setup and call monitoring. Set transport.type to `webrtc` and supply an SDP offer, or set
- * it to `sip` and supply an E.164 destination and trunk credentials. Outbound SIP calling must be
- * enabled for your organization. Ringing is limited to 3 minutes and connected calls to 2 hours;
- * these limits are not configurable in the request. Returns `201 Created` after session
+ * it to `sip` and supply an E.164 destination and trunk credentials. Ringing is limited to 3
+ * minutes and connected calls to 2 hours; these limits are not configurable in the request. For
+ * video input on supported models, add a video track alongside audio on the same WebRTC peer
+ * connection before calling `createOffer()`. Keep H.264 enabled and pass the offer in
+ * `transport.sdp`. To start video later, negotiate a `sendonly` video transceiver in the initial
+ * offer and attach the track with `replaceTrack()`. Returns `201 Created` after session
  * initialization. WebRTC responses include an SDP answer. SIP responses do not wait for the callee
  * to answer. Attach a sideband connection using session.id to monitor SIP call progress. Each SIP
  * request creates a new call. If a request times out or the connection fails, retry with caution:
@@ -61,32 +64,26 @@ export function createLive(
         method: "POST",
         path: `/live/sessions`,
         operationId: "createLive",
-        errors: {
-          "400": "ErrorResponse",
-          "413": "ErrorResponse",
-          "429": "ErrorResponse",
-          "503": "ErrorResponse",
-          "504": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
-          session: toWire(session, "LiveMediaSessionCreateParams"),
+          session: toWire(session, "LiveMediaSessionCreateParamsRequest"),
           transport: toWire(transport, "LiveSessionCreateRequestTransportRequest"),
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkLiveSessionCreateResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkLiveSessionCreateResponse)),
+        response.data,
       ),
   );
 }
 
 export type AcceptLiveSessionError = ErrorResponse;
 
-export type AcceptLiveSessionParams = LiveCallAcceptRequest & {
+export type AcceptLiveSessionParams = LiveCallAcceptRequestRequest & {
   sessionId: string;
 };
 
@@ -114,17 +111,11 @@ export function acceptLiveSession(
         method: "POST",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/accept`,
         operationId: "acceptLiveSession",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "409": "ErrorResponse",
-          "429": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
-          session: toWire(session, "LiveCallAcceptSession"),
+          session: toWire(session, "LiveCallAcceptSessionRequest"),
         },
         config,
       }),
@@ -134,7 +125,7 @@ export function acceptLiveSession(
 
 export type ForkLiveSessionError = ErrorResponse;
 
-export type ForkLiveSessionParams = LiveForkRequest & {
+export type ForkLiveSessionParams = LiveForkRequestRequest & {
   sessionId: string;
 };
 
@@ -159,24 +150,19 @@ export function forkLiveSession(
         method: "POST",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/fork`,
         operationId: "forkLiveSession",
-        errors: {
-          "400": "ErrorResponse",
-          "413": "ErrorResponse",
-          "429": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
           transport,
-          session: toWire(session, "LiveMediaSessionForkParams"),
+          session: toWire(session, "LiveMediaSessionForkParamsRequest"),
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkLiveCreateResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkLiveCreateResponse)),
+        response.data,
       ),
   );
 }
@@ -188,10 +174,9 @@ export interface HangupLiveSessionParams {
 }
 
 /**
- * Ends a SIP call associated with a Live session by submitting a hangup request. Use the opaque
- * `session_id` returned when the session was created or supplied in an incoming-call webhook,
- * preserving its prefix and value unchanged. A 200 response confirms that the hangup request was
- * accepted.
+ * Ends the SIP call associated with a Live session. Use the `session_id` returned when creating the
+ * session or provided in an incoming-call webhook, preserving its prefix and value unchanged. A 200
+ * response confirms that the hangup request was accepted.
  *
  * End a SIP call identified by session_id.
  *
@@ -210,7 +195,7 @@ export function hangupLiveSession(
         method: "POST",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/hangup`,
         operationId: "hangupLiveSession",
-        errors: { "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         config,
@@ -248,7 +233,7 @@ export function referLiveSession(
         method: "POST",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/refer`,
         operationId: "referLiveSession",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
@@ -289,7 +274,7 @@ export function rejectLiveSession(
         method: "POST",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/reject`,
         operationId: "rejectLiveSession",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "409": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
@@ -309,9 +294,9 @@ export interface DownloadLiveRecordingParams {
 }
 
 /**
- * Downloads the stored audio recording for a Live session. Use the `session_id` returned when the
- * session started with storage enabled. The recording is a stereo WAV file, with input audio in the
- * left channel and output audio in the right channel.
+ * Downloads the recording for a stored Live session. Use the session ID returned when storage was
+ * enabled, and provide it in the documented `live_` identifier format. The response is a stereo WAV
+ * file with input audio in the left channel and output audio in the right channel.
  *
  * Get Live session content
  *
@@ -331,13 +316,7 @@ export function downloadLiveRecording(
         method: "GET",
         path: `/live/sessions/${encodePathSegment(sessionId, "session_id")}/content`,
         operationId: "downloadLiveRecording",
-        errors: {
-          "400": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         config,
@@ -357,9 +336,12 @@ export class LiveNamespace {
    * and [Telephony and
    * SIP](https://developers.openai.com/api/docs/guides/voice-sip?api=live#place-an-outbound-call) for
    * trunk setup and call monitoring. Set transport.type to `webrtc` and supply an SDP offer, or set
-   * it to `sip` and supply an E.164 destination and trunk credentials. Outbound SIP calling must be
-   * enabled for your organization. Ringing is limited to 3 minutes and connected calls to 2 hours;
-   * these limits are not configurable in the request. Returns `201 Created` after session
+   * it to `sip` and supply an E.164 destination and trunk credentials. Ringing is limited to 3
+   * minutes and connected calls to 2 hours; these limits are not configurable in the request. For
+   * video input on supported models, add a video track alongside audio on the same WebRTC peer
+   * connection before calling `createOffer()`. Keep H.264 enabled and pass the offer in
+   * `transport.sdp`. To start video later, negotiate a `sendonly` video transceiver in the initial
+   * offer and attach the track with `replaceTrack()`. Returns `201 Created` after session
    * initialization. WebRTC responses include an SDP answer. SIP responses do not wait for the callee
    * to answer. Attach a sideband connection using session.id to monitor SIP call progress. Each SIP
    * request creates a new call. If a request times out or the connection fails, retry with caution:
@@ -391,10 +373,9 @@ export class LiveNamespace {
     return forkLiveSession(this._config, params, requestOptions);
   }
   /**
-   * Ends a SIP call associated with a Live session by submitting a hangup request. Use the opaque
-   * `session_id` returned when the session was created or supplied in an incoming-call webhook,
-   * preserving its prefix and value unchanged. A 200 response confirms that the hangup request was
-   * accepted.
+   * Ends the SIP call associated with a Live session. Use the `session_id` returned when creating the
+   * session or provided in an incoming-call webhook, preserving its prefix and value unchanged. A 200
+   * response confirms that the hangup request was accepted.
    *
    * End a SIP call identified by session_id.
    */
@@ -423,9 +404,9 @@ export class LiveNamespace {
     return rejectLiveSession(this._config, params, requestOptions);
   }
   /**
-   * Downloads the stored audio recording for a Live session. Use the `session_id` returned when the
-   * session started with storage enabled. The recording is a stereo WAV file, with input audio in the
-   * left channel and output audio in the right channel.
+   * Downloads the recording for a stored Live session. Use the session ID returned when storage was
+   * enabled, and provide it in the documented `live_` identifier format. The response is a stereo WAV
+   * file with input audio in the left channel and output audio in the right channel.
    *
    * Get Live session content
    */

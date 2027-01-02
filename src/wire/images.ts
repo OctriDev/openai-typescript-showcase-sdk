@@ -5,6 +5,9 @@ import type { WireSchema, WireType } from "../client";
 
 export const wireImages: Record<string, WireSchema | WireType> = {
   CreateImageEditRequest: {
+    frameCount: { wire: "frame_count" },
+    frameDurationMs: { wire: "frame_duration_ms" },
+    encryptedEditState: { wire: "encrypted_edit_state" },
     responseFormat: { wire: "response_format" },
     outputFormat: { wire: "output_format" },
     outputCompression: { wire: "output_compression" },
@@ -13,6 +16,8 @@ export const wireImages: Record<string, WireSchema | WireType> = {
     partialImages: { wire: "partial_images" },
   },
   CreateImageRequest: {
+    frameCount: { wire: "frame_count" },
+    frameDurationMs: { wire: "frame_duration_ms" },
     responseFormat: { wire: "response_format" },
     outputFormat: { wire: "output_format" },
     outputCompression: { wire: "output_compression" },
@@ -23,8 +28,13 @@ export const wireImages: Record<string, WireSchema | WireType> = {
     responseFormat: { wire: "response_format" },
   },
   EditImageBodyJsonParam: {
+    frameCount: { wire: "frame_count" },
+    frameDurationMs: { wire: "frame_duration_ms" },
     images: { wire: "images", type: "ImageRefParam" },
+    previousRequestId: { wire: "previous_request_id" },
+    encryptedEditState: { wire: "encrypted_edit_state" },
     mask: { wire: "mask", type: "ImageRefParam" },
+    markup: { wire: "markup", type: "ImageRefParam" },
     inputFidelity: { wire: "input_fidelity" },
     safetyIdentifier: { wire: "safety_identifier" },
     outputFormat: { wire: "output_format" },
@@ -33,6 +43,7 @@ export const wireImages: Record<string, WireSchema | WireType> = {
   },
   Image: {
     b64Json: { wire: "b64_json" },
+    encryptedEditState: { wire: "encrypted_edit_state" },
     revisedPrompt: { wire: "revised_prompt" },
   },
   ImageEditCompletedEvent: {
@@ -74,6 +85,7 @@ export const wireImages: Record<string, WireSchema | WireType> = {
     data: { wire: "data", type: "Image" },
     outputFormat: { wire: "output_format" },
     usage: { wire: "usage", type: "ImageGenUsage" },
+    svgUsage: { wire: "svg_usage", type: "SvgUsage" },
   },
   ImagesUsage: {
     totalTokens: { wire: "total_tokens" },
@@ -83,14 +95,6 @@ export const wireImages: Record<string, WireSchema | WireType> = {
       wire: "input_tokens_details",
       fields: { textTokens: { wire: "text_tokens" }, imageTokens: { wire: "image_tokens" } },
     },
-  },
-  ImageGenOutputTokensDetails: {
-    imageTokens: { wire: "image_tokens" },
-    textTokens: { wire: "text_tokens" },
-  },
-  ImageGenInputUsageDetails: {
-    textTokens: { wire: "text_tokens" },
-    imageTokens: { wire: "image_tokens" },
   },
   ImageGenUsage: {
     inputTokens: { wire: "input_tokens" },

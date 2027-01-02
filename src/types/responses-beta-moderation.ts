@@ -3,7 +3,6 @@
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   hasUnknownTag,
@@ -36,9 +35,6 @@ export const checkBetaModeration: ResponseCheck = (value, path) => {
  * The moderation policy for the response input.
  */
 export interface BetaModerationConfigParam {
-  /**
-   * Required enumerated value serialized in the `mode` wire field.
-   */
   mode: BetaModerationMode;
   [key: string]: any;
 }
@@ -65,7 +61,6 @@ export interface BetaModerationErrorBody {
 /** Checks a {@link BetaModerationErrorBody} as the API sent it. */
 export const checkBetaModerationErrorBody: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "code", "message"]);
-  checkEnum(value, path, "type", ["error"]);
 };
 
 /**
@@ -124,9 +119,6 @@ export interface BetaModerationParam {
    * The moderation model to use for moderated completions, e.g. 'omni-moderation-latest'.
    */
   model: string;
-  /**
-   * Optional API value serialized in the `policy` wire field.
-   */
   policy?: BetaModerationPolicyParam | null;
   [key: string]: any;
 }
@@ -135,13 +127,7 @@ export interface BetaModerationParam {
  * The policy to apply to moderated response input and output.
  */
 export interface BetaModerationPolicyParam {
-  /**
-   * Optional API value serialized in the `input` wire field.
-   */
   input?: BetaModerationConfigParam | null;
-  /**
-   * Optional API value serialized in the `output` wire field.
-   */
   output?: BetaModerationConfigParam | null;
   [key: string]: any;
 }
@@ -187,5 +173,4 @@ export const checkBetaModerationResultBody: ResponseCheck = (value, path) => {
     "category_scores",
     "category_applied_input_types",
   ]);
-  checkEnum(value, path, "type", ["moderation_result"]);
 };

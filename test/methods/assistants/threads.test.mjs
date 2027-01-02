@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -30,6 +31,36 @@ import {
   getMessage,
 } from "../../../dist/methods/assistants/threads.js";
 
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "assistant_id",
+  "chunk_overlap_tokens",
+  "chunking_strategy",
+  "code_interpreter",
+  "file_id",
+  "file_ids",
+  "file_search",
+  "image_file",
+  "image_url",
+  "json_schema",
+  "last_messages",
+  "max_chunk_size_tokens",
+  "max_completion_tokens",
+  "max_num_results",
+  "max_prompt_tokens",
+  "parallel_tool_calls",
+  "ranking_options",
+  "response_format",
+  "score_threshold",
+  "tool_choice",
+  "tool_resources",
+  "top_p",
+  "truncation_strategy",
+  "vector_store_ids",
+  "vector_stores",
+]);
+
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
 // expressions reference `config` as their first argument — a `const` inside
@@ -47,7 +78,7 @@ const CALL = {
     renamedKeys: ["created_at", "tool_resources"],
     invoke: (bag) =>
       createThread(config, {
-        messages: bag.__body?.["messages"],
+        messages: inSdkNames(bag.__body?.["messages"], "CreateMessageRequest"),
         toolResources: bag.__body?.["tool_resources"],
         metadata: bag.__body?.["metadata"],
       }),
@@ -59,10 +90,10 @@ const CALL = {
     invoke: (bag) =>
       createThreadAndRun(config, {
         assistantId: bag.__body?.["assistant_id"],
-        thread: bag.__body?.["thread"],
+        thread: inSdkNames(bag.__body?.["thread"], "CreateThreadRequest"),
         model: bag.__body?.["model"],
         instructions: bag.__body?.["instructions"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "CreateThreadAndRunRequestToolsItem"),
         toolResources: bag.__body?.["tool_resources"],
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
@@ -73,7 +104,10 @@ const CALL = {
         truncationStrategy: bag.__body?.["truncation_strategy"],
         toolChoice: bag.__body?.["tool_choice"],
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
       }),
   },
   createThreadAndRunStream: {
@@ -84,10 +118,10 @@ const CALL = {
       createThreadAndRunStream(config, {
         assistantId: bag.__body?.["assistant_id"],
         stream: bag.__body?.["stream"],
-        thread: bag.__body?.["thread"],
+        thread: inSdkNames(bag.__body?.["thread"], "CreateThreadRequest"),
         model: bag.__body?.["model"],
         instructions: bag.__body?.["instructions"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "CreateThreadAndRunRequestToolsItem"),
         toolResources: bag.__body?.["tool_resources"],
         metadata: bag.__body?.["metadata"],
         temperature: bag.__body?.["temperature"],
@@ -97,7 +131,10 @@ const CALL = {
         truncationStrategy: bag.__body?.["truncation_strategy"],
         toolChoice: bag.__body?.["tool_choice"],
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
-        responseFormat: bag.__body?.["response_format"],
+        responseFormat: inSdkNames(
+          bag.__body?.["response_format"],
+          "AssistantsApiResponseFormatOption",
+        ),
       }),
   },
   getThread: {
@@ -182,7 +219,9 @@ const CALL = {
 
 test("assistants/threads methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -288,7 +327,7 @@ test("assistants/threads methods reach the mock server and decode its responses"
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -299,7 +338,7 @@ test("assistants/threads methods reach the mock server and decode its responses"
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

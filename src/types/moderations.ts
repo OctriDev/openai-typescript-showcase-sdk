@@ -4,14 +4,37 @@
 import {
   type ResponseCheck,
   checkField,
+  checkFirstFit,
   checkItems,
   nullWhenMissing,
   requireFields,
 } from "../response-checks";
 
 /**
- * Typed representation of the `CreateModerationRequest` API schema.
+ * CreateCSAMModerationResponse
  */
+export interface CreateCSAMModerationResponse {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: "omni-moderation-csam-latest";
+  /**
+   * Results
+   */
+  results: CSAMModerationResult[];
+  [key: string]: any;
+}
+
+/** Checks a {@link CreateCSAMModerationResponse} as the API sent it. */
+export const checkCreateCSAMModerationResponse: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id", "model", "results"]);
+  checkItems(value, path, "results", checkCSAMModerationResult);
+};
+
 export interface CreateModerationRequest {
   /**
    * Input (or inputs) to classify. Can be a single string, an array of strings, or
@@ -19,11 +42,10 @@ export interface CreateModerationRequest {
    */
   input: string | string[] | CreateModerationRequestInputItem[];
   /**
-   * The content moderation model you would like to use. Learn more in
-   * [the moderation guide](https://developers.openai.com/api/docs/guides/moderation), and learn about
-   * available models [here](https://developers.openai.com/api/docs/guides/moderation).
+   * Use `omni-moderation-latest` for [text and image moderation](https://developers.openai.com/api/docs/guides/moderation).
+   * Approved organizations can use `omni-moderation-csam-latest` with a single `image_url` input.
    *
-   * @example "omni-moderation-2024-09-26"
+   * @example "omni-moderation-latest"
    */
   model?: string;
   [key: string]: any;
@@ -57,7 +79,7 @@ export type CreateModerationRequestInputItem =
       /**
        * A string of text to classify.
        *
-       * @example "I want to kill them"
+       * @example "...text to classify goes here..."
        */
       text: string;
       [key: string]: any;
@@ -107,13 +129,7 @@ export interface CreateModerationResponse {
        * Harassment content that also includes violence or serious harm towards any target.
        */
       harassmentThreatening: boolean;
-      /**
-       * Required `boolean` value serialized in the `illicit` wire field.
-       */
       illicit: boolean | null;
-      /**
-       * Required `boolean` value serialized in the `illicit/violent` wire field.
-       */
       illicitViolent: boolean | null;
       /**
        * Content that promotes, encourages, or depicts acts of self-harm, such as suicide, cutting, and eating disorders.
@@ -210,27 +226,27 @@ export interface CreateModerationResponse {
       /**
        * The applied input type(s) for the category 'hate'.
        */
-      hate: ("text" | (string & {}))[];
+      hate: "text"[];
       /**
        * The applied input type(s) for the category 'hate/threatening'.
        */
-      hateThreatening: ("text" | (string & {}))[];
+      hateThreatening: "text"[];
       /**
        * The applied input type(s) for the category 'harassment'.
        */
-      harassment: ("text" | (string & {}))[];
+      harassment: "text"[];
       /**
        * The applied input type(s) for the category 'harassment/threatening'.
        */
-      harassmentThreatening: ("text" | (string & {}))[];
+      harassmentThreatening: "text"[];
       /**
        * The applied input type(s) for the category 'illicit'.
        */
-      illicit: ("text" | (string & {}))[];
+      illicit: "text"[];
       /**
        * The applied input type(s) for the category 'illicit/violent'.
        */
-      illicitViolent: ("text" | (string & {}))[];
+      illicitViolent: "text"[];
       /**
        * The applied input type(s) for the category 'self-harm'.
        */
@@ -250,7 +266,7 @@ export interface CreateModerationResponse {
       /**
        * The applied input type(s) for the category 'sexual/minors'.
        */
-      sexualMinors: ("text" | (string & {}))[];
+      sexualMinors: "text"[];
       /**
        * The applied input type(s) for the category 'violence'.
        */
@@ -327,4 +343,106 @@ export const checkCreateModerationResponse: ResponseCheck = (value, path) => {
       ]);
     });
   });
+};
+
+export type CreateModerationResponseValue = CreateModerationResponse | CreateCSAMModerationResponse;
+
+/** Checks a {@link CreateModerationResponseValue} as the API sent it. */
+export const checkCreateModerationResponseValue: ResponseCheck = (value, path) => {
+  if (typeof value === "object") {
+    checkFirstFit(value, path, [checkCreateModerationResponse, checkCreateCSAMModerationResponse]);
+  }
+};
+
+/**
+ * CSAMCategoryAppliedInputTypes
+ */
+export interface CSAMCategoryAppliedInputTypes {
+  /**
+   * Likely-Csam
+   */
+  likelyCsam: "image"[];
+  /**
+   * Likely-Csam/Gen-Ai
+   */
+  likelyCsamGenAi: "image"[];
+}
+
+/** Checks a {@link CSAMCategoryAppliedInputTypes} as the API sent it. */
+export const checkCSAMCategoryAppliedInputTypes: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["likely-csam", "likely-csam/gen-ai"]);
+};
+
+/**
+ * CSAMCategoryFlags
+ */
+export interface CSAMCategoryFlags {
+  /**
+   * Likely-Csam
+   */
+  likelyCsam: boolean;
+  /**
+   * Likely-Csam/Gen-Ai
+   */
+  likelyCsamGenAi: boolean;
+}
+
+/** Checks a {@link CSAMCategoryFlags} as the API sent it. */
+export const checkCSAMCategoryFlags: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["likely-csam", "likely-csam/gen-ai"]);
+};
+
+/**
+ * CSAMCategoryScores
+ */
+export interface CSAMCategoryScores {
+  /**
+   * Likely-Csam
+   */
+  likelyCsam: number;
+  /**
+   * Likely-Csam/Gen-Ai
+   */
+  likelyCsamGenAi: number;
+}
+
+/** Checks a {@link CSAMCategoryScores} as the API sent it. */
+export const checkCSAMCategoryScores: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["likely-csam", "likely-csam/gen-ai"]);
+};
+
+/**
+ * CSAMModerationResult
+ */
+export interface CSAMModerationResult {
+  /**
+   * Whether either CSAM category was flagged.
+   */
+  flagged: boolean;
+  /**
+   * Whether the image was flagged in each category.
+   */
+  categories: CSAMCategoryFlags;
+  /**
+   * The classifier score for each category.
+   */
+  categoryScores: CSAMCategoryScores;
+  /**
+   * The input types evaluated for each category.
+   */
+  categoryAppliedInputTypes: CSAMCategoryAppliedInputTypes;
+  [key: string]: any;
+}
+
+/** Checks a {@link CSAMModerationResult} as the API sent it. */
+export const checkCSAMModerationResult: ResponseCheck = (value, path) => {
+  requireFields(value, path, [
+    "flagged",
+    "categories",
+    "category_scores",
+    "category_applied_input_types",
+  ]);
+  checkField(value, path, "categories", checkCSAMCategoryFlags);
+  checkField(value, path, "category_scores", checkCSAMCategoryScores);
+  checkField(value, path, "category_applied_input_types", checkCSAMCategoryAppliedInputTypes);
 };

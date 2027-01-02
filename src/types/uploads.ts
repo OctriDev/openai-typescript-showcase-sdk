@@ -3,15 +3,12 @@
 
 import type { FileExpirationAfter } from "./shared-file";
 
-import type { OpenAIFile } from "./shared-http-error";
+import type { OpenAIFile } from "./shared-mcp-protocol-error";
 
 import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
-import { checkOpenAIFile } from "./shared-http-error";
+import { checkOpenAIFile } from "./shared-mcp-protocol-error";
 
-/**
- * Typed representation of the `AddUploadPartRequest` API schema.
- */
 export interface AddUploadPartRequest {
   /**
    * The chunk of bytes for this Part.
@@ -19,9 +16,6 @@ export interface AddUploadPartRequest {
   data: Blob | File;
 }
 
-/**
- * Typed representation of the `CompleteUploadRequest` API schema.
- */
 export interface CompleteUploadRequest {
   /**
    * The ordered list of Part IDs.
@@ -33,9 +27,6 @@ export interface CompleteUploadRequest {
   md5?: string;
 }
 
-/**
- * Typed representation of the `CreateUploadRequest` API schema.
- */
 export interface CreateUploadRequest {
   /**
    * The name of the file to upload.
@@ -103,7 +94,7 @@ export interface Upload {
   /**
    * The object type, which is always "upload".
    */
-  object?: "upload" | (string & {});
+  object?: "upload";
   /**
    * The ready File object after the Upload is completed.
    */
@@ -144,7 +135,7 @@ export interface UploadPart {
   /**
    * The object type, which is always `upload.part`.
    */
-  object: "upload.part" | (string & {});
+  object: "upload.part";
   [key: string]: any;
 }
 

@@ -24,7 +24,7 @@ export interface InlineCapabilitySourceParamBase64 {
   /**
    * The archive media type, always `application/zip`.
    */
-  mediaType: "application/zip" | (string & {});
+  mediaType: "application/zip";
   /**
    * Standard-base64 encoded ZIP archive bytes.
    */

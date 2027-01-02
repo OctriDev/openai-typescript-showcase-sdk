@@ -3,6 +3,7 @@
 
 import {
   SdkAuthError,
+  SdkHttpError,
   SdkResponseDecodeError,
   SdkStreamParseError,
   SdkValidationError,
@@ -60,6 +61,8 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
       deleteVoiceConsent: [["ApiKeyAuth"]],
 
       createVoice: [["ApiKeyAuth"]],
+
+      deleteVoice: [["ApiKeyAuth"]],
 
       createBatch: [["ApiKeyAuth"]],
 
@@ -557,7 +560,57 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
 
       retrieveSafetyAlert: [["ApiKeyAuth"]],
 
+      addanexternalkeyconfigforanorganization: [["AdminApiKeyAuth"]],
+
+      listtheexternalkeyconfigsregisteredontheuserSorganization: [["AdminApiKeyAuth"]],
+
+      retrieveanexternalkeyregistration: [["AdminApiKeyAuth"]],
+
+      deleteanexternalkeyconfigfortheuserSorganization: [["AdminApiKeyAuth"]],
+
+      validateanexternalkeyconfigfortheuserSorganization: [["AdminApiKeyAuth"]],
+
       downloadLiveRecording: [["ApiKeyAuth"]],
+
+      getorganizationtextwatermarkingsettings: [["AdminApiKeyAuth"]],
+
+      updateorganizationtextwatermarkingsettings: [["AdminApiKeyAuth"]],
+
+      getprojecttextwatermarkingsettings: [["AdminApiKeyAuth"]],
+
+      updateprojecttextwatermarkingsettings: [["AdminApiKeyAuth"]],
+
+      getOrganizationProfile: [["AdminApiKeyAuth"]],
+
+      updateOrganizationProfile: [["AdminApiKeyAuth"]],
+
+      retrieveorganizationservicetiersettings: [["AdminApiKeyAuth"]],
+
+      updateorganizationservicetiersettings: [["AdminApiKeyAuth"]],
+
+      retrieveorganizationApIkeysettings: [["AdminApiKeyAuth"]],
+
+      updateorganizationApIkeysettings: [["AdminApiKeyAuth"]],
+
+      listPlatformworkloadidentityproviders: [["AdminApiKeyAuth"]],
+
+      createPlatformworkloadidentityprovider: [["AdminApiKeyAuth"]],
+
+      retrievePlatformworkloadidentityprovider: [["AdminApiKeyAuth"]],
+
+      updatePlatformworkloadidentityprovider: [["AdminApiKeyAuth"]],
+
+      deletePlatformworkloadidentityprovider: [["AdminApiKeyAuth"]],
+
+      listPlatformworkloadidentityfederationrules: [["AdminApiKeyAuth"]],
+
+      createPlatformworkloadidentityfederationrule: [["AdminApiKeyAuth"]],
+
+      retrievePlatformworkloadidentityfederationrule: [["AdminApiKeyAuth"]],
+
+      updatePlatformworkloadidentityfederationrule: [["AdminApiKeyAuth"]],
+
+      deletePlatformworkloadidentityfederationrule: [["AdminApiKeyAuth"]],
 
       decisionsUsage: [["AdminApiKeyAuth"]],
 
@@ -583,7 +636,39 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
 
       updateProjectSpendLimit: [["AdminApiKeyAuth"]],
 
+      getOrganizationApiKeyExpiryPolicy: [["AdminApiKeyAuth"]],
+
+      getProjectApiKeyExpiryPolicy: [["AdminApiKeyAuth"]],
+
+      retrieveprojectservicetiersettings: [["AdminApiKeyAuth"]],
+
+      updateprojectservicetiersettings: [["AdminApiKeyAuth"]],
+
       createProjectsServiceAccountApiKey: [["AdminApiKeyAuth"]],
+
+      retrieveahealthalert: [["AdminApiKeyAuth"]],
+
+      createahealthalertrule: [["AdminApiKeyAuth"]],
+
+      listhealthalertrules: [["AdminApiKeyAuth"]],
+
+      retrieveahealthalertrule: [["AdminApiKeyAuth"]],
+
+      updateahealthalertrule: [["AdminApiKeyAuth"]],
+
+      deleteahealthalertrule: [["AdminApiKeyAuth"]],
+
+      retrieveaprojecthealthalert: [["AdminApiKeyAuth"]],
+
+      createaprojecthealthalertrule: [["AdminApiKeyAuth"]],
+
+      listprojecthealthalertrules: [["AdminApiKeyAuth"]],
+
+      retrieveaprojecthealthalertrule: [["AdminApiKeyAuth"]],
+
+      updateaprojecthealthalertrule: [["AdminApiKeyAuth"]],
+
+      deleteaprojecthealthalertrule: [["AdminApiKeyAuth"]],
 
       createContentProvenanceChecks: [["ApiKeyAuth"]],
 
@@ -647,6 +732,26 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
 
       createDecision: [["ApiKeyAuth"]],
 
+      createAgentAutomation: [["ApiKeyAuth"]],
+
+      listAgentAutomations: [["ApiKeyAuth"]],
+
+      getAgentAutomation: [["ApiKeyAuth"]],
+
+      updateAgentAutomation: [["ApiKeyAuth"]],
+
+      deleteAgentAutomation: [["ApiKeyAuth"]],
+
+      pauseAgentAutomation: [["ApiKeyAuth"]],
+
+      resumeAgentAutomation: [["ApiKeyAuth"]],
+
+      createAgentAutomationInvocation: [["ApiKeyAuth"]],
+
+      listAgentAutomationInvocations: [["ApiKeyAuth"]],
+
+      getAgentAutomationInvocation: [["ApiKeyAuth"]],
+
       listAgentEnvironments: [["ApiKeyAuth"]],
 
       createAgentEnvironment: [["ApiKeyAuth"]],
@@ -656,6 +761,36 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
       listAgentEnvironmentFiles: [["ApiKeyAuth"]],
 
       createAgentEnvironmentFile: [["ApiKeyAuth"]],
+
+      createHistoryStore: [["ApiKeyAuth"]],
+
+      listHistoryStores: [["ApiKeyAuth"]],
+
+      retrieveHistoryStore: [["ApiKeyAuth"]],
+
+      updateHistoryStore: [["ApiKeyAuth"]],
+
+      deleteHistoryStore: [["ApiKeyAuth"]],
+
+      listHistoryStoreSessions: [["ApiKeyAuth"]],
+
+      createMemoryStore: [["ApiKeyAuth"]],
+
+      listMemoryStores: [["ApiKeyAuth"]],
+
+      retrieveMemoryStore: [["ApiKeyAuth"]],
+
+      updateMemoryStore: [["ApiKeyAuth"]],
+
+      createMemoryNote: [["ApiKeyAuth"]],
+
+      listMemoryNotes: [["ApiKeyAuth"]],
+
+      retrieveMemoryNote: [["ApiKeyAuth"]],
+
+      updateMemoryNote: [["ApiKeyAuth"]],
+
+      deleteMemoryNote: [["ApiKeyAuth"]],
 
       listAgentSessionSubagents: [["ApiKeyAuth"]],
 
@@ -715,6 +850,10 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
 
       listAgentSessionItems: [["ApiKeyAuth"]],
 
+      listAgentSessionOutcomeEvaluations: [["ApiKeyAuth"]],
+
+      getAgentSessionOutcomeEvaluation: [["ApiKeyAuth"]],
+
       listAgentSessionTraces: [["ApiKeyAuth"]],
 
       listAgentSessionTurns: [["ApiKeyAuth"]],
@@ -742,6 +881,22 @@ const OPERATION_SECURITY: Readonly<Record<string, readonly (readonly string[])[]
       rotateVaultCredential: [["ApiKeyAuth"]],
 
       deleteVaultCredential: [["ApiKeyAuth"]],
+
+      listOrganizationWebhookEndpoints: [["AdminApiKeyAuth"]],
+
+      createOrganizationWebhookEndpoint: [["AdminApiKeyAuth"]],
+
+      retrieveOrganizationWebhookEndpoint: [["AdminApiKeyAuth"]],
+
+      updateOrganizationWebhookEndpoint: [["AdminApiKeyAuth"]],
+
+      deleteOrganizationWebhookEndpoint: [["AdminApiKeyAuth"]],
+
+      rotateOrganizationWebhookEndpointSigningSecret: [["AdminApiKeyAuth"]],
+
+      testOrganizationWebhookEndpoint: [["AdminApiKeyAuth"]],
+
+      listOrganizationWebhookEventTypes: [["AdminApiKeyAuth"]],
 
       listWebhookEndpoints: [["ApiKeyAuth"]],
 
@@ -859,6 +1014,24 @@ const CREDENTIAL_HEADERS: ReadonlySet<string> = new Set([
   "cookie",
 ]);
 const CREDENTIAL_QUERY: ReadonlySet<string> = new Set<string>([]);
+
+const MISSING_CREDENTIAL =
+  "The request carried no credential. Set auth.apiKeyAuth or auth.adminApiKeyAuth, or OPENAI_API_KEY or OPENAI_ADMIN_KEY in the environment.";
+
+/** The refusal of a request, which says what to set when the request carried no credential. */
+export function explainRefusal(
+  error: SdkHttpError,
+  { url, headers }: Pick<SdkRequest, "url" | "headers">,
+): SdkHttpError {
+  const isRefusal = error.statusCode === 401 || error.statusCode === 403;
+  const query = new URLSearchParams(url.split("?")[1]);
+  const isSigned =
+    Object.keys(headers).some((name) => CREDENTIAL_HEADERS.has(name.toLowerCase())) ||
+    [...query.keys()].some((name) => CREDENTIAL_QUERY.has(name));
+  if (isRefusal && !isSigned)
+    error.message = `${error.message.replace(/\.$/, "")}. ${MISSING_CREDENTIAL}`;
+  return error;
+}
 const REDIRECT_STATUSES: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
 const MAX_REDIRECTS = 20;
 
@@ -1102,24 +1275,56 @@ export function buildUrl(
  * caller didn't populate are silently skipped — callers only need to set the
  * schemes they actually use.
  */
+
+/**
+ * The credentials in the variables this API names, in Node, Bun and Deno. A browser has
+ * none, and Deno refuses to tell without `--allow-env`.
+ */
+export function environmentAuth(): ClientAuth {
+  const { process } = globalThis as { process?: { env: Record<string, string | undefined> } };
+  const read = (name: string) => {
+    try {
+      return process?.env[name];
+    } catch {
+      return undefined;
+    }
+  };
+  const apiKeyAuth = read("OPENAI_API_KEY");
+  const adminApiKeyAuth = read("OPENAI_ADMIN_KEY");
+
+  return {
+    ...(apiKeyAuth && { apiKeyAuth }),
+    ...(adminApiKeyAuth && { adminApiKeyAuth }),
+  };
+}
+
+/** What the caller configured, or what the environment holds when they gave no credential at all. */
+export function authFor(config: ClientConfig, headers: Record<string, string>): ClientAuth {
+  const isGiven =
+    Object.entries(config.auth ?? {}).some(([name, value]) => name !== "headers" && value) ||
+    Object.keys(headers).some(
+      (name) => name.toLowerCase() !== "cookie" && CREDENTIAL_HEADERS.has(name.toLowerCase()),
+    );
+  return isGiven ? (config.auth ?? {}) : environmentAuth();
+}
 export async function applyAuth(
   config: ClientConfig,
   headers: Record<string, string>,
   _query: Record<string, string>,
   operationId?: string,
 ): Promise<void> {
+  const auth = authFor(config, headers);
+
   // Refusal comes first: an operation this package cannot satisfy must fail even
   // when the caller configured no credentials at all. Only the schemes of the
   // chosen alternative are then applied, so a credential configured for one
   // operation never travels on another.
-  const _selected =
-    operationId === undefined ? null : selectAuthAlternative(operationId, config.auth ?? {});
+  const _selected = operationId === undefined ? null : selectAuthAlternative(operationId, auth);
   const _applies = (scheme: string) => (_selected === null ? false : _selected.includes(scheme));
 
   // Not an early return: an operation whose chosen alternative requires a
   // credential must raise its scheme's diagnostic when none is configured,
   // rather than going out unauthenticated. Appliers skip absent fields.
-  const auth = config.auth ?? {};
 
   if (_applies("ApiKeyAuth") && auth.apiKeyAuth)
     headers["Authorization"] = "Bearer " + auth.apiKeyAuth;
@@ -1153,6 +1358,7 @@ export function serializeBody(
   body: unknown,
   contentType: string,
   bracketFields: readonly string[] = [],
+  partTypes: Readonly<Record<string, string>> = {},
 ): BodyInit | undefined {
   if (body === undefined) return undefined;
   // One JSON record per line; a JSON text sequence also starts each with RS.
@@ -1200,56 +1406,12 @@ export function serializeBody(
     }
     return params.toString();
   }
-  // multipart/form-data: build a FormData from the field map. Blob/File values
-  // become file parts; everything else is appended as a string. The runtime
-  // sets the Content-Type (with boundary), so the header isn't set manually.
   if (
     contentType.startsWith("multipart/form-data") &&
-    body !== null &&
-    typeof body === "object" &&
+    isPlainObject(body) &&
     !(body instanceof FormData)
-  ) {
-    const form = new FormData();
-    const append = (key: string, value: unknown): void => {
-      if (value === undefined) return;
-      if (Array.isArray(value)) {
-        for (const item of value) append(key, item);
-        return;
-      }
-      if (isMultipartPart(value)) {
-        let part: Blob;
-        if (value.data instanceof Blob) {
-          part = value.data;
-        } else if (value.data instanceof Uint8Array) {
-          // Copy into an ArrayBuffer-backed view. A caller may provide a
-          // Uint8Array<ArrayBufferLike> whose buffer is a SharedArrayBuffer,
-          // which is intentionally not accepted as a BlobPart by lib.dom.
-          const bytes = new Uint8Array(value.data.byteLength);
-          bytes.set(value.data);
-          part = new Blob([bytes.buffer], { type: value.contentType });
-        } else {
-          part = new Blob([value.data], { type: value.contentType });
-        }
-        form.append(key, part, value.filename);
-        return;
-      }
-      if (value instanceof Blob) {
-        const filename =
-          typeof File !== "undefined" && value instanceof File ? value.name : undefined;
-        form.append(key, value, filename);
-        return;
-      }
-      if (value !== null && typeof value === "object") {
-        form.append(key, JSON.stringify(value));
-        return;
-      }
-      form.append(key, value === null ? "null" : String(value));
-    };
-    for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
-      append(key, value);
-    }
-    return form;
-  }
+  )
+    return formBody(body, partTypes);
   // A structured body under a media type the SDK has no encoder for (XML,
   // multipart/related) is sent as JSON, the encoding the shared behavior cases expect;
   // fetch would otherwise send the text "[object Object]".
@@ -1257,6 +1419,64 @@ export function serializeBody(
     return JSON.stringify(body);
   }
   return body as BodyInit;
+}
+
+/** Whether one of the values, or of the items of a list among them, is a file. */
+export function holdsFile(...values: unknown[]): boolean {
+  return values.flat().some((value) => value instanceof Blob || value instanceof Uint8Array);
+}
+
+/**
+ * A form as one body, its parts in the order of the fields. FormData gives every
+ * part with a media type a file name, and a server takes such a part for a file.
+ */
+export function formBody(
+  fields: Record<string, unknown>,
+  partTypes: Readonly<Record<string, string>>,
+): Blob {
+  const boundary = `octri-${randomHex(16)}`;
+  const quoted = (text: string): string => `"${text.replace(/[\r\n"]/g, encodeURIComponent)}"`;
+  const parts: BlobPart[] = [];
+  const append = (name: string, value: unknown): void => {
+    if (value === undefined) return;
+    if (Array.isArray(value)) {
+      for (const item of value) append(name, item);
+      return;
+    }
+    const { data, contentType, filename } = formPart(name, value, partTypes[name]);
+    let head = `--${boundary}\r\nContent-Disposition: form-data; name=${quoted(name)}`;
+    if (filename !== undefined) head += `; filename=${quoted(filename)}`;
+    if (contentType) head += `\r\nContent-Type: ${contentType}`;
+    parts.push(`${head}\r\n\r\n`, data, "\r\n");
+  };
+  for (const [name, value] of Object.entries(fields)) append(name, value);
+  parts.push(`--${boundary}--\r\n`);
+  return new Blob(parts, { type: `multipart/form-data; boundary=${boundary}` });
+}
+
+/** What a part holds. A file without a name of its own has that of its field. */
+export function formPart(
+  name: string,
+  value: unknown,
+  declaredType?: string,
+): { data: BlobPart; contentType?: string; filename?: string } {
+  const part: Partial<MultipartPart> = isMultipartPart(value) ? value : {};
+  const data = isMultipartPart(value) ? value.data : value;
+  if (data instanceof Blob || data instanceof Uint8Array) {
+    const own = data instanceof Blob ? data.type : "";
+    return {
+      // A copy, because the bytes may be in shared memory, which a Blob refuses.
+      data: data instanceof Blob ? data : new Uint8Array(data),
+      contentType: part.contentType || own || declaredType || "application/octet-stream",
+      filename:
+        part.filename ?? (typeof File !== "undefined" && data instanceof File ? data.name : name),
+    };
+  }
+  return {
+    data: typeof data === "object" ? JSON.stringify(data) : String(data),
+    contentType: part.contentType ?? declaredType,
+    filename: part.filename,
+  };
 }
 
 export function isMultipartPart(value: unknown): value is MultipartPart {
@@ -1289,6 +1509,11 @@ export function isJsonMediaType(contentType: string): boolean {
   return mediaType === "application/json" || mediaType.endsWith("+json");
 }
 
+/** Whether a reply that may be JSON or text is text. */
+export function isPlainText(contentType: string): boolean {
+  return /^text\/(?!(?:[\w.-]+\+)?json\b)/i.test(contentType);
+}
+
 export function isResponseTextual(contentType: string): boolean {
   return (
     contentType.length === 0 || isJsonMediaType(contentType) || contentType.startsWith("text/")
@@ -1307,14 +1532,15 @@ export function parseJsonIfValid(
 
 export async function parseResponseBody(
   response: Response,
-  decoder: "auto" | "json" | "text" | "bytes" | "stream" | "empty" = "auto",
+  decoder: "auto" | "json" | "jsonOrText" | "text" | "bytes" | "stream" | "empty" = "auto",
 ): Promise<unknown> {
   if (decoder === "empty") return null;
   if (decoder === "text") return response.text();
   if (decoder === "stream") return response.body;
   if (decoder === "bytes") return response.blob();
   const contentType = response.headers.get("Content-Type") ?? "";
-  if (decoder === "json") {
+  if (decoder === "jsonOrText" && isPlainText(contentType)) return response.text();
+  if (decoder === "json" || decoder === "jsonOrText") {
     return parseJsonBody(await response.text(), response.status, collectHeaders(response));
   }
   if (response.status === 204 || response.status === 205) return null;
@@ -1350,10 +1576,9 @@ export function parseJsonBody(
 }
 
 /**
- * Whether an attempt that produced no response may be repeated. A timeout or reset says
- * nothing about whether the server processed the request, so repeating is safe only for an
- * idempotent method, or when a key was sent to an operation that declares the server
- * deduplicates on it.
+ * Whether a request may be repeated after an attempt that the server may have processed: one
+ * without a response, or with a 500. That is safe only for an idempotent method, or when a key
+ * was sent to an operation that declares the server deduplicates on it.
  */
 const IDEMPOTENCY_KEY_OPERATIONS: ReadonlySet<string> = new Set([
   "createAgentEnvironment",
@@ -1370,30 +1595,31 @@ export function mayRepeatRequest(
 }
 
 export function shouldRetryStatus(
-  method: string,
   status: number,
   retryOn: readonly number[],
+  mayRepeat: boolean,
 ): boolean {
-  if (!retryOn.includes(status)) return false;
-  if (IDEMPOTENT_METHODS.has(method)) return true;
-  return ALWAYS_RETRYABLE_STATUSES.has(status);
+  return retryOn.includes(status) && (mayRepeat || ALWAYS_RETRYABLE_STATUSES.has(status));
 }
 
-export function computeBackoff(
+/** The longest wait a server can ask for with `Retry-After`, unless `maxBackoffMs` is longer. */
+const MAX_RETRY_AFTER_MS = 60_000;
+
+/**
+ * The wait before the next attempt: as long as the server asks for, in seconds.
+ * Null when that is more than the SDK waits, since an earlier attempt would fail too.
+ */
+export function retryDelay(
   retry: RetryConfig,
   attempt: number,
-  retryAfter: string | null,
-): number {
-  if (retryAfter) {
-    const seconds = Number(retryAfter);
-    if (!Number.isNaN(seconds) && seconds > 0) {
-      return Math.min(seconds * 1000, retry.maxBackoffMs);
-    }
-    const date = Date.parse(retryAfter);
-    if (!Number.isNaN(date)) {
-      return Math.min(Math.max(date - Date.now(), 0), retry.maxBackoffMs);
-    }
-  }
+  retryAfter: number | null,
+): number | null {
+  if (!retryAfter) return computeBackoff(retry, attempt);
+  const asked = retryAfter * 1000;
+  return asked <= Math.max(MAX_RETRY_AFTER_MS, retry.maxBackoffMs) ? asked : null;
+}
+
+export function computeBackoff(retry: RetryConfig, attempt: number): number {
   const exponential = retry.backoffMs * 2 ** (attempt - 1);
   const jitter = Math.random() * retry.backoffMs;
   return Math.min(exponential + jitter, retry.maxBackoffMs);

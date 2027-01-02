@@ -10,7 +10,7 @@ export interface VectorStoreFileContentResponse {
   /**
    * The object type, which is always `vector_store.file_content.page`
    */
-  object: "vector_store.file_content.page" | (string & {});
+  object: "vector_store.file_content.page";
   /**
    * Parsed content of the file.
    */
@@ -29,9 +29,6 @@ export interface VectorStoreFileContentResponse {
    * Indicates if there are more content pages to fetch.
    */
   hasMore: boolean;
-  /**
-   * Required `string` value serialized in the `next_page` wire field.
-   */
   nextPage: string | null;
   [key: string]: any;
 }

@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -19,6 +20,17 @@ import {
 import { configureClient } from "../../dist/client.js";
 import { SdkHttpError, SdkNetworkError, SdkResponseDecodeError } from "../../dist/errors.js";
 import { createDecision } from "../../dist/methods/decisions.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "call_id",
+  "image_url",
+  "prompt_cache_breakpoint",
+  "prompt_cache_key",
+  "prompt_cache_options",
+  "safety_identifier",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -37,8 +49,8 @@ const CALL = {
     invoke: (bag) =>
       createDecision(config, {
         model: bag.__body?.["model"],
-        input: bag.__body?.["input"],
-        questions: bag.__body?.["questions"],
+        input: inSdkNames(bag.__body?.["input"], "DecisionInput"),
+        questions: inSdkNames(bag.__body?.["questions"], "QuestionParam"),
         safetyIdentifier: bag.__body?.["safety_identifier"],
         promptCacheKey: bag.__body?.["prompt_cache_key"],
         promptCacheOptions: bag.__body?.["prompt_cache_options"],
@@ -48,7 +60,9 @@ const CALL = {
 
 test("decisions methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -154,7 +168,7 @@ test("decisions methods reach the mock server and decode its responses", async (
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -165,7 +179,7 @@ test("decisions methods reach the mock server and decode its responses", async (
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

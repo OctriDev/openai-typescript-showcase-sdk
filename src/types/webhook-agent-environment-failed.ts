@@ -9,7 +9,7 @@ export type WebhookAgentEnvironmentFailed = WebhookAgentSessionEnvelope & {
   /**
    * The event type. Always `agent.environment.failed`.
    */
-  type: "agent.environment.failed" | (string & {});
+  type: "agent.environment.failed";
   /**
    * Identifies the environment whose lifecycle changed.
    */

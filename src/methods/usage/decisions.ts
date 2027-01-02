@@ -89,17 +89,17 @@ function _decisionsUsage(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkPublicDecisionsUsageResponseResource),
+              checkResponse(response.data, checkPublicDecisionsUsageResponseResource),
               "PublicDecisionsUsageResponseResource",
             ) as PublicDecisionsUsageResponseResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -143,8 +143,8 @@ export async function* decisionsUsage(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.nextPage;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.nextPage ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -159,10 +159,10 @@ export async function* decisionsUsagePages(
     const _page = await _decisionsUsage(config, { ...params, page: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.nextPage;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.nextPage ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }

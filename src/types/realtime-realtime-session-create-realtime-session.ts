@@ -15,9 +15,9 @@ import type { Prompt } from "./shared-prompt";
 
 import type { VoiceIdsOrCustomVoice, VoiceIdsShared } from "./shared-voice";
 
-import { type ResponseCheck, checkField, checkItems } from "../response-checks";
+import { type ResponseCheck, checkField } from "../response-checks";
 
-import { checkRealtimeAudioFormats, checkRealtimeFunctionTool } from "./realtime-realtime";
+import { checkRealtimeAudioFormats } from "./realtime-realtime";
 
 /**
  * A new Realtime session configuration, with an ephemeral key. Default TTL
@@ -62,7 +62,7 @@ export interface RealtimeSessionCreateRequest {
    * `marin`, and `cedar`. You may also provide a custom voice object with an
    * `id`, for example `{ "id": "voice_1234" }`. Voice cannot be changed during
    * the session once the model has responded with audio at least once.
-   * Custom voices must be created from audio samples.
+   * Custom voices must be created from audio samples. Voices created from text prompts are supported only in Live.
    */
   voice?: VoiceIdsOrCustomVoice;
   /**
@@ -137,7 +137,7 @@ export interface RealtimeSessionCreateRequest {
     /**
      * The type of the tool, i.e. `function`.
      */
-    type?: "function" | (string & {});
+    type?: "function";
     /**
      * The name of the function.
      */
@@ -169,7 +169,7 @@ export interface RealtimeSessionCreateRequest {
    * limit output tokens, or `inf` for the maximum available tokens for a
    * given model. Defaults to `inf`.
    */
-  maxResponseOutputTokens?: number | "inf" | (string & {});
+  maxResponseOutputTokens?: number | "inf";
   /**
    * When the number of tokens in a conversation exceeds the model's input token limit, the
    * conversation be truncated, meaning messages (starting from the oldest) will not be included in
@@ -188,7 +188,10 @@ export interface RealtimeSessionCreateRequest {
   truncation?: RealtimeTruncation;
   /**
    * Reference to a prompt template and its variables.
-   * [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+   *
+   * This field is deprecated in favor of
+   * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+   * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
    */
   prompt?: Prompt | null;
   [key: string]: any;
@@ -196,7 +199,6 @@ export interface RealtimeSessionCreateRequest {
 
 export type RealtimeSessionCreateRequestTracing =
   | "auto"
-  | (string & {})
   | {
       /**
        * The name of the workflow to attach to this trace. This is used to
@@ -265,13 +267,7 @@ export interface RealtimeSessionCreateResponse {
    * Configuration for input and output audio for the session.
    */
   audio?: {
-    /**
-     * Optional object value serialized in the `input` wire field.
-     */
     input?: {
-      /**
-       * Optional API value serialized in the `format` wire field.
-       */
       format?: RealtimeAudioFormats;
       /**
        * Configuration for input audio transcription.
@@ -297,39 +293,19 @@ export interface RealtimeSessionCreateResponse {
          * Type of turn detection, only `server_vad` is currently supported.
          */
         type?: string;
-        /**
-         * Optional `number` value serialized in the `threshold` wire field.
-         */
         threshold?: number;
-        /**
-         * Optional `integer` value serialized in the `prefix_padding_ms` wire field.
-         */
         prefixPaddingMs?: number;
-        /**
-         * Optional `integer` value serialized in the `silence_duration_ms` wire field.
-         */
         silenceDurationMs?: number;
         [key: string]: any;
       } | null;
       [key: string]: any;
     };
-    /**
-     * Optional object value serialized in the `output` wire field.
-     */
     output?: {
-      /**
-       * Optional API value serialized in the `format` wire field.
-       */
       format?: RealtimeAudioFormats;
       /**
-       * Optional `string` value serialized in the `voice` wire field.
-       *
        * @example "ash"
        */
       voice?: VoiceIdsShared;
-      /**
-       * Optional `number` value serialized in the `speed` wire field.
-       */
       speed?: number;
       [key: string]: any;
     };
@@ -387,7 +363,7 @@ export interface RealtimeSessionCreateResponse {
    * limit output tokens, or `inf` for the maximum available tokens for a
    * given model. Defaults to `inf`.
    */
-  maxOutputTokens?: number | "inf" | (string & {});
+  maxOutputTokens?: number | "inf";
   [key: string]: any;
 }
 
@@ -401,12 +377,10 @@ export const checkRealtimeSessionCreateResponse: ResponseCheck = (value, path) =
       checkField(value, path, "format", checkRealtimeAudioFormats);
     });
   });
-  checkItems(value, path, "tools", checkRealtimeFunctionTool);
 };
 
 export type RealtimeSessionCreateResponseTracing =
   | "auto"
-  | (string & {})
   | {
       /**
        * The name of the workflow to attach to this trace. This is used to

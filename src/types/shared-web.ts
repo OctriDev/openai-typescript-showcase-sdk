@@ -3,7 +3,9 @@
 
 import type { ApproximateLocation } from "./shared-annotation";
 
-import type { SearchContentType, SearchContextSize } from "./shared-search";
+import type { Results } from "./shared-mcp-protocol-error";
+
+import type { SearchContentType, SearchContentTypes, SearchContextSize } from "./shared-search";
 
 import {
   type ResponseCheck,
@@ -12,10 +14,13 @@ import {
   checkFirstFit,
   checkItems,
   hasUnknownTag,
+  nullWhenMissing,
   requireFields,
 } from "../response-checks";
 
 import { checkApproximateLocation } from "./shared-annotation";
+
+import { checkResults } from "./shared-mcp-protocol-error";
 
 /**
  * Action type "find_in_page": Searches for a pattern within a loaded page.
@@ -39,7 +44,6 @@ export interface WebSearchActionFind {
 /** Checks a {@link WebSearchActionFind} as the API sent it. */
 export const checkWebSearchActionFind: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "pattern"]);
-  checkEnum(value, path, "type", ["find_in_page"]);
 };
 
 /**
@@ -60,7 +64,6 @@ export interface WebSearchActionOpenPage {
 /** Checks a {@link WebSearchActionOpenPage} as the API sent it. */
 export const checkWebSearchActionOpenPage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["open_page"]);
 };
 
 /**
@@ -86,7 +89,7 @@ export interface WebSearchActionSearch {
     /**
      * The type of source. Always `url`.
      */
-    type: "url" | (string & {});
+    type: "url";
     /**
      * The URL of the source.
      */
@@ -99,7 +102,6 @@ export interface WebSearchActionSearch {
 /** Checks a {@link WebSearchActionSearch} as the API sent it. */
 export const checkWebSearchActionSearch: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
-  checkEnum(value, path, "type", ["search"]);
   checkItems(value, path, "sources", (value, path) => {
     requireFields(value, path, ["type", "url"]);
   });
@@ -112,22 +114,10 @@ export type WebSearchApproximateLocation = {
   /**
    * The type of location approximation. Always `approximate`.
    */
-  type?: "approximate" | (string & {});
-  /**
-   * Optional `string` value serialized in the `country` wire field.
-   */
+  type?: "approximate";
   country?: string | null;
-  /**
-   * Optional `string` value serialized in the `region` wire field.
-   */
   region?: string | null;
-  /**
-   * Optional `string` value serialized in the `city` wire field.
-   */
   city?: string | null;
-  /**
-   * Optional `string` value serialized in the `timezone` wire field.
-   */
   timezone?: string | null;
   [key: string]: any;
 } | null;
@@ -140,6 +130,55 @@ export type WebSearchCallStatus =
   | "incomplete"
   | (string & {});
 
+export interface WebSearchImageResult {
+  /**
+   * The result type. Always `image_result`.
+   */
+  type: "image_result";
+  /**
+   * The canonical image URL for the result.
+   */
+  imageUrl: string;
+  thumbnailUrl: string | null;
+  /**
+   * The source website that published the image.
+   */
+  sourceWebsiteUrl: string;
+  caption: string | null;
+  /**
+   * Indexed original image width in pixels, when available. May differ from the current asset.
+   */
+  imageWidth?: number;
+  /**
+   * Indexed original image height in pixels, when available. May differ from the current asset.
+   */
+  imageHeight?: number;
+  /**
+   * Indexed thumbnail width in pixels, when available. May differ from the current asset.
+   */
+  thumbnailWidth?: number;
+  /**
+   * Indexed thumbnail height in pixels, when available. May differ from the current asset.
+   */
+  thumbnailHeight?: number;
+  [key: string]: any;
+}
+
+/** Checks a {@link WebSearchImageResult} as the API sent it. */
+export const checkWebSearchImageResult: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["type", "image_url", "source_website_url"]);
+  nullWhenMissing(value, ["thumbnail_url", "caption"]);
+};
+
+/**
+ * Image settings applied to web search.
+ */
+export interface WebSearchImageSettingsParam {
+  maxResults?: number | null;
+  caption?: boolean | null;
+  [key: string]: any;
+}
+
 /**
  * This tool searches the web for relevant results to use in a response. Learn more about the [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search).
  */
@@ -148,16 +187,13 @@ export interface WebSearchPreviewTool {
    * The type of the web search tool. One of `web_search_preview` or `web_search_preview_2025_03_11`.
    */
   type: "web_search_preview" | "web_search_preview_2025_03_11";
-  /**
-   * Optional API value serialized in the `user_location` wire field.
-   */
   userLocation?: ApproximateLocation | null;
   /**
    * High level guidance for the amount of context window space to use for the search. One of `low`, `medium`, or `high`. `medium` is the default.
    */
   searchContextSize?: SearchContextSize;
   /**
-   * Optional array value serialized in the `search_content_types` wire field.
+   * Response only. Omit this field when using `web_search_preview` or `web_search_preview_2025_03_11`. To choose which content types to search, use `web_search`.
    */
   searchContentTypes?: SearchContentType[];
   [key: string]: any;
@@ -168,6 +204,64 @@ export const checkWebSearchPreviewTool: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   checkEnum(value, path, "type", ["web_search_preview", "web_search_preview_2025_03_11"]);
   checkField(value, path, "user_location", checkApproximateLocation);
+};
+
+/**
+ * This tool searches the web for relevant results to use in a response. Learn more about the [web search tool](https://developers.openai.com/api/docs/guides/tools-web-search).
+ */
+export interface WebSearchPreviewToolRequest {
+  /**
+   * The type of the web search tool. One of `web_search_preview` or `web_search_preview_2025_03_11`.
+   */
+  type: "web_search_preview" | "web_search_preview_2025_03_11";
+  userLocation?: ApproximateLocation | null;
+  /**
+   * High level guidance for the amount of context window space to use for the search. One of `low`, `medium`, or `high`. `medium` is the default.
+   */
+  searchContextSize?: SearchContextSize;
+  [key: string]: any;
+}
+
+/**
+ * A `WebSearchResult` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownWebSearchResult {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type WebSearchResult =
+  | {
+      type: "text_result";
+      /**
+       * The URL of the webpage result.
+       */
+      url?: string;
+      /**
+       * The title of the webpage result.
+       */
+      title?: string;
+      /**
+       * The snippet of the webpage result.
+       */
+      snippet?: string;
+      [key: string]: any;
+    }
+  | WebSearchImageResult
+  | UnknownWebSearchResult;
+
+/** Checks a {@link WebSearchResult} as the API sent it. */
+export const checkWebSearchResult: ResponseCheck = (value, path) => {
+  if (!hasUnknownTag(value, "type", ["text_result", "image_result"])) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        (value, path) => {
+          requireFields(value, path, ["type"]);
+        },
+        checkWebSearchImageResult,
+      ]);
+    }
+  }
 };
 
 /**
@@ -207,6 +301,14 @@ export interface WebSearchTool {
    * High level guidance for the amount of context window space to use for the search. One of `low`, `medium`, or `high`. `medium` is the default.
    */
   searchContextSize?: "low" | "medium" | "high" | (string & {});
+  /**
+   * The content types to include in web search results.
+   */
+  searchContentTypes?: SearchContentTypes;
+  /**
+   * Image settings applied to web search.
+   */
+  imageSettings?: WebSearchImageSettingsParam;
   [key: string]: any;
 }
 
@@ -238,14 +340,15 @@ export interface WebSearchToolCall {
    * Includes details on how the model used the web (search, open_page, find_in_page).
    */
   action?: WebSearchToolCallAction;
+  results?: Results | null;
   [key: string]: any;
 }
 
 /** Checks a {@link WebSearchToolCall} as the API sent it. */
 export const checkWebSearchToolCall: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "status"]);
-  checkEnum(value, path, "type", ["web_search_call"]);
   checkField(value, path, "action", checkWebSearchToolCallAction);
+  checkField(value, path, "results", checkResults);
 };
 
 /**

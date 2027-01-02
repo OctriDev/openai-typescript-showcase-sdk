@@ -5,13 +5,10 @@ import type { ComparisonFilter } from "./shared-annotation";
 
 import type { CompoundFilter } from "./shared-compound";
 
-import type { VectorStoreFileAttributes } from "./shared-http-error";
+import type { VectorStoreFileAttributes } from "./shared-mcp-protocol-error";
 
 import { type ResponseCheck, checkItems, nullWhenMissing, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `VectorStoreSearchRequest` API schema.
- */
 export interface VectorStoreSearchRequest {
   /**
    * A query string for a search
@@ -37,9 +34,6 @@ export interface VectorStoreSearchRequest {
      * Enable re-ranking; set to `none` to disable, which can help reduce latency.
      */
     ranker?: "none" | "auto" | "default-2024-11-15" | (string & {});
-    /**
-     * Optional `number` value serialized in the `score_threshold` wire field.
-     */
     scoreThreshold?: number;
   };
 }
@@ -57,9 +51,6 @@ export type VectorStoreSearchRequestFilters =
   | CompoundFilter
   | UnknownVectorStoreSearchRequestFilters;
 
-/**
- * Typed representation of the `VectorStoreSearchResultContentObject` API schema.
- */
 export interface VectorStoreSearchResultContentObject {
   /**
    * The type of content.
@@ -76,9 +67,6 @@ export const checkVectorStoreSearchResultContentObject: ResponseCheck = (value, 
   requireFields(value, path, ["type", "text"]);
 };
 
-/**
- * Typed representation of the `VectorStoreSearchResultItem` API schema.
- */
 export interface VectorStoreSearchResultItem {
   /**
    * The ID of the vector store file.
@@ -113,17 +101,11 @@ export const checkVectorStoreSearchResultItem: ResponseCheck = (value, path) => 
   checkItems(value, path, "content", checkVectorStoreSearchResultContentObject);
 };
 
-/**
- * Typed representation of the `VectorStoreSearchResultsPage` API schema.
- */
 export interface VectorStoreSearchResultsPage {
   /**
    * The object type, which is always `vector_store.search_results.page`
    */
-  object: "vector_store.search_results.page" | (string & {});
-  /**
-   * Required array value serialized in the `search_query` wire field.
-   */
+  object: "vector_store.search_results.page";
   searchQuery: string[];
   /**
    * The list of search result items.
@@ -133,9 +115,6 @@ export interface VectorStoreSearchResultsPage {
    * Indicates if there are more results to fetch.
    */
   hasMore: boolean;
-  /**
-   * Required `string` value serialized in the `next_page` wire field.
-   */
   nextPage: string | null;
 }
 

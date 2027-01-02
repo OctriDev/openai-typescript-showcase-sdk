@@ -24,13 +24,15 @@ import {
   sdkPromise,
   sdkRequest,
   sdkResource,
+  toWire,
 } from "../client";
 import { validateRange } from "../validation";
 
 export type RetrieveSpendLimitsOrganizationError = PermissionErrorResponse | ErrorResponse;
 
 /**
- * Retrieves the hard spend limit configured for the organization. Use this operation to check the limit amount, currency, evaluation interval, and enforcement state.
+ * Retrieves the organization's hard spend limit. Use this operation to inspect the configured
+ * threshold, currency, evaluation interval, enforcement state, and notification settings.
  *
  * Get the organization's hard spend limit.
  */
@@ -49,17 +51,17 @@ export function retrieveSpendLimitsOrganization(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendLimitResource),
+              checkResponse(response.data, checkOrganizationSpendLimitResource),
               "OrganizationSpendLimitResource",
             ) as OrganizationSpendLimitResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -69,6 +71,11 @@ export type UpdateSpendLimitsOrganizationError = ErrorResponse | PermissionError
 export type UpdateSpendLimitsOrganizationParams = UpdateOrganizationSpendLimitBody;
 
 /**
+ * Creates or replaces the organization's hard spend limit. Supply `threshold_amount`, `currency`,
+ * and `interval`; `notification_channel` can be omitted to retain its current settings or set to
+ * null to reset to owner-only notifications. The response contains the configured limit and its
+ * enforcement and notification settings.
+ *
  * Create or replace the organization's hard spend limit.
  *
  * @param thresholdAmount - The hard spend limit amount, in cents.
@@ -79,7 +86,13 @@ export type UpdateSpendLimitsOrganizationParams = UpdateOrganizationSpendLimitBo
  */
 export function updateSpendLimitsOrganization(
   config: ClientConfig,
-  { thresholdAmount, currency, interval, ..._bodyExtras }: UpdateSpendLimitsOrganizationParams,
+  {
+    thresholdAmount,
+    currency,
+    interval,
+    notificationChannel,
+    ..._bodyExtras
+  }: UpdateSpendLimitsOrganizationParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<OrganizationSpendLimitResource>> {
   return sdkPromise(
@@ -98,21 +111,25 @@ export function updateSpendLimitsOrganization(
           threshold_amount: thresholdAmount,
           currency,
           interval,
+          notification_channel: toWire(
+            notificationChannel,
+            "SpendLimitEmailNotificationChannelParams",
+          ),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationSpendLimitResource),
+              checkResponse(response.data, checkOrganizationSpendLimitResource),
               "OrganizationSpendLimitResource",
             ) as OrganizationSpendLimitResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -120,9 +137,8 @@ export function updateSpendLimitsOrganization(
 export type DeleteSpendLimitsOrganizationError = PermissionErrorResponse | ErrorResponse;
 
 /**
- * Deletes the hard spend limit configured for the organization. Use this operation when the
- * organization should no longer enforce its configured spending threshold. The response confirms
- * whether the limit was deleted.
+ * Deletes the organization's hard spend limit. Use this operation when you want to remove the
+ * organization-level spending threshold. The response confirms whether the limit was deleted.
  *
  * Delete the organization's hard spend limit.
  */
@@ -141,12 +157,12 @@ export function deleteSpendLimitsOrganization(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () =>
-          checkResponse(_resp.data, checkOrganizationSpendLimitDeletedResource),
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkOrganizationSpendLimitDeletedResource),
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -158,7 +174,8 @@ export interface RetrieveSpendLimitsProjectParams {
 }
 
 /**
- * Retrieves the hard spend limit configured for a project. Use `project_id` to identify the project whose limit and enforcement state you want to inspect.
+ * Retrieves the hard spend limit configured for a project. Use the project identifier to inspect
+ * its threshold, currency, evaluation interval, enforcement state, and notification settings.
  *
  * Get a project's hard spend limit.
  *
@@ -185,17 +202,17 @@ export function retrieveSpendLimitsProject(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendLimitResource),
+              checkResponse(response.data, checkProjectSpendLimitResource),
               "ProjectSpendLimitResource",
             ) as ProjectSpendLimitResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -207,8 +224,7 @@ export interface DeleteSpendLimitsProjectParams {
 }
 
 /**
- * Deletes a project's hard spend limit. Use `project_id` to identify the project whose configured
- * spending threshold you want to remove. The response confirms whether the limit was deleted.
+ * Deletes a project's hard spend limit. Use `project_id` to identify the project whose spending threshold you want to remove. The response confirms whether the limit was deleted.
  *
  * Delete a project's hard spend limit.
  *
@@ -235,10 +251,12 @@ export function deleteSpendLimitsProject(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectSpendLimitDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkProjectSpendLimitDeletedResource),
+        ),
+        response.data,
       ),
   );
 }
@@ -250,9 +268,9 @@ export type UpdateProjectSpendLimitParams = UpdateProjectSpendLimitBody & {
 };
 
 /**
- * Creates or replaces a project's hard spend limit. Supply `threshold_amount`, `currency`, and
- * `interval` to set the spending threshold and the period used to evaluate it. The response
- * includes the resulting limit and its enforcement state.
+ * Creates or replaces a project's hard spend limit. Provide `threshold_amount`, `currency`, and
+ * `interval`; you can also configure notification settings or leave them unchanged. The response
+ * contains the resulting spend limit configuration.
  *
  * Create or replace a project's hard spend limit.
  *
@@ -266,7 +284,14 @@ export type UpdateProjectSpendLimitParams = UpdateProjectSpendLimitBody & {
  */
 export function updateProjectSpendLimit(
   config: ClientConfig,
-  { projectId, thresholdAmount, currency, interval, ..._bodyExtras }: UpdateProjectSpendLimitParams,
+  {
+    projectId,
+    thresholdAmount,
+    currency,
+    interval,
+    notificationChannel,
+    ..._bodyExtras
+  }: UpdateProjectSpendLimitParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<ProjectSpendLimitResource>> {
   return sdkPromise(
@@ -289,21 +314,25 @@ export function updateProjectSpendLimit(
           threshold_amount: thresholdAmount,
           currency,
           interval,
+          notification_channel: toWire(
+            notificationChannel,
+            "SpendLimitEmailNotificationChannelParams",
+          ),
         },
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectSpendLimitResource),
+              checkResponse(response.data, checkProjectSpendLimitResource),
               "ProjectSpendLimitResource",
             ) as ProjectSpendLimitResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -312,7 +341,8 @@ export class SpendLimitsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Retrieves the hard spend limit configured for the organization. Use this operation to check the limit amount, currency, evaluation interval, and enforcement state.
+   * Retrieves the organization's hard spend limit. Use this operation to inspect the configured
+   * threshold, currency, evaluation interval, enforcement state, and notification settings.
    *
    * Get the organization's hard spend limit.
    */
@@ -322,6 +352,11 @@ export class SpendLimitsNamespace {
     return retrieveSpendLimitsOrganization(this._config, requestOptions);
   }
   /**
+   * Creates or replaces the organization's hard spend limit. Supply `threshold_amount`, `currency`,
+   * and `interval`; `notification_channel` can be omitted to retain its current settings or set to
+   * null to reset to owner-only notifications. The response contains the configured limit and its
+   * enforcement and notification settings.
+   *
    * Create or replace the organization's hard spend limit.
    */
   updateOrganization(
@@ -331,9 +366,8 @@ export class SpendLimitsNamespace {
     return updateSpendLimitsOrganization(this._config, params, requestOptions);
   }
   /**
-   * Deletes the hard spend limit configured for the organization. Use this operation when the
-   * organization should no longer enforce its configured spending threshold. The response confirms
-   * whether the limit was deleted.
+   * Deletes the organization's hard spend limit. Use this operation when you want to remove the
+   * organization-level spending threshold. The response confirms whether the limit was deleted.
    *
    * Delete the organization's hard spend limit.
    */
@@ -343,7 +377,8 @@ export class SpendLimitsNamespace {
     return deleteSpendLimitsOrganization(this._config, requestOptions);
   }
   /**
-   * Retrieves the hard spend limit configured for a project. Use `project_id` to identify the project whose limit and enforcement state you want to inspect.
+   * Retrieves the hard spend limit configured for a project. Use the project identifier to inspect
+   * its threshold, currency, evaluation interval, enforcement state, and notification settings.
    *
    * Get a project's hard spend limit.
    */
@@ -354,8 +389,7 @@ export class SpendLimitsNamespace {
     return retrieveSpendLimitsProject(this._config, params, requestOptions);
   }
   /**
-   * Deletes a project's hard spend limit. Use `project_id` to identify the project whose configured
-   * spending threshold you want to remove. The response confirms whether the limit was deleted.
+   * Deletes a project's hard spend limit. Use `project_id` to identify the project whose spending threshold you want to remove. The response confirms whether the limit was deleted.
    *
    * Delete a project's hard spend limit.
    */
@@ -366,9 +400,9 @@ export class SpendLimitsNamespace {
     return deleteSpendLimitsProject(this._config, params, requestOptions);
   }
   /**
-   * Creates or replaces a project's hard spend limit. Supply `threshold_amount`, `currency`, and
-   * `interval` to set the spending threshold and the period used to evaluate it. The response
-   * includes the resulting limit and its enforcement state.
+   * Creates or replaces a project's hard spend limit. Provide `threshold_amount`, `currency`, and
+   * `interval`; you can also configure notification settings or leave them unchanged. The response
+   * contains the resulting spend limit configuration.
    *
    * Create or replace a project's hard spend limit.
    */

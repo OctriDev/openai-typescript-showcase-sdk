@@ -27,14 +27,11 @@ export interface BetaAutoCodeInterpreterToolParam {
   /**
    * Always `auto`.
    */
-  type: "auto" | (string & {});
+  type: "auto";
   /**
    * An optional list of uploaded files to make available to your code.
    */
   fileIds?: string[];
-  /**
-   * Optional API value serialized in the `memory_limit` wire field.
-   */
   memoryLimit?: BetaContainerMemoryLimit | null;
   /**
    * Network access policy for the container.

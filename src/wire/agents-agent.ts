@@ -4,32 +4,6 @@
 import type { WireSchema, WireType } from "../client";
 
 export const wireAgentsAgent: Record<string, WireSchema | WireType> = {
-  AgentEnvironmentListResource: {
-    data: { wire: "data", type: "PublicEnvironmentResource" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
-  AgentMessageItemResource: {
-    turnId: { wire: "turn_id" },
-    ["type"]: { wire: "type", is: "agent_message" },
-    senderAgentId: { wire: "sender_agent_id" },
-    recipientAgentId: { wire: "recipient_agent_id" },
-    content: { wire: "content", type: "AgentContentResource" },
-  },
-  AgentResource: {
-    createdAt: { wire: "created_at" },
-    updatedAt: { wire: "updated_at" },
-    serviceTier: { wire: "service_tier" },
-    tools: { wire: "tools", type: "PersistedAgentToolResource" },
-    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigResource" },
-  },
-  AgentListResource: {
-    data: { wire: "data", type: "AgentResource" },
-    firstId: { wire: "first_id" },
-    lastId: { wire: "last_id" },
-    hasMore: { wire: "has_more" },
-  },
   AgentToolResourceFunction: {
     ["type"]: { wire: "type", is: "function" },
     deferLoading: { wire: "defer_loading" },
@@ -51,6 +25,15 @@ export const wireAgentsAgent: Record<string, WireSchema | WireType> = {
   AgentToolResourceComputerUse: {
     ["type"]: { wire: "type", is: "computer_use" },
     includeScreenshots: { wire: "include_screenshots" },
+  },
+  AgentToolResourceMemory: {
+    ["type"]: { wire: "type", is: "memory" },
+    storeId: { wire: "store_id" },
+    memoryStoreId: { wire: "memory_store_id" },
+  },
+  AgentToolResourceHistory: {
+    ["type"]: { wire: "type", is: "history" },
+    storeId: { wire: "store_id" },
   },
   AgentToolConfigParamFunction: {
     ["type"]: { wire: "type", is: "function" },
@@ -74,19 +57,82 @@ export const wireAgentsAgent: Record<string, WireSchema | WireType> = {
     ["type"]: { wire: "type", is: "computer_use" },
     includeScreenshots: { wire: "include_screenshots" },
   },
-  AgentContentResource: "EncryptedContentResource",
+  AgentToolConfigParamMemory: {
+    ["type"]: { wire: "type", is: "memory" },
+    storeId: { wire: "store_id" },
+  },
+  AgentToolConfigParamHistory: {
+    ["type"]: { wire: "type", is: "history" },
+    storeId: { wire: "store_id" },
+  },
+  AgentEnvironmentListResource: {
+    data: { wire: "data", type: "PublicEnvironmentResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  AgentMessageItemResource: {
+    turnId: { wire: "turn_id" },
+    ["type"]: { wire: "type", is: "agent_message" },
+    senderAgentId: { wire: "sender_agent_id" },
+    recipientAgentId: { wire: "recipient_agent_id" },
+    content: { wire: "content", type: "AgentContentResource" },
+  },
+  AgentEnvironmentSkillResourceSkillReference: {
+    skillId: { wire: "skill_id" },
+  },
+  AgentEnvironmentResourceOpenaiHosted: {
+    ["type"]: { wire: "type", is: "openai_hosted" },
+    containerSize: { wire: "container_size" },
+    network: { wire: "network", type: "NetworkPolicyResource" },
+    skills: { wire: "skills", type: "AgentEnvironmentSkillResource" },
+    setupCommands: { wire: "setup_commands" },
+  },
+  AgentResource: {
+    createdAt: { wire: "created_at" },
+    updatedAt: { wire: "updated_at" },
+    defaultEnvironment: { wire: "default_environment", type: "AgentEnvironmentResource" },
+    serviceTier: { wire: "service_tier" },
+    tools: { wire: "tools", type: "PersistedAgentToolResource" },
+    multiAgent: { wire: "multi_agent", type: "MultiAgentConfigResource" },
+    experimental: { wire: "experimental", type: "ExperimentalConfigResource" },
+  },
+  AgentListResource: {
+    data: { wire: "data", type: "AgentResource" },
+    firstId: { wire: "first_id" },
+    lastId: { wire: "last_id" },
+    hasMore: { wire: "has_more" },
+  },
+  AgentEnvironmentParamOpenaiHosted: {
+    ["type"]: { wire: "type", is: "openai_hosted" },
+    setupCommands: { wire: "setup_commands" },
+    network: { wire: "network", type: "NetworkPolicyParam" },
+    capabilityDirectories: { wire: "capability_directories" },
+    skills: { wire: "skills", type: "HostedSkillParam" },
+    plugins: { wire: "plugins", type: "HostedPluginParam" },
+    files: { wire: "files", type: "HostedEnvironmentFileParam" },
+    containerSize: { wire: "container_size" },
+  },
   AgentToolResource: [
     "AgentToolResourceFunction",
     "AgentToolResourceMcp",
     "AgentToolResourceWebSearch",
     "AgentToolResourceComputerUse",
+    "AgentToolResourceMemory",
+    "AgentToolResourceHistory",
   ],
   AgentToolConfigParam: [
     "AgentToolConfigParamFunction",
     "AgentToolConfigParamMcp",
     "AgentToolConfigParamWebSearch",
     "AgentToolConfigParamComputerUse",
+    "AgentToolConfigParamMemory",
+    "AgentToolConfigParamHistory",
   ],
+  AgentContentResource: "EncryptedContentResource",
+  AgentEnvironmentSkillResource: "AgentEnvironmentSkillResourceSkillReference",
+  AgentEnvironmentResource: "AgentEnvironmentResourceOpenaiHosted",
+  AgentEnvironmentParam: "AgentEnvironmentParamOpenaiHosted",
   AgentOutputItemResource: [
     "AssistantMessageItemResource",
     "ReasoningItemResource",

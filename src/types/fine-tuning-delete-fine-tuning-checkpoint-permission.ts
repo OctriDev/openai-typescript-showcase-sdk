@@ -3,9 +3,6 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `DeleteFineTuningCheckpointPermissionResponse` API schema.
- */
 export interface DeleteFineTuningCheckpointPermissionResponse {
   /**
    * The ID of the fine-tuned model checkpoint permission that was deleted.
@@ -14,7 +11,7 @@ export interface DeleteFineTuningCheckpointPermissionResponse {
   /**
    * The object type, which is always "checkpoint.permission".
    */
-  object: "checkpoint.permission" | (string & {});
+  object: "checkpoint.permission";
   /**
    * Whether the fine-tuned model checkpoint permission was successfully deleted.
    */

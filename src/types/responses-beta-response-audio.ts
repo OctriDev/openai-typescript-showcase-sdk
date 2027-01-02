@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -34,7 +34,6 @@ export interface BetaResponseAudioDeltaEvent {
 export const checkBetaResponseAudioDeltaEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "delta", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.audio.delta"]);
 };
 
 /**
@@ -60,7 +59,6 @@ export interface BetaResponseAudioDoneEvent {
 export const checkBetaResponseAudioDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "sequence_number", "response_id"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.audio.done"]);
 };
 
 /**
@@ -90,7 +88,6 @@ export interface BetaResponseAudioTranscriptDeltaEvent {
 export const checkBetaResponseAudioTranscriptDeltaEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "response_id", "delta", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.audio.transcript.delta"]);
 };
 
 /**
@@ -116,5 +113,4 @@ export interface BetaResponseAudioTranscriptDoneEvent {
 export const checkBetaResponseAudioTranscriptDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "response_id", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.audio.transcript.done"]);
 };

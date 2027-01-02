@@ -3,22 +3,10 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `DeleteVectorStoreResponse` API schema.
- */
 export interface DeleteVectorStoreResponse {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
-  /**
-   * Required enumerated value serialized in the `object` wire field.
-   */
-  object: "vector_store.deleted" | (string & {});
+  object: "vector_store.deleted";
   [key: string]: any;
 }
 

@@ -11,9 +11,6 @@ export interface ChatkitWorkflow {
    * Identifier of the workflow backing the session.
    */
   id: string;
-  /**
-   * Required `string` value serialized in the `version` wire field.
-   */
   version: string | null;
   /**
    * State variable key-value pairs applied when invoking the workflow. Defaults to null when no overrides were provided.

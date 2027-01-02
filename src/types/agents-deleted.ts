@@ -14,7 +14,7 @@ export interface DeletedAgentResource {
   /**
    * The object type. Always `agent.deleted`.
    */
-  object: "agent.deleted" | (string & {});
+  object: "agent.deleted";
   /**
    * Whether the agent was deleted. Always `true`.
    */
@@ -23,6 +23,26 @@ export interface DeletedAgentResource {
 
 /** Checks a {@link DeletedAgentResource} as the API sent it. */
 export const checkDeletedAgentResource: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id", "object", "deleted"]);
+};
+
+export interface DeletedAutomationResource {
+  /**
+   * The deleted automation ID.
+   */
+  id: string;
+  /**
+   * Always `agent.automation.deleted`.
+   */
+  object: "agent.automation.deleted";
+  /**
+   * Always true.
+   */
+  deleted: boolean;
+}
+
+/** Checks a {@link DeletedAutomationResource} as the API sent it. */
+export const checkDeletedAutomationResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "deleted"]);
 };
 
@@ -37,7 +57,7 @@ export interface DeletedEnvironmentTemplateResource {
   /**
    * The object type. Always `agent.environment.template.deleted`.
    */
-  object: "agent.environment.template.deleted" | (string & {});
+  object: "agent.environment.template.deleted";
   /**
    * Whether the environment template was deleted. Always `true`.
    */
@@ -47,6 +67,26 @@ export interface DeletedEnvironmentTemplateResource {
 /** Checks a {@link DeletedEnvironmentTemplateResource} as the API sent it. */
 export const checkDeletedEnvironmentTemplateResource: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "object", "deleted"]);
+};
+
+export interface DeletedHistoryStoreResource {
+  id: string;
+  deleted: boolean;
+}
+
+/** Checks a {@link DeletedHistoryStoreResource} as the API sent it. */
+export const checkDeletedHistoryStoreResource: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id", "deleted"]);
+};
+
+export interface DeletedMemoryResource {
+  id: string;
+  deleted: boolean;
+}
+
+/** Checks a {@link DeletedMemoryResource} as the API sent it. */
+export const checkDeletedMemoryResource: ResponseCheck = (value, path) => {
+  requireFields(value, path, ["id", "deleted"]);
 };
 
 /**
@@ -60,7 +100,7 @@ export interface DeletedSessionArtifactResource {
   /**
    * The object type. Always `agent.session.artifact.deleted`.
    */
-  object: "agent.session.artifact.deleted" | (string & {});
+  object: "agent.session.artifact.deleted";
   /**
    * Whether the session artifact was deleted. Always `true`.
    */
@@ -83,7 +123,7 @@ export interface DeletedSessionResource {
   /**
    * The object type. Always `agent.session.deleted`.
    */
-  object: "agent.session.deleted" | (string & {});
+  object: "agent.session.deleted";
   /**
    * Whether the session has been removed from the public API. Always `true`. Physical cleanup may still be in progress.
    */

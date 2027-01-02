@@ -40,9 +40,13 @@ import {
   sdkResource,
   toWire,
 } from "../client";
-import { validateEnum, validateRange } from "../validation";
+import { validateRange } from "../validation";
 
 /**
+ * Creates a Realtime API call over WebRTC and returns the SDP answer needed to complete the peer
+ * connection. Provide an SDP offer in the `sdp` field and optionally include `session`
+ * configuration to apply before creating the session.
+ *
  * Create a new Realtime API call over WebRTC and receive the SDP answer needed to complete the peer connection.
  *
  * @param body - Sent as `application/sdp` when a `Uint8Array` and as
@@ -57,6 +61,9 @@ export function createRealtimeCall(
     async () => {
       const bodyContentType =
         body instanceof Uint8Array ? "application/sdp" : "multipart/form-data";
+      const bodyForm: Record<string, unknown> = {
+        ...(toWire(body as RealtimeCallCreateRequest, "RealtimeCallCreateRequest") as object),
+      };
 
       return sdkRequest<string>({
         method: "POST",
@@ -66,19 +73,13 @@ export function createRealtimeCall(
         ...requestOptions,
         body:
           bodyContentType === "multipart/form-data"
-            ? {
-                ...(toWire(
-                  body as RealtimeCallCreateRequest,
-                  "RealtimeCallCreateRequest",
-                ) as object),
-                session: multipartJson((body as { session?: unknown }).session, "application/json"),
-              }
+            ? { ...bodyForm, session: multipartJson(bodyForm.session, "application/json") }
             : body,
         contentType: bodyContentType,
         config,
       });
     },
-    (_resp) => _resp.data,
+    (response) => response.data,
   );
 }
 
@@ -89,16 +90,15 @@ export type AcceptRealtimeCallParams = RealtimeSessionCreateRequestGA & {
 };
 
 /**
- * Accepts an incoming SIP call and configures the Realtime session that handles it. Set `type` to
- * `realtime` and configure session behavior through fields such as `model`, `audio`, and `tools`;
- * `output_modalities` supports text or audio, but not both. The caller is bridged to the model
- * after the session configuration is applied.
+ * Accepts an incoming SIP call and configures the Realtime session that handles it. Use `call_id`
+ * from the `realtime.call.incoming` webhook and provide the session configuration to apply before
+ * bridging the caller to the model.
  *
  * Accept an incoming SIP call and configure the realtime session that will handle it.
  *
  * @param callId - The identifier for the call provided in the
- *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resourc
- *   es/webhooks#realtime.call.incoming) webhook.
+ *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resources/webhooks#realtime.call.incoming)
+ *   webhook.
  * @param type_ - The type of session to create. Always `realtime` for the
  *   Realtime API.
  * @param outputModalities - The set of modalities the model can respond with. It
@@ -119,7 +119,8 @@ export type AcceptRealtimeCallParams = RealtimeSessionCreateRequestGA & {
  * @param audio - Configuration for input and output audio.
  * @param include - Additional fields to include in server outputs.
  *   `item.input_audio_transcription.logprobs`: Include logprobs for input audio
- *   transcription.
+ *   transcription on supported models. Omit this option with
+ *   `gpt-live-transcribe`.
  * @param tracing - Realtime API can write session traces to the [Traces
  *   Dashboard](https://platform.openai.com/logs?api=traces). Set to null to
  *   disable tracing. Once tracing is enabled for a session, the configuration
@@ -130,9 +131,9 @@ export type AcceptRealtimeCallParams = RealtimeSessionCreateRequestGA & {
  *   modes or force a specific function/MCP tool.
  * @param parallelToolCalls - Whether the model may call multiple tools in
  *   parallel. Only supported by reasoning Realtime models such as
- *   `gpt-realtime-2`.
+ *   `gpt-realtime-2.1`.
  * @param reasoning - Configuration for reasoning-capable Realtime models such as
- *   `gpt-realtime-2`.
+ *   `gpt-realtime-2.1`.
  * @param maxOutputTokens - Maximum number of output tokens for a single
  *   assistant response, inclusive of tool calls. Provide an integer between 1 and
  *   4096 to limit output tokens, or `inf` for the maximum available tokens for a
@@ -151,9 +152,10 @@ export type AcceptRealtimeCallParams = RealtimeSessionCreateRequestGA & {
  *   Truncation can be disabled entirely, which means the server will never
  *   truncate but would instead return an error if the conversation exceeds the
  *   model's input token limit.
- * @param prompt - Reference to a prompt template and its variables. [Learn
- *   more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#ve
- *   rsion-prompts-in-code).
+ * @param prompt - Reference to a prompt template and its variables. This field
+ *   is deprecated in favor of [prompts in application
+ *   code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+ *   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
  */
 export function acceptRealtimeCall(
   config: ClientConfig,
@@ -178,14 +180,12 @@ export function acceptRealtimeCall(
   requestOptions?: RequestOptions,
 ): SdkPromise<void> {
   return sdkPromise(
-    async () => {
-      validateEnum("type", type_, ["realtime"] as const);
-
-      return sdkRequest<void>({
+    () =>
+      sdkRequest<void>({
         method: "POST",
         path: `/realtime/calls/${encodePathSegment(callId, "call_id")}/accept`,
         operationId: "acceptRealtimeCall",
-        errors: { "404": "ErrorResponse", "409": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
@@ -206,8 +206,7 @@ export function acceptRealtimeCall(
           prompt: toWire(prompt, "Prompt"),
         },
         config,
-      });
-    },
+      }),
     () => undefined,
   );
 }
@@ -223,11 +222,10 @@ export interface HangupRealtimeCallParams {
  *
  * @param callId - The identifier for the call. For SIP calls, use the value
  *   provided in the
- *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resourc
- *   es/webhooks#realtime.call.incoming) webhook. For WebRTC sessions, reuse the
- *   call ID returned in the `Location` header when creating the call with [`POST
- *   /v1/realtime/calls`](https://developers.openai.com/api/reference/resources/rea
- *   ltime/subresources/calls/methods/create).
+ *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resources/webhooks#realtime.call.incoming)
+ *   webhook. For WebRTC sessions, reuse the call ID returned in the `Location`
+ *   header when creating the call with [`POST
+ *   /v1/realtime/calls`](https://developers.openai.com/api/reference/resources/realtime/subresources/calls/methods/create).
  */
 export function hangupRealtimeCall(
   config: ClientConfig,
@@ -240,7 +238,7 @@ export function hangupRealtimeCall(
         method: "POST",
         path: `/realtime/calls/${encodePathSegment(callId, "call_id")}/hangup`,
         operationId: "hangupRealtimeCall",
-        errors: { "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         config,
@@ -259,8 +257,8 @@ export type ReferRealtimeCallParams = RealtimeCallReferRequest & {
  * Transfer an active SIP call to a new destination using the SIP REFER verb.
  *
  * @param callId - The identifier for the call provided in the
- *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resourc
- *   es/webhooks#realtime.call.incoming) webhook.
+ *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resources/webhooks#realtime.call.incoming)
+ *   webhook.
  * @param targetUri - URI that should appear in the SIP Refer-To header. Supports
  *   values like `tel:+14155550123` or `sip:agent@example.com`.
  */
@@ -275,7 +273,7 @@ export function referRealtimeCall(
         method: "POST",
         path: `/realtime/calls/${encodePathSegment(callId, "call_id")}/refer`,
         operationId: "referRealtimeCall",
-        errors: { "404": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
@@ -297,8 +295,8 @@ export type RejectRealtimeCallParams = RealtimeCallRejectRequest & {
  * Decline an incoming SIP call by returning a SIP status code to the caller.
  *
  * @param callId - The identifier for the call provided in the
- *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resourc
- *   es/webhooks#realtime.call.incoming) webhook.
+ *   [`realtime.call.incoming`](https://developers.openai.com/api/reference/resources/webhooks#realtime.call.incoming)
+ *   webhook.
  * @param statusCode - SIP response code to send back to the caller. Defaults to
  *   `603` (Decline) when omitted.
  */
@@ -313,7 +311,7 @@ export function rejectRealtimeCall(
         method: "POST",
         path: `/realtime/calls/${encodePathSegment(callId, "call_id")}/reject`,
         operationId: "rejectRealtimeCall",
-        errors: { "404": "ErrorResponse", "409": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "empty",
         ...requestOptions,
         body: {
@@ -335,10 +333,14 @@ export type CreateRealtimeClientSecretParams = RealtimeCreateClientSecretRequest
  * which grants access to the Realtime API without leaking your main API key. You can configure a
  * custom TTL for each client secret. You can also attach session configuration options to the
  * client secret, which will be applied to any sessions created using that client secret, but these
- * can also be overridden by the client connection. [Learn more about authentication with client
- * secrets over WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc). Returns the
- * created client secret and the effective session object. The client secret is a string that looks
- * like `ek_1234`.
+ * can also be overridden by the client connection. To associate a safety identifier with the client
+ * secret, send the optional `OpenAI-Safety-Identifier` header from your server. Use a stable,
+ * privacy-preserving value of 128 characters or fewer. The Realtime API binds the identifier to the
+ * ephemeral token, so the client doesn't need to send the header when it connects. [Learn more
+ * about using ephemeral tokens with
+ * WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime#creating-an-ephemeral-token).
+ * Returns the created client secret and the effective session object. The client secret is a string
+ * that looks like `ek_1234`.
  *
  * @param expiresAfter - Configuration for the client secret expiration.
  *   Expiration refers to the time after which a client secret will no longer be
@@ -359,7 +361,7 @@ export function createRealtimeClientSecret(
         method: "POST",
         path: `/realtime/client_secrets`,
         operationId: "createRealtimeClientSecret",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -369,17 +371,17 @@ export function createRealtimeClientSecret(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRealtimeCreateClientSecretResponse),
+              checkResponse(response.data, checkRealtimeCreateClientSecretResponse),
               "RealtimeCreateClientSecretResponse",
             ) as RealtimeCreateClientSecretResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -387,16 +389,20 @@ export function createRealtimeClientSecret(
 export type CreateRealtimeSessionParams = RealtimeSessionCreateRequest;
 
 /**
- * Creates a Realtime session and an ephemeral API key for authenticating client-side connections.
- * Configure the session with fields such as `modalities`, `instructions`, and `tools`; the key
- * expires after one minute. Use the returned `client_secret.value` in client environments instead
- * of a standard API token.
+ * Creates an ephemeral API token and Realtime session configuration for authenticating browser
+ * clients. Configure session settings such as `modalities`, `turn_detection`, and `tools`; set the
+ * session type to `realtime` and the model to `gpt-realtime-2.1` for this legacy route. For new
+ * integrations, use `POST /v1/realtime/client_secrets` instead.
  *
- * Create an ephemeral API token for use in client-side applications with the Realtime API. Can be
- * configured with the same session parameters as the `session.update` client event. It responds
- * with a session object, plus a `client_secret` key which contains a usable ephemeral API token
- * that can be used to authenticate browser clients for the Realtime API. Returns the created
- * Realtime session object, plus an ephemeral key.
+ * For new integrations, use [Realtime client
+ * secrets](https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration) via `POST
+ * /v1/realtime/client_secrets`. Set `session.type` to `realtime` and `session.model` to
+ * `gpt-realtime-2.1`. This legacy route uses the older session format. Create an ephemeral API
+ * token for use in client-side applications with the Realtime API. Can be configured with the same
+ * session parameters as the `session.update` client event. It responds with a session object, plus
+ * a `client_secret` key which contains a usable ephemeral API token that can be used to
+ * authenticate browser clients for the Realtime API. Returns the created Realtime session object,
+ * plus an ephemeral key.
  *
  * @param clientSecret - Ephemeral key returned by the API.
  * @param modalities - The set of modalities the model can respond with. To
@@ -416,7 +422,8 @@ export type CreateRealtimeSessionParams = RealtimeSessionCreateRequest;
  *   `marin`, and `cedar`. You may also provide a custom voice object with an `id`,
  *   for example `{ "id": "voice_1234" }`. Voice cannot be changed during the
  *   session once the model has responded with audio at least once. Custom voices
- *   must be created from audio samples.
+ *   must be created from audio samples. Voices created from text prompts are
+ *   supported only in Live.
  * @param inputAudioFormat - The format of input audio. Options are `pcm16`,
  *   `g711_ulaw`, or `g711_alaw`.
  * @param outputAudioFormat - The format of output audio. Options are `pcm16`,
@@ -459,9 +466,10 @@ export type CreateRealtimeSessionParams = RealtimeSessionCreateRequest;
  *   Truncation can be disabled entirely, which means the server will never
  *   truncate but would instead return an error if the conversation exceeds the
  *   model's input token limit.
- * @param prompt - Reference to a prompt template and its variables. [Learn
- *   more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#ve
- *   rsion-prompts-in-code).
+ * @param prompt - Reference to a prompt template and its variables. This field
+ *   is deprecated in favor of [prompts in application
+ *   code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+ *   OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
  */
 export function createRealtimeSession(
   config: ClientConfig,
@@ -488,7 +496,7 @@ export function createRealtimeSession(
 ): SdkPromise<SdkResource<RealtimeSessionCreateResponse>> {
   return sdkPromise(
     async () => {
-      if (speed != null) {
+      if (speed !== undefined) {
         validateRange("speed", speed, { min: 0.25, max: 1.5 });
       }
 
@@ -520,17 +528,17 @@ export function createRealtimeSession(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRealtimeSessionCreateResponse),
+              checkResponse(response.data, checkRealtimeSessionCreateResponse),
               "RealtimeSessionCreateResponse",
             ) as RealtimeSessionCreateResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -538,16 +546,23 @@ export function createRealtimeSession(
 export type CreateRealtimeTranscriptionSessionParams = RealtimeTranscriptionSessionCreateRequest;
 
 /**
- * Create an ephemeral API token for use in client-side applications with the Realtime API
- * specifically for realtime transcriptions. Can be configured with the same session parameters as
- * the `transcription_session.update` client event. It responds with a session object, plus a
+ * For new integrations, use [Realtime client
+ * secrets](https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration) via `POST
+ * /v1/realtime/client_secrets`. Set `session.type` to `transcription` and
+ * `session.audio.input.transcription.model` to `gpt-live-transcribe`. This legacy route uses the
+ * older session format. The example uses WebSocket transcription after a committed turn. Create an
+ * ephemeral API token for use in client-side applications with the Realtime API specifically for
+ * realtime transcriptions. Can be configured with the same session parameters as the
+ * `transcription_session.update` client event. It responds with a session object, plus a
  * `client_secret` key which contains a usable ephemeral API token that can be used to authenticate
  * browser clients for the Realtime API. Returns the created Realtime transcription session object,
  * plus an ephemeral key.
  *
- * @param turnDetection - Configuration for turn detection. Can be set to `null`
- *   to turn off. Server VAD means that the model will detect the start and end of
- *   speech based on audio volume and respond at the end of user speech.
+ * @param turnDetection - Set `turn_detection` to `null` to disable voice
+ *   activity detection (VAD). On a session update, omitting this field preserves
+ *   the current setting for models that support VAD. Switching to
+ *   `gpt-live-transcribe` disables VAD even when you omit this field. Server VAD
+ *   detects when speech starts and stops based on audio volume.
  * @param inputAudioNoiseReduction - Configuration for input audio noise
  *   reduction. This can be set to `null` to turn off. Noise reduction filters
  *   audio added to the input audio buffer before it is sent to VAD and the model.
@@ -596,17 +611,17 @@ export function createRealtimeTranscriptionSession(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRealtimeTranscriptionSessionCreateResponse),
+              checkResponse(response.data, checkRealtimeTranscriptionSessionCreateResponse),
               "RealtimeTranscriptionSessionCreateResponse",
             ) as RealtimeTranscriptionSessionCreateResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -644,7 +659,7 @@ export function createRealtimeTranslationClientSecret(
         method: "POST",
         path: `/realtime/translations/client_secrets`,
         operationId: "createRealtimeTranslationClientSecret",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "500": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -654,17 +669,17 @@ export function createRealtimeTranslationClientSecret(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkRealtimeTranslationClientSecretCreateResponse),
+              checkResponse(response.data, checkRealtimeTranslationClientSecretCreateResponse),
               "RealtimeTranslationClientSecretCreateResponse",
             ) as RealtimeTranslationClientSecretCreateResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -673,6 +688,10 @@ export class RealtimeNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
+   * Creates a Realtime API call over WebRTC and returns the SDP answer needed to complete the peer
+   * connection. Provide an SDP offer in the `sdp` field and optionally include `session`
+   * configuration to apply before creating the session.
+   *
    * Create a new Realtime API call over WebRTC and receive the SDP answer needed to complete the peer connection.
    */
   createCall(
@@ -682,10 +701,9 @@ export class RealtimeNamespace {
     return createRealtimeCall(this._config, body, requestOptions);
   }
   /**
-   * Accepts an incoming SIP call and configures the Realtime session that handles it. Set `type` to
-   * `realtime` and configure session behavior through fields such as `model`, `audio`, and `tools`;
-   * `output_modalities` supports text or audio, but not both. The caller is bridged to the model
-   * after the session configuration is applied.
+   * Accepts an incoming SIP call and configures the Realtime session that handles it. Use `call_id`
+   * from the `realtime.call.incoming` webhook and provide the session configuration to apply before
+   * bridging the caller to the model.
    *
    * Accept an incoming SIP call and configure the realtime session that will handle it.
    */
@@ -728,10 +746,14 @@ export class RealtimeNamespace {
    * which grants access to the Realtime API without leaking your main API key. You can configure a
    * custom TTL for each client secret. You can also attach session configuration options to the
    * client secret, which will be applied to any sessions created using that client secret, but these
-   * can also be overridden by the client connection. [Learn more about authentication with client
-   * secrets over WebRTC](https://developers.openai.com/api/docs/guides/realtime-webrtc). Returns the
-   * created client secret and the effective session object. The client secret is a string that looks
-   * like `ek_1234`.
+   * can also be overridden by the client connection. To associate a safety identifier with the client
+   * secret, send the optional `OpenAI-Safety-Identifier` header from your server. Use a stable,
+   * privacy-preserving value of 128 characters or fewer. The Realtime API binds the identifier to the
+   * ephemeral token, so the client doesn't need to send the header when it connects. [Learn more
+   * about using ephemeral tokens with
+   * WebRTC](https://developers.openai.com/api/docs/guides/voice-webrtc?api=realtime#creating-an-ephemeral-token).
+   * Returns the created client secret and the effective session object. The client secret is a string
+   * that looks like `ek_1234`.
    */
   createClientSecret(
     params: CreateRealtimeClientSecretParams = {},
@@ -740,16 +762,20 @@ export class RealtimeNamespace {
     return createRealtimeClientSecret(this._config, params, requestOptions);
   }
   /**
-   * Creates a Realtime session and an ephemeral API key for authenticating client-side connections.
-   * Configure the session with fields such as `modalities`, `instructions`, and `tools`; the key
-   * expires after one minute. Use the returned `client_secret.value` in client environments instead
-   * of a standard API token.
+   * Creates an ephemeral API token and Realtime session configuration for authenticating browser
+   * clients. Configure session settings such as `modalities`, `turn_detection`, and `tools`; set the
+   * session type to `realtime` and the model to `gpt-realtime-2.1` for this legacy route. For new
+   * integrations, use `POST /v1/realtime/client_secrets` instead.
    *
-   * Create an ephemeral API token for use in client-side applications with the Realtime API. Can be
-   * configured with the same session parameters as the `session.update` client event. It responds
-   * with a session object, plus a `client_secret` key which contains a usable ephemeral API token
-   * that can be used to authenticate browser clients for the Realtime API. Returns the created
-   * Realtime session object, plus an ephemeral key.
+   * For new integrations, use [Realtime client
+   * secrets](https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration) via `POST
+   * /v1/realtime/client_secrets`. Set `session.type` to `realtime` and `session.model` to
+   * `gpt-realtime-2.1`. This legacy route uses the older session format. Create an ephemeral API
+   * token for use in client-side applications with the Realtime API. Can be configured with the same
+   * session parameters as the `session.update` client event. It responds with a session object, plus
+   * a `client_secret` key which contains a usable ephemeral API token that can be used to
+   * authenticate browser clients for the Realtime API. Returns the created Realtime session object,
+   * plus an ephemeral key.
    */
   createSession(
     params: CreateRealtimeSessionParams,
@@ -758,9 +784,14 @@ export class RealtimeNamespace {
     return createRealtimeSession(this._config, params, requestOptions);
   }
   /**
-   * Create an ephemeral API token for use in client-side applications with the Realtime API
-   * specifically for realtime transcriptions. Can be configured with the same session parameters as
-   * the `transcription_session.update` client event. It responds with a session object, plus a
+   * For new integrations, use [Realtime client
+   * secrets](https://developers.openai.com/api/docs/guides/realtime#beta-to-ga-migration) via `POST
+   * /v1/realtime/client_secrets`. Set `session.type` to `transcription` and
+   * `session.audio.input.transcription.model` to `gpt-live-transcribe`. This legacy route uses the
+   * older session format. The example uses WebSocket transcription after a committed turn. Create an
+   * ephemeral API token for use in client-side applications with the Realtime API specifically for
+   * realtime transcriptions. Can be configured with the same session parameters as the
+   * `transcription_session.update` client event. It responds with a session object, plus a
    * `client_secret` key which contains a usable ephemeral API token that can be used to authenticate
    * browser clients for the Realtime API. Returns the created Realtime transcription session object,
    * plus an ephemeral key.

@@ -53,10 +53,10 @@ export interface WebhookRealtimeCallIncoming {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `realtime.call.incoming`.
    */
-  type: "realtime.call.incoming" | (string & {});
+  type: "realtime.call.incoming";
   [key: string]: any;
 }

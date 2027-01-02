@@ -45,9 +45,11 @@ export class EvalsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists evaluations for a project. Use `after` to continue from a previous result and set `order` and `order_by` to control how evaluations are sorted.
+   * List evaluations for a project. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * List evaluations for a project.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   list(
     params: ListEvalsParams = {},
@@ -62,53 +64,66 @@ export class EvalsNamespace {
     return listEvalsPages(this._config, params, requestOptions);
   }
   /**
-   * Creates an evaluation with a data source configuration and testing criteria for assessing model
-   * performance. Supply `data_source_config` to define the evaluation data and `testing_criteria` to
-   * specify the graders; `name` and `metadata` are optional. Run the evaluation against models and
-   * model configurations by creating an evaluation run.
+   * Creates an evaluation definition that you can use to test model performance with configured data
+   * sources and testing criteria. Provide `data_source_config` to define the evaluation data schema
+   * and `testing_criteria` to specify its graders; you can add a name and metadata. This operation is
+   * closing down and will be removed on November 30, 2026.
    *
    * Create the structure of an evaluation that can be used to test a model's performance. An
    * evaluation is a set of testing criteria and the config for a data source, which dictates the
    * schema of the data used in the evaluation. After creating an evaluation, you can run it on
    * different models and model parameters. We support several types of graders and datasources. For
-   * more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
+   * more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals). The
+   * Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   create(params: CreateEvalParams, requestOptions?: RequestOptions): ReturnType<typeof createEval> {
     return createEval(this._config, params, requestOptions);
   }
   /**
-   * Retrieves an evaluation by its identifier. Use this endpoint to inspect the evaluation's name,
-   * data source configuration, and testing criteria before creating a run or updating the evaluation.
+   * Get an evaluation by ID. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Get an evaluation by ID.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   get(params: GetEvalParams, requestOptions?: RequestOptions): ReturnType<typeof getEval> {
     return getEval(this._config, params, requestOptions);
   }
   /**
-   * Updates an evaluation's name or metadata. Supply either or both fields to change the
-   * corresponding evaluation properties; the request does not replace the data source configuration
-   * or testing criteria.
+   * Updates the name or metadata of an existing evaluation. Supply either or both fields to change
+   * the corresponding evaluation properties. This operation is closing down and will be removed on
+   * November 30, 2026.
    *
-   * Update certain properties of an evaluation.
+   * Update certain properties of an evaluation. The Evals API shut down on November 30, 2026.
+   * [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   update(params: UpdateEvalParams, requestOptions?: RequestOptions): ReturnType<typeof updateEval> {
     return updateEval(this._config, params, requestOptions);
   }
   /**
-   * Deletes an evaluation. Use this operation to remove an evaluation that you no longer need; deletion is unavailable while the evaluation has unfinished runs.
+   * Delete an evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Delete an evaluation.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   delete(params: DeleteEvalParams, requestOptions?: RequestOptions): ReturnType<typeof deleteEval> {
     return deleteEval(this._config, params, requestOptions);
   }
   /**
-   * Lists runs for a specified evaluation, with optional cursor pagination, ordering, and status
-   * filtering. Use `after` to continue from a run in a previous response, and use `status` to limit
-   * results to runs in a particular state.
+   * Get a list of runs for an evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Get a list of runs for an evaluation.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRuns(
     params: GetEvalRunsParams,
@@ -124,13 +139,17 @@ export class EvalsNamespace {
   }
   /**
    * Creates and starts a run for an evaluation using a specified data source and model configuration.
-   * The run's data source is validated against the schema defined by the evaluation; provide
-   * `data_source` in one of the supported formats. Use the returned run identifier to monitor the
-   * evaluation run.
+   * Provide `data_source` with a source configuration that matches the schema defined by the
+   * evaluation; you can also set a run name and metadata. This operation is closing down and will be
+   * removed on November 30, 2026.
    *
    * Kicks off a new run for a given evaluation, specifying the data source, and what model
    * configuration to use to test. The datasource will be validated against the schema specified in
-   * the config of the evaluation.
+   * the config of the evaluation. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createRun(
     params: CreateEvalRunParams,
@@ -139,17 +158,21 @@ export class EvalsNamespace {
     return createEvalRun(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a specific run for an evaluation. Use this endpoint to inspect the run's status, results, report URL, and usage details after creating or canceling a run.
+   * Get an evaluation run by ID. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Get an evaluation run by ID.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRun(params: GetEvalRunParams, requestOptions?: RequestOptions): ReturnType<typeof getEvalRun> {
     return getEvalRun(this._config, params, requestOptions);
   }
   /**
-   * Deletes a run from an evaluation. Use this endpoint to remove a finished run; a run cannot be deleted while it is still in progress.
+   * Delete an eval run. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Delete an eval run.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   deleteRun(
     params: DeleteEvalRunParams,
@@ -158,9 +181,11 @@ export class EvalsNamespace {
     return deleteEvalRun(this._config, params, requestOptions);
   }
   /**
-   * Cancels an ongoing evaluation run. Use this endpoint to stop a run that is still in progress; the response contains the canceled run object.
+   * Cancel an ongoing evaluation run. The Evals API shut down on November 30, 2026. [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Cancel an ongoing evaluation run.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   cancelRun(
     params: CancelEvalRunParams,
@@ -169,11 +194,12 @@ export class EvalsNamespace {
     return cancelEvalRun(this._config, params, requestOptions);
   }
   /**
-   * Lists output items for a specific evaluation run, with optional cursor pagination, status
-   * filtering, and timestamp ordering. Use `after` to continue from a previous response and `status`
-   * to view only passing or failing output items.
+   * Get a list of output items for an evaluation run. The Evals API shut down on November 30, 2026.
+   * [Migrate to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Get a list of output items for an evaluation run.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRunOutputItems(
     params: GetEvalRunOutputItemsParams,
@@ -188,11 +214,12 @@ export class EvalsNamespace {
     return getEvalRunOutputItemsPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a specific output item from an evaluation run. Use `eval_id`, `run_id`, and
-   * `output_item_id` to identify the evaluation, run, and item whose grader results and sample you
-   * need.
+   * Get an evaluation run output item by ID. The Evals API shut down on November 30, 2026. [Migrate
+   * to
+   * Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
    *
-   * Get an evaluation run output item by ID.
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   getRunOutputItem(
     params: GetEvalRunOutputItemParams,

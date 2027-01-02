@@ -26,10 +26,10 @@ export interface WebhookBatchFailed {
   /**
    * The object of the event. Always `event`.
    */
-  object?: "event" | (string & {});
+  object?: "event";
   /**
    * The type of the event. Always `batch.failed`.
    */
-  type: "batch.failed" | (string & {});
+  type: "batch.failed";
   [key: string]: any;
 }

@@ -3,13 +3,7 @@
 
 import type { MisalignmentErrorDetailsResource } from "./shared-misalignment";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  nullWhenMissing,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "../response-checks";
 
 import { checkMisalignmentErrorDetailsResource } from "./shared-misalignment";
 
@@ -33,9 +27,6 @@ export type ResponseError = {
    * A human-readable description of the error.
    */
   message: string;
-  /**
-   * Optional object value serialized in the `misalignment` wire field.
-   */
   misalignment?: MisalignmentErrorDetailsResource;
   [key: string]: any;
 } | null;
@@ -78,17 +69,11 @@ export interface ResponseErrorEvent {
    * The type of the event. Always `error`.
    */
   type: "error";
-  /**
-   * Required `string` value serialized in the `code` wire field.
-   */
   code: string | null;
   /**
    * The error message.
    */
   message: string;
-  /**
-   * Required `string` value serialized in the `param` wire field.
-   */
   param: string | null;
   /**
    * The sequence number of this event.
@@ -101,5 +86,4 @@ export interface ResponseErrorEvent {
 export const checkResponseErrorEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "message", "sequence_number"]);
   nullWhenMissing(value, ["code", "param"]);
-  checkEnum(value, path, "type", ["error"]);
 };

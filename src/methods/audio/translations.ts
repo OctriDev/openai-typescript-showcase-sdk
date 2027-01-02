@@ -4,10 +4,12 @@
 import { ErrorResponse } from "../../types/shared-error";
 import {
   CreateTranslationRequest,
-  CreateTranslationResponse,
-  checkCreateTranslationResponse,
+  CreateTranslationResponseJson,
+  CreateTranslationResponseVerboseJson,
+  checkCreateTranslationResponseJson,
+  checkCreateTranslationResponseVerboseJson,
 } from "../../types/audio";
-import { checkResponse } from "../../response-checks";
+import { checkFirstFit, checkResponse } from "../../response-checks";
 import type { ClientConfig, RequestOptions, SdkPromise } from "../../client";
 import { fromWire, sdkDecode, sdkPromise, sdkRequest } from "../../client";
 
@@ -16,22 +18,28 @@ export type CreateTranslationError = ErrorResponse;
 export type CreateTranslationParams = CreateTranslationRequest;
 
 /**
- * Translates an audio file into English and returns the result in a selected format. Provide the
- * `file` and `model`, then optionally use `prompt` to guide the translation style. Send the file as
- * multipart form data with metadata that lets the service identify its audio format.
+ * Translates an audio file into English using the legacy translation model. Provide the `file` and
+ * set `model` to `whisper-1`; you can also choose an output format and add an English prompt. This
+ * operation is closing down and will be removed on February 26, 2027; use
+ * `/v1/realtime/translations` with `gpt-realtime-translate` for streaming translation.
  *
- * Translates audio into English.
+ * Translates audio into English. This endpoint supports only `whisper-1`. The endpoint and model
+ * are deprecated and scheduled to shut down on February 26, 2027. Migrate to
+ * `/v1/realtime/translations` with `gpt-realtime-translate` for streaming translation. This
+ * requires a separate integration. See the [deprecation
+ * schedule](https://developers.openai.com/api/docs/deprecations) for details.
  *
- * @param file - The audio file object (not file name) translate, in one of these
- *   formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm. The request must
- *   include enough format metadata for the file to be identified. We recommend an
+ * @param file - The audio file to translate, in one of these formats: flac, mp3,
+ *   mp4, mpeg, mpga, m4a, ogg, wav, or webm. The request must include enough
+ *   format metadata for the file to be identified. We recommend an
  *   extension-bearing filename and an appropriate content type.
- * @param model - ID of the model to use. Only `whisper-1` (which is powered by
- *   our open source Whisper V2 model) is currently available.
+ * @param model - This legacy endpoint accepts only `whisper-1` and is scheduled
+ *   to shut down on February 26, 2027. For streaming translation, use
+ *   `gpt-realtime-translate` on `/v1/realtime/translations`.
  * @param prompt - An optional text to guide the model's style or continue a
  *   previous audio segment. The
- *   [prompt](https://developers.openai.com/api/docs/guides/speech-to-text#promptin
- *   g) should be in English.
+ *   [prompt](https://developers.openai.com/api/docs/guides/speech-to-text#prompting)
+ *   should be in English.
  * @param responseFormat - The format of the output, in one of these options:
  *   `json`, `text`, `srt`, `verbose_json`, or `vtt`.
  * @param temperature - The sampling temperature, between 0 and 1. Higher values
@@ -39,28 +47,22 @@ export type CreateTranslationParams = CreateTranslationRequest;
  *   make it more focused and deterministic. If set to 0, the model will use [log
  *   probability](https://en.wikipedia.org/wiki/Log_probability) to automatically
  *   increase the temperature until certain thresholds are hit.
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createTranslation(
   config: ClientConfig,
   { file, model, prompt, responseFormat, temperature }: CreateTranslationParams,
   requestOptions?: RequestOptions,
-): SdkPromise<CreateTranslationResponse> {
+): SdkPromise<CreateTranslationResponseJson | CreateTranslationResponseVerboseJson | string> {
   return sdkPromise(
     () =>
-      sdkRequest<CreateTranslationResponse>({
+      sdkRequest<CreateTranslationResponseJson | CreateTranslationResponseVerboseJson | string>({
         method: "POST",
         path: `/audio/translations`,
         operationId: "createTranslation",
-        errors: {
-          "400": "ErrorResponse",
-          "401": "ErrorResponse",
-          "413": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "502": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
-        responseDecoder: "json",
+        errors: "ErrorResponse",
+        responseDecoder: "jsonOrText",
         ...requestOptions,
         body: {
           file,
@@ -72,14 +74,21 @@ export function createTranslation(
         contentType: "multipart/form-data",
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkDecode(
-        _resp,
+        response,
         () =>
           fromWire(
-            checkResponse(_resp.data, checkCreateTranslationResponse),
-            "CreateTranslationResponse",
-          ) as CreateTranslationResponse,
+            checkResponse(response.data, (value, path) => {
+              if (typeof value === "object") {
+                checkFirstFit(value, path, [
+                  checkCreateTranslationResponseJson,
+                  checkCreateTranslationResponseVerboseJson,
+                ]);
+              }
+            }),
+            "CreateTranslationResponseVerboseJson",
+          ) as CreateTranslationResponseJson | CreateTranslationResponseVerboseJson | string,
       ),
   );
 }

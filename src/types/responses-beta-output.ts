@@ -7,6 +7,8 @@ import type { BetaAgentMessage, BetaAgentTag } from "./responses-beta-agent";
 
 import type { BetaApplyPatchToolCall, BetaApplyPatchToolCallOutput } from "./responses-beta-apply";
 
+import type { BetaClockCall, BetaClockCallOutput } from "./responses-beta-clock";
+
 import type { BetaCodeInterpreterToolCall } from "./responses-beta-code";
 
 import type { BetaCompactionBody } from "./responses-beta-compaction";
@@ -17,6 +19,8 @@ import type {
 } from "./responses-beta-computer";
 
 import type { BetaContainerFileCitationParam } from "./responses-beta-container";
+
+import type { BetaCurrentTimeReminder } from "./responses-beta-current";
 
 import type { BetaCustomToolCall, BetaCustomToolCallOutputResource } from "./responses-beta-custom";
 
@@ -30,11 +34,9 @@ import type {
 import type {
   BetaFunctionToolCall,
   BetaFunctionToolCallOutputResource,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-tool-call";
 
 import type { BetaImageGenToolCall } from "./responses-beta-image";
-
-import type { BetaLocalShellToolCall, BetaLocalShellToolCallOutput } from "./responses-beta-local";
 
 import type {
   BetaMCPApprovalRequest,
@@ -51,7 +53,13 @@ import type { BetaMultiAgentCall, BetaMultiAgentCallOutput } from "./responses-b
 
 import type { BetaProgram, BetaProgramOutput } from "./responses-beta-program";
 
-import type { BetaReasoningItem, BetaReasoningTextContent } from "./responses-beta-reasoning";
+import type {
+  BetaReasoningDeadline,
+  BetaReasoningItem,
+  BetaReasoningTextContent,
+} from "./responses-beta-reasoning";
+
+import type { BetaResponseConfigurationUpdate } from "./responses-beta-response-configuration";
 
 import type { BetaAnnotation, BetaLogProb, BetaRefusalContent } from "./responses-beta-shared";
 
@@ -59,11 +67,17 @@ import type { BetaToolSearchCall, BetaToolSearchOutput } from "./responses-beta-
 
 import type { BetaUrlCitationParam } from "./responses-beta-url";
 
+import type {
+  BetaVideoMetadataCall,
+  BetaVideoMetadataCallOutput,
+  BetaVideoReadCall,
+  BetaVideoReadCallOutput,
+} from "./responses-beta-video";
+
 import type { BetaWebSearchToolCall } from "./responses-beta-web";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -86,6 +100,8 @@ import {
   checkBetaApplyPatchToolCallOutput,
 } from "./responses-beta-apply";
 
+import { checkBetaClockCall, checkBetaClockCallOutput } from "./responses-beta-clock";
+
 import { checkBetaCodeInterpreterToolCall } from "./responses-beta-code";
 
 import { checkBetaCompactionBody } from "./responses-beta-compaction";
@@ -96,6 +112,8 @@ import {
 } from "./responses-beta-computer";
 
 import { checkBetaContainerFileCitationParam } from "./responses-beta-container";
+
+import { checkBetaCurrentTimeReminder } from "./responses-beta-current";
 
 import {
   checkBetaCustomToolCall,
@@ -112,14 +130,9 @@ import {
 import {
   checkBetaFunctionToolCall,
   checkBetaFunctionToolCallOutputResource,
-} from "./responses-beta-function-shell-tool-param";
+} from "./responses-beta-function-tool-call";
 
 import { checkBetaImageGenToolCall } from "./responses-beta-image";
-
-import {
-  checkBetaLocalShellToolCall,
-  checkBetaLocalShellToolCallOutput,
-} from "./responses-beta-local";
 
 import {
   checkBetaMCPApprovalRequest,
@@ -134,11 +147,24 @@ import { checkBetaMultiAgentCall, checkBetaMultiAgentCallOutput } from "./respon
 
 import { checkBetaProgram, checkBetaProgramOutput } from "./responses-beta-program";
 
-import { checkBetaReasoningItem, checkBetaReasoningTextContent } from "./responses-beta-reasoning";
+import {
+  checkBetaReasoningDeadline,
+  checkBetaReasoningItem,
+  checkBetaReasoningTextContent,
+} from "./responses-beta-reasoning";
+
+import { checkBetaResponseConfigurationUpdate } from "./responses-beta-response-configuration";
 
 import { checkBetaToolSearchCall, checkBetaToolSearchOutput } from "./responses-beta-tool";
 
 import { checkBetaUrlCitationParam } from "./responses-beta-url";
+
+import {
+  checkBetaVideoMetadataCall,
+  checkBetaVideoMetadataCallOutput,
+  checkBetaVideoReadCall,
+  checkBetaVideoReadCallOutput,
+} from "./responses-beta-video";
 
 import { checkBetaWebSearchToolCall } from "./responses-beta-web";
 
@@ -189,6 +215,10 @@ export type BetaOutputItem =
   | BetaComputerToolCall
   | BetaComputerToolCallOutputResource
   | BetaReasoningItem
+  | BetaReasoningDeadline
+  | BetaCurrentTimeReminder
+  | BetaClockCall
+  | BetaClockCallOutput
   | BetaProgram
   | BetaProgramOutput
   | BetaToolSearchCall
@@ -197,8 +227,6 @@ export type BetaOutputItem =
   | BetaCompactionBody
   | BetaImageGenToolCall
   | BetaCodeInterpreterToolCall
-  | BetaLocalShellToolCall
-  | BetaLocalShellToolCallOutput
   | BetaFunctionShellCall
   | BetaFunctionShellCallOutput
   | BetaApplyPatchToolCall
@@ -209,6 +237,11 @@ export type BetaOutputItem =
   | BetaMCPApprovalResponseResource
   | BetaCustomToolCall
   | BetaCustomToolCallOutputResource
+  | BetaVideoMetadataCall
+  | BetaVideoMetadataCallOutput
+  | BetaVideoReadCall
+  | BetaVideoReadCallOutput
+  | BetaResponseConfigurationUpdate
   | UnknownBetaOutputItem;
 
 /** Checks a {@link BetaOutputItem} as the API sent it. */
@@ -226,6 +259,10 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
       "computer_call",
       "computer_call_output",
       "reasoning",
+      "reasoning_deadline",
+      "current_time_reminder",
+      "clock_call",
+      "clock_call_output",
       "program",
       "program_output",
       "tool_search_call",
@@ -234,8 +271,6 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
       "compaction",
       "image_generation_call",
       "code_interpreter_call",
-      "local_shell_call",
-      "local_shell_call_output",
       "shell_call",
       "shell_call_output",
       "apply_patch_call",
@@ -246,6 +281,11 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
       "mcp_approval_response",
       "custom_tool_call",
       "custom_tool_call_output",
+      "video_metadata_call",
+      "video_metadata_call_output",
+      "video_read_call",
+      "video_read_call_output",
+      "configuration_update",
     ])
   ) {
     if (typeof value === "object") {
@@ -261,6 +301,10 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
         checkBetaComputerToolCall,
         checkBetaComputerToolCallOutputResource,
         checkBetaReasoningItem,
+        checkBetaReasoningDeadline,
+        checkBetaCurrentTimeReminder,
+        checkBetaClockCall,
+        checkBetaClockCallOutput,
         checkBetaProgram,
         checkBetaProgramOutput,
         checkBetaToolSearchCall,
@@ -269,8 +313,6 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
         checkBetaCompactionBody,
         checkBetaImageGenToolCall,
         checkBetaCodeInterpreterToolCall,
-        checkBetaLocalShellToolCall,
-        checkBetaLocalShellToolCallOutput,
         checkBetaFunctionShellCall,
         checkBetaFunctionShellCallOutput,
         checkBetaApplyPatchToolCall,
@@ -281,6 +323,11 @@ export const checkBetaOutputItem: ResponseCheck = (value, path) => {
         checkBetaMCPApprovalResponseResource,
         checkBetaCustomToolCall,
         checkBetaCustomToolCallOutputResource,
+        checkBetaVideoMetadataCall,
+        checkBetaVideoMetadataCallOutput,
+        checkBetaVideoReadCall,
+        checkBetaVideoReadCallOutput,
+        checkBetaResponseConfigurationUpdate,
       ]);
     }
   }
@@ -305,14 +352,11 @@ export interface BetaOutputMessage {
   /**
    * The role of the output message. Always `assistant`.
    */
-  role: "assistant" | (string & {});
+  role: "assistant";
   /**
    * The content of the output message.
    */
   content: BetaOutputMessageContent[];
-  /**
-   * Optional API value serialized in the `phase` wire field.
-   */
   phase?: BetaMessagePhase | null;
   /**
    * The status of the message input. One of `in_progress`, `completed`, or
@@ -326,7 +370,6 @@ export interface BetaOutputMessage {
 export const checkBetaOutputMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "role", "content", "status"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["message"]);
   checkItems(value, path, "content", checkBetaOutputMessageContent);
 };
 
@@ -368,9 +411,6 @@ export interface BetaOutputTextContent {
    * The annotations of the text output.
    */
   annotations: BetaAnnotation[];
-  /**
-   * Required array value serialized in the `logprobs` wire field.
-   */
   logprobs: BetaLogProb[];
   [key: string]: any;
 }
@@ -378,19 +418,15 @@ export interface BetaOutputTextContent {
 /** Checks a {@link BetaOutputTextContent} as the API sent it. */
 export const checkBetaOutputTextContent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "text", "annotations", "logprobs"]);
-  checkEnum(value, path, "type", ["output_text"]);
   checkItems(value, path, "annotations", checkBetaAnnotation);
   checkItems(value, path, "logprobs", checkBetaLogProb);
 };
 
-/**
- * Typed representation of the `BetaOutputTextContentParam` API schema.
- */
 export interface BetaOutputTextContentParam {
   /**
    * The content type. Always `output_text`.
    */
-  type: "output_text" | (string & {});
+  type: "output_text";
   /**
    * The text content.
    */

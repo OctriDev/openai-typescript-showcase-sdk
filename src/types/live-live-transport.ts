@@ -7,36 +7,21 @@
  * @example {"type":"transport.answered","event_id":"event_call_2","session_id":"live_u0_123"}
  */
 export interface LiveTransportAnswered {
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
   eventId: string;
   /**
    * The canonical Live session ID.
    */
   sessionId: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "transport.answered";
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `LiveTransportCallError` API schema.
- */
 export interface LiveTransportCallError {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "call_error" | (string & {});
+  type: "call_error";
   /**
    * The call setup failure code.
    */
   code: string;
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
   message: string;
   /**
    * The parameter related to the error, if any. Empty when no parameter applies.
@@ -51,16 +36,25 @@ export interface LiveTransportCallError {
  * @example {"type":"transport.dtmf.received","event_id":"event_dtmf_1","event":"5"}
  */
 export interface LiveTransportDTMFReceived {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "transport.dtmf.received";
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
   eventId: string;
+  event: string;
+  [key: string]: any;
+}
+
+/**
+ * Send one DTMF keypress to the SIP trunk through a Live sideband connection. This command is
+ * supported only for SIP calls. A successful send emits `transport.dtmf.sent` on sideband. If you
+ * provide `event_id`, the success notification includes it as `client_event_id`; a failure includes
+ * it as `error.client_event_id`. Send separate events for multiple keypresses.
+ *
+ * @example {"type":"transport.dtmf.send","event_id":"evt_dtmf_001","event":"#"}
+ */
+export interface LiveTransportDTMFSendParam {
+  eventId?: string | null;
+  type: "transport.dtmf.send";
   /**
-   * Required `string` value serialized in the `event` wire field.
+   * The DTMF key to send: one of `0`–`9`, `A`–`D`, `*`, or `#`.
    */
   event: string;
   [key: string]: any;
@@ -69,20 +63,11 @@ export interface LiveTransportDTMFReceived {
 /**
  * A SIP DTMF keypress successfully sent to the SIP trunk. Delivered only to sideband observers; this is not a client command.
  *
- * @example {"type":"transport.dtmf.send","event_id":"event_dtmf_2","event":"#"}
+ * @example {"type":"transport.dtmf.sent","event_id":"event_dtmf_2","event":"#"}
  */
-export interface LiveTransportDTMFSend {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
-  type: "transport.dtmf.send";
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
+export interface LiveTransportDTMFSent {
+  type: "transport.dtmf.sent";
   eventId: string;
-  /**
-   * Required `string` value serialized in the `event` wire field.
-   */
   event: string;
   /**
    * The event_id of the client command, when supplied.
@@ -107,21 +92,12 @@ export interface LiveTransportDTMFSend {
  * }
  */
 export interface LiveTransportFailed {
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
   eventId: string;
   /**
    * The canonical Live session ID.
    */
   sessionId: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "transport.failed";
-  /**
-   * Required object value serialized in the `error` wire field.
-   */
   error: LiveTransportCallError;
   [key: string]: any;
 }
@@ -132,17 +108,11 @@ export interface LiveTransportFailed {
  * @example {"type":"transport.ringing","event_id":"event_call_1","session_id":"live_u0_123"}
  */
 export interface LiveTransportRinging {
-  /**
-   * Required `string` value serialized in the `event_id` wire field.
-   */
   eventId: string;
   /**
    * The canonical Live session ID.
    */
   sessionId: string;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "transport.ringing";
   [key: string]: any;
 }

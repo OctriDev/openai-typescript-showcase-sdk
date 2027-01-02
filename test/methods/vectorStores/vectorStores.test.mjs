@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -25,6 +26,16 @@ import {
   modifyVectorStore,
   deleteVectorStore,
 } from "../../../dist/methods/vectorStores/vectorStores.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "chunk_overlap_tokens",
+  "chunking_strategy",
+  "expires_after",
+  "file_ids",
+  "max_chunk_size_tokens",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -67,7 +78,10 @@ const CALL = {
         name: bag.__body?.["name"],
         description: bag.__body?.["description"],
         expiresAfter: bag.__body?.["expires_after"],
-        chunkingStrategy: bag.__body?.["chunking_strategy"],
+        chunkingStrategy: inSdkNames(
+          bag.__body?.["chunking_strategy"],
+          "CreateVectorStoreRequestChunkingStrategy",
+        ),
         metadata: bag.__body?.["metadata"],
       }),
   },
@@ -115,7 +129,9 @@ const CALL = {
 
 test("vectorStores/vectorStores methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -221,7 +237,7 @@ test("vectorStores/vectorStores methods reach the mock server and decode its res
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -232,7 +248,7 @@ test("vectorStores/vectorStores methods reach the mock server and decode its res
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

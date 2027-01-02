@@ -3,17 +3,11 @@
 
 import type { ResponseLogProb } from "./responses-response-in-progress-event";
 
-import type { Verbosity } from "./shared-http-error";
+import type { Verbosity } from "./shared-mcp-protocol-error";
 
 import type { TextResponseFormatConfiguration } from "./shared-text";
 
-import {
-  type ResponseCheck,
-  checkEnum,
-  checkField,
-  checkItems,
-  requireFields,
-} from "../response-checks";
+import { type ResponseCheck, checkField, checkItems, requireFields } from "../response-checks";
 
 import { checkResponseLogProb } from "./responses-response-in-progress-event";
 
@@ -65,7 +59,6 @@ export const checkResponseTextDeltaEvent: ResponseCheck = (value, path) => {
     "sequence_number",
     "logprobs",
   ]);
-  checkEnum(value, path, "type", ["response.output_text.delta"]);
   checkItems(value, path, "logprobs", checkResponseLogProb);
 };
 
@@ -115,7 +108,6 @@ export const checkResponseTextDoneEvent: ResponseCheck = (value, path) => {
     "sequence_number",
     "logprobs",
   ]);
-  checkEnum(value, path, "type", ["response.output_text.done"]);
   checkItems(value, path, "logprobs", checkResponseLogProb);
 };
 
@@ -135,16 +127,11 @@ export interface ResponseTextParam {
    *
    * The default format is `{ "type": "text" }` with no additional options.
    *
-   * **Not recommended for gpt-4o and newer models:**
-   *
    * Setting to `{ "type": "json_object" }` enables the older JSON mode, which
    * ensures the message the model generates is valid JSON. Using `json_schema`
    * is preferred for models that support it.
    */
   format?: TextResponseFormatConfiguration;
-  /**
-   * Optional API value serialized in the `verbosity` wire field.
-   */
   verbosity?: Verbosity;
   [key: string]: any;
 }

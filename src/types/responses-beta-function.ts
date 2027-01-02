@@ -2,5 +2,5 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./responses-beta-function-shared";
-export * from "./responses-beta-function-shell-tool-param";
+export * from "./responses-beta-function-tool-call";
 export * from "./responses-beta-function-beta-list-input-items";

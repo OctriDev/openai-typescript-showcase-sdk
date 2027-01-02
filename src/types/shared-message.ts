@@ -3,9 +3,9 @@
 
 import type { ComputerScreenshotContent } from "./shared-computer";
 
-import type { RefusalContent, SummaryTextContent } from "./shared-http-error";
-
 import type { InputFileContent, InputImageContent, InputTextContent } from "./shared-input";
+
+import type { RefusalContent, SummaryTextContent } from "./shared-mcp-protocol-error";
 
 import type { OutputTextContent } from "./shared-output";
 
@@ -15,7 +15,6 @@ import type { TextContent } from "./shared-text";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkFirstFit,
   checkItems,
   hasUnknownTag,
@@ -34,7 +33,7 @@ import { checkOutputTextContent } from "./shared-output";
 
 import { checkReasoningTextContent } from "./shared-reasoning";
 
-import { checkRefusalContent, checkSummaryTextContent } from "./shared-http-error";
+import { checkRefusalContent, checkSummaryTextContent } from "./shared-mcp-protocol-error";
 
 import { checkTextContent } from "./shared-text";
 
@@ -62,9 +61,6 @@ export interface Message {
    * The content of the message
    */
   content: MessageContentItem[];
-  /**
-   * Optional API value serialized in the `phase` wire field.
-   */
   phase?: MessagePhase2 | null;
   [key: string]: any;
 }
@@ -72,7 +68,6 @@ export interface Message {
 /** Checks a {@link Message} as the API sent it. */
 export const checkMessage: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "status", "role", "content"]);
-  checkEnum(value, path, "type", ["message"]);
   checkItems(value, path, "content", checkMessageContentItem);
 };
 

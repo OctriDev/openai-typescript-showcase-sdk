@@ -3,13 +3,10 @@
 
 import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-agent";
 
-/**
- * Typed representation of the `BetaProgram` API schema.
- */
 export interface BetaProgram {
   /**
    * The agent that produced this item.
@@ -42,16 +39,9 @@ export interface BetaProgram {
 export const checkBetaProgram: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "call_id", "code", "fingerprint"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["program"]);
 };
 
-/**
- * Typed representation of the `BetaProgramItemParam` API schema.
- */
 export interface BetaProgramItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
   /**
    * The unique ID of this program item.
@@ -82,12 +72,8 @@ export interface BetaProgramItemParam {
 export const checkBetaProgramItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "call_id", "code", "fingerprint"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["program"]);
 };
 
-/**
- * Typed representation of the `BetaProgramOutput` API schema.
- */
 export interface BetaProgramOutput {
   /**
    * The agent that produced this item.
@@ -120,16 +106,9 @@ export interface BetaProgramOutput {
 export const checkBetaProgramOutput: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "id", "call_id", "result", "status"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["program_output"]);
 };
 
-/**
- * Typed representation of the `BetaProgramOutputItemParam` API schema.
- */
 export interface BetaProgramOutputItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
   /**
    * The unique ID of this program output item.
@@ -160,20 +139,13 @@ export interface BetaProgramOutputItemParam {
 export const checkBetaProgramOutputItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "call_id", "result", "status"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["program_output"]);
 };
 
 export type BetaProgramOutputItemStatus = "completed" | "incomplete" | (string & {});
 
 export type BetaProgramOutputStatus = "completed" | "incomplete" | (string & {});
 
-/**
- * Typed representation of the `BetaProgramToolCallCaller` API schema.
- */
 export interface BetaProgramToolCallCaller {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "program";
   /**
    * The call ID of the program item that produced this tool call.
@@ -185,12 +157,8 @@ export interface BetaProgramToolCallCaller {
 /** Checks a {@link BetaProgramToolCallCaller} as the API sent it. */
 export const checkBetaProgramToolCallCaller: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "caller_id"]);
-  checkEnum(value, path, "type", ["program"]);
 };
 
-/**
- * Typed representation of the `BetaProgramToolCallCallerParam` API schema.
- */
 export interface BetaProgramToolCallCallerParam {
   /**
    * The caller type. Always `program`.
@@ -206,5 +174,4 @@ export interface BetaProgramToolCallCallerParam {
 /** Checks a {@link BetaProgramToolCallCallerParam} as the API sent it. */
 export const checkBetaProgramToolCallCallerParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "caller_id"]);
-  checkEnum(value, path, "type", ["program"]);
 };

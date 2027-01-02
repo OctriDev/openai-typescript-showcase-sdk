@@ -51,9 +51,9 @@ const CALL = {
     mediaType: "application/json",
     renamedKeys: [
       "created_at",
-      "updated_at",
       "event_types",
       "signing_secret_hint",
+      "updated_at",
       "signing_secret",
     ],
     invoke: (bag) =>
@@ -67,7 +67,7 @@ const CALL = {
     route: "RetrieveWebhookEndpoint",
     endpoint: "GET /webhook_endpoints/{webhook_endpoint_id}",
     mediaType: null,
-    renamedKeys: ["created_at", "updated_at", "event_types", "signing_secret_hint"],
+    renamedKeys: ["created_at", "event_types", "signing_secret_hint", "updated_at"],
     invoke: (bag) =>
       retrieveWebhookEndpoint(config, { webhookEndpointId: bag["webhook_endpoint_id"] }),
   },
@@ -75,7 +75,7 @@ const CALL = {
     route: "UpdateWebhookEndpoint",
     endpoint: "POST /webhook_endpoints/{webhook_endpoint_id}",
     mediaType: "application/json",
-    renamedKeys: ["created_at", "updated_at", "event_types", "signing_secret_hint"],
+    renamedKeys: ["created_at", "event_types", "signing_secret_hint", "updated_at"],
     invoke: (bag) =>
       updateWebhookEndpoint(config, {
         name: bag.__body?.["name"],
@@ -97,9 +97,9 @@ const CALL = {
     mediaType: "application/json",
     renamedKeys: [
       "created_at",
-      "updated_at",
       "event_types",
       "signing_secret_hint",
+      "updated_at",
       "signing_secret",
     ],
     invoke: (bag) =>
@@ -123,7 +123,9 @@ const CALL = {
 
 test("webhookEndpoints methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -229,7 +231,7 @@ test("webhookEndpoints methods reach the mock server and decode its responses", 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -240,7 +242,7 @@ test("webhookEndpoints methods reach the mock server and decode its responses", 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

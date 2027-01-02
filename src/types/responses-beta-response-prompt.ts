@@ -7,7 +7,7 @@ import type {
   BetaInputTextContent,
 } from "./responses-beta-input";
 
-import type { BetaPromptCacheModeEnum, BetaPromptCacheTTLEnum } from "./responses-beta-prompt";
+import type { BetaPromptCacheModeEnum } from "./responses-beta-prompt";
 
 import {
   type ResponseCheck,
@@ -28,16 +28,16 @@ import {
  * blocks with `prompt_cache_breakpoint`. Each request can write up to four breakpoints. For cache
  * matching, OpenAI considers up to the latest 80 breakpoints in the conversation, without a
  * content-block lookback limit. Set `mode` to `explicit` to disable the implicit breakpoint. The
- * `ttl` defaults to `30m`, which is currently the only supported value. See the [prompt caching
+ * `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the [prompt caching
  * guide](https://developers.openai.com/api/docs/guides/prompt-caching) for current details.
  */
 export interface BetaResponsePromptCacheOptionsParam {
   /**
    * The minimum lifetime applied to every implicit and explicit cache breakpoint written by the
-   * request. Defaults to `30m`, which is currently the only supported value. The backend may retain
-   * cache entries for longer.
+   * request. Supported values are `30m` (the default) and `12h`. The backend may retain cache
+   * entries for longer.
    */
-  ttl?: BetaPromptCacheTTLEnum;
+  ttl?: "30m" | "12h" | (string & {});
   /**
    * Controls whether OpenAI automatically creates an implicit cache breakpoint. Defaults to
    * `implicit`. With `implicit`, OpenAI creates one implicit breakpoint and writes up to the latest
@@ -50,9 +50,6 @@ export interface BetaResponsePromptCacheOptionsParam {
    * Prepares the prompt cache without generating output. Defaults to `false`. When set to `true`, overrides the `generate` field to `false`.
    */
   prewarm?: boolean;
-  /**
-   * Optional `string` value serialized in the `comparison_response_id` wire field.
-   */
   comparisonResponseId?: string | null;
   [key: string]: any;
 }

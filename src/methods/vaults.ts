@@ -55,11 +55,11 @@ function _listVaults(
 ): SdkPromise<SdkResource<VaultListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -67,15 +67,7 @@ function _listVaults(
         method: "GET",
         path: `/vaults`,
         operationId: "listVaults",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -88,17 +80,17 @@ function _listVaults(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultListResource),
+              checkResponse(response.data, checkVaultListResource),
               "VaultListResource",
             ) as VaultListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -130,8 +122,8 @@ export async function* listVaults(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -146,10 +138,10 @@ export async function* listVaultsPages(
     const _page = await _listVaults(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -173,7 +165,7 @@ export function createVault(
 ): SdkPromise<SdkResource<VaultResource>> {
   return sdkPromise(
     async () => {
-      if (name != null) {
+      if (name !== undefined) {
         validateLength("name", name, { min: 1, max: 1048576 });
       }
 
@@ -181,15 +173,7 @@ export function createVault(
         method: "POST",
         path: `/vaults`,
         operationId: "createVault",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -199,17 +183,17 @@ export function createVault(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultResource),
+              checkResponse(response.data, checkVaultResource),
               "VaultResource",
             ) as VaultResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -238,31 +222,23 @@ export function retrieveVault(
         method: "GET",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}`,
         operationId: "retrieveVault",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultResource),
+              checkResponse(response.data, checkVaultResource),
               "VaultResource",
             ) as VaultResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -293,7 +269,7 @@ export function updateVault(
     async () => {
       validateLength("vault_id", vaultId, { min: 0, max: 1048576 });
 
-      if (name != null) {
+      if (name !== undefined && name !== null) {
         validateLength("name", name, { min: 1, max: 1048576 });
       }
 
@@ -301,15 +277,7 @@ export function updateVault(
         method: "POST",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}`,
         operationId: "updateVault",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -319,17 +287,17 @@ export function updateVault(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultResource),
+              checkResponse(response.data, checkVaultResource),
               "VaultResource",
             ) as VaultResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -358,24 +326,16 @@ export function deleteVault(
         method: "DELETE",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}`,
         operationId: "deleteVault",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedVaultResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeletedVaultResource)),
+        response.data,
       ),
   );
 }
@@ -400,11 +360,11 @@ function _listVaultCredentials(
     async () => {
       validateLength("vault_id", vaultId, { min: 0, max: 1048576 });
 
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 1, max: 100 });
       }
 
-      if (after != null) {
+      if (after !== undefined) {
         validateLength("after", after, { min: 0, max: 1048576 });
       }
 
@@ -412,15 +372,7 @@ function _listVaultCredentials(
         method: "GET",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}/credentials`,
         operationId: "listVaultCredentials",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -433,17 +385,17 @@ function _listVaultCredentials(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultCredentialListResource),
+              checkResponse(response.data, checkVaultCredentialListResource),
               "VaultCredentialListResource",
             ) as VaultCredentialListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -480,8 +432,8 @@ export async function* listVaultCredentials(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -500,10 +452,10 @@ export async function* listVaultCredentialsPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -539,15 +491,7 @@ export function createVaultCredential(
         method: "POST",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}/credentials`,
         operationId: "createVaultCredential",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -558,17 +502,17 @@ export function createVaultCredential(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultCredentialResource),
+              checkResponse(response.data, checkVaultCredentialResource),
               "VaultCredentialResource",
             ) as VaultCredentialResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -601,31 +545,23 @@ export function retrieveVaultCredential(
         method: "GET",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}/credentials/${encodePathSegment(credentialId, "credential_id")}`,
         operationId: "retrieveVaultCredential",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultCredentialResource),
+              checkResponse(response.data, checkVaultCredentialResource),
               "VaultCredentialResource",
             ) as VaultCredentialResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -663,15 +599,7 @@ export function rotateVaultCredential(
         method: "POST",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}/credentials/${encodePathSegment(credentialId, "credential_id")}`,
         operationId: "rotateVaultCredential",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -681,17 +609,17 @@ export function rotateVaultCredential(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkVaultCredentialResource),
+              checkResponse(response.data, checkVaultCredentialResource),
               "VaultCredentialResource",
             ) as VaultCredentialResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -724,24 +652,18 @@ export function deleteVaultCredential(
         method: "DELETE",
         path: `/vaults/${encodePathSegment(vaultId, "vault_id")}/credentials/${encodePathSegment(credentialId, "credential_id")}`,
         operationId: "deleteVaultCredential",
-        errors: {
-          "400": "ErrorResponse2",
-          "401": "ErrorResponse2",
-          "403": "ErrorResponse2",
-          "404": "ErrorResponse2",
-          "409": "ErrorResponse2",
-          "500": "ErrorResponse2",
-          "503": "ErrorResponse2",
-        },
+        errors: "ErrorResponse2",
         responseDecoder: "json",
         ...requestOptions,
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeletedVaultCredentialResource)),
-        _resp.data,
+        sdkDecode(response, () =>
+          checkResponse(response.data, checkDeletedVaultCredentialResource),
+        ),
+        response.data,
       ),
   );
 }

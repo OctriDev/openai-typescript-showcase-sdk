@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -27,6 +28,71 @@ import {
   getEvalRunOutputItems,
   getEvalRunOutputItem,
 } from "../../../dist/methods/evals/runs.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "allowed_callers",
+  "allowed_domains",
+  "allowed_tools",
+  "connector_id",
+  "container_id",
+  "created_after",
+  "created_before",
+  "data_source",
+  "defer_loading",
+  "display_height",
+  "display_width",
+  "domain_secrets",
+  "embedding_weight",
+  "external_web_access",
+  "file_data",
+  "file_id",
+  "file_ids",
+  "file_url",
+  "frame_count",
+  "frame_duration_ms",
+  "hybrid_search",
+  "image_settings",
+  "image_url",
+  "input_audio",
+  "input_fidelity",
+  "input_image_mask",
+  "input_messages",
+  "instructions_search",
+  "item_reference",
+  "json_schema",
+  "max_completion_tokens",
+  "max_num_results",
+  "max_results",
+  "media_type",
+  "memory_limit",
+  "network_policy",
+  "output_compression",
+  "output_format",
+  "output_schema",
+  "partial_images",
+  "prompt_cache_breakpoint",
+  "ranking_options",
+  "read_only",
+  "reasoning_effort",
+  "require_approval",
+  "response_format",
+  "sampling_params",
+  "score_threshold",
+  "search_content_types",
+  "search_context_size",
+  "server_description",
+  "server_label",
+  "server_url",
+  "skill_id",
+  "text_weight",
+  "tool_names",
+  "top_p",
+  "tunnel_id",
+  "user_location",
+  "vector_store_ids",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -67,7 +133,10 @@ const CALL = {
     ],
     invoke: (bag) =>
       createEvalRun(config, {
-        dataSource: bag.__body?.["data_source"],
+        dataSource: inSdkNames(
+          bag.__body?.["data_source"],
+          "CreateEvalRunRequestDataSourceRequest",
+        ),
         name: bag.__body?.["name"],
         metadata: bag.__body?.["metadata"],
         evalId: bag["eval_id"],
@@ -141,7 +210,9 @@ const CALL = {
 
 test("evals/runs methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -247,7 +318,7 @@ test("evals/runs methods reach the mock server and decode its responses", async 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -258,7 +329,7 @@ test("evals/runs methods reach the mock server and decode its responses", async 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

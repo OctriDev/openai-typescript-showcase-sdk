@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -22,6 +23,96 @@ import {
   countResponsesInputTokens,
   betaResponsesCountInputTokens,
 } from "../../../dist/methods/responses/inputTokens.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "access_programs",
+  "acknowledged_safety_checks",
+  "agent_name",
+  "allowed_callers",
+  "allowed_domains",
+  "allowed_tools",
+  "approval_request_id",
+  "audio_url",
+  "call_id",
+  "caller_id",
+  "connector_id",
+  "container_id",
+  "current_time",
+  "defer_loading",
+  "display_height",
+  "display_width",
+  "domain_secrets",
+  "embedding_weight",
+  "encrypted_content",
+  "end_index",
+  "exit_code",
+  "external_web_access",
+  "file_data",
+  "file_id",
+  "file_ids",
+  "file_url",
+  "frame_count",
+  "frame_duration_ms",
+  "generate_summary",
+  "hybrid_search",
+  "image_height",
+  "image_settings",
+  "image_url",
+  "image_width",
+  "input_fidelity",
+  "input_image_mask",
+  "input_schema",
+  "input_tokens",
+  "max_num_results",
+  "max_output_length",
+  "max_results",
+  "media_type",
+  "memory_limit",
+  "moderation_details",
+  "moderation_stage",
+  "network_policy",
+  "output_compression",
+  "output_format",
+  "output_schema",
+  "output_tokens",
+  "parallel_tool_calls",
+  "partial_images",
+  "pending_safety_checks",
+  "previous_response_id",
+  "prompt_cache_breakpoint",
+  "ranking_options",
+  "read_only",
+  "reasoning_tokens",
+  "require_approval",
+  "revised_prompt",
+  "sample_rate",
+  "score_threshold",
+  "scroll_x",
+  "scroll_y",
+  "search_content_types",
+  "search_context_size",
+  "server_description",
+  "server_label",
+  "server_url",
+  "skill_id",
+  "source_website_url",
+  "start_index",
+  "svg_usage",
+  "text_weight",
+  "thumbnail_height",
+  "thumbnail_url",
+  "thumbnail_width",
+  "timeout_ms",
+  "tool_choice",
+  "tool_names",
+  "top_logprobs",
+  "total_tokens",
+  "tunnel_id",
+  "user_location",
+  "vector_store_ids",
+]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -41,16 +132,17 @@ const CALL = {
     invoke: (bag) =>
       countResponsesInputTokens(config, {
         model: bag.__body?.["model"],
+        accessPrograms: bag.__body?.["access_programs"],
         input: bag.__body?.["input"],
         previousResponseId: bag.__body?.["previous_response_id"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "ResponseContextTool"),
         text: bag.__body?.["text"],
-        reasoning: bag.__body?.["reasoning"],
+        reasoning: inSdkNames(bag.__body?.["reasoning"], "Reasoning"),
         truncation: bag.__body?.["truncation"],
         instructions: bag.__body?.["instructions"],
         personality: bag.__body?.["personality"],
         conversation: bag.__body?.["conversation"],
-        toolChoice: bag.__body?.["tool_choice"],
+        toolChoice: inSdkNames(bag.__body?.["tool_choice"], "ToolChoiceParam"),
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
       }),
   },
@@ -62,16 +154,17 @@ const CALL = {
     invoke: (bag) =>
       betaResponsesCountInputTokens(config, {
         model: bag.__body?.["model"],
+        accessPrograms: bag.__body?.["access_programs"],
         input: bag.__body?.["input"],
         previousResponseId: bag.__body?.["previous_response_id"],
-        tools: bag.__body?.["tools"],
+        tools: inSdkNames(bag.__body?.["tools"], "BetaResponseContextTool"),
         text: bag.__body?.["text"],
-        reasoning: bag.__body?.["reasoning"],
+        reasoning: inSdkNames(bag.__body?.["reasoning"], "BetaReasoning"),
         truncation: bag.__body?.["truncation"],
         instructions: bag.__body?.["instructions"],
         personality: bag.__body?.["personality"],
         conversation: bag.__body?.["conversation"],
-        toolChoice: bag.__body?.["tool_choice"],
+        toolChoice: inSdkNames(bag.__body?.["tool_choice"], "BetaToolChoiceParam"),
         parallelToolCalls: bag.__body?.["parallel_tool_calls"],
         openaiBeta: bag["openai-beta"],
       }),
@@ -80,7 +173,9 @@ const CALL = {
 
 test("responses/inputTokens methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -186,7 +281,7 @@ test("responses/inputTokens methods reach the mock server and decode its respons
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -197,7 +292,7 @@ test("responses/inputTokens methods reach the mock server and decode its respons
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

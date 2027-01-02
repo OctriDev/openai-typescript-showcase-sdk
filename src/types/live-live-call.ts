@@ -2,16 +2,21 @@
 // This file is machine-generated from your OpenAPI spec.
 
 import type {
-  Delegation,
+  DelegationRequest,
   Input,
   Instructions,
   ModelIdsLive,
+  SafetyIdentifier,
   Store,
   TargetUri,
   Triggers,
 } from "./live";
 
 import type { LiveMediaSessionAudioParam } from "./live-live-media";
+
+import type { LiveSpeechEagerness } from "./live-live-speech";
+
+import type { Delegation } from "./misc";
 
 /**
  * Accept an incoming SIP call with Live startup configuration.
@@ -24,6 +29,16 @@ export interface LiveCallAcceptRequest {
 }
 
 /**
+ * Accept an incoming SIP call with Live startup configuration.
+ */
+export interface LiveCallAcceptRequestRequest {
+  /**
+   * Model and startup configuration for the Live session that answers the incoming SIP call.
+   */
+  session: LiveCallAcceptSessionRequest;
+}
+
+/**
  * Startup configuration for accepting an incoming Live SIP call. Follow the [Live prompting
  * guide](https://developers.openai.com/api/docs/guides/live-prompting) when writing frontend and
  * backend instructions.
@@ -32,13 +47,17 @@ export interface LiveCallAcceptSession {
   /**
    * The Live model to use for the accepted call.
    *
-   * @example "gpt-live-1"
+   * @example "gpt-live-1.2"
    */
   model: ModelIdsLive;
-  /**
-   * Optional `string` value serialized in the `instructions` wire field.
-   */
+  safetyIdentifier?: SafetyIdentifier;
   instructions?: Instructions | null;
+  /**
+   * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`, the
+   * model gives the caller more time to continue speaking. With `high`, the model may reply sooner
+   * or interrupt a caller who pauses to think. Immutable after startup.
+   */
+  speechEagerness?: LiveSpeechEagerness;
   /**
    * Startup audio output configuration. SIP negotiates the media format; audio.format is only accepted for primary WebSockets. Voice cannot change after startup.
    */
@@ -66,7 +85,55 @@ export interface LiveCallAcceptSession {
   /**
    * The session type. Always `live`.
    */
-  type: "live" | (string & {});
+  type: "live";
+}
+
+/**
+ * Model and startup configuration for the Live session that answers the incoming SIP call.
+ */
+export interface LiveCallAcceptSessionRequest {
+  /**
+   * The Live model to use for the accepted call.
+   *
+   * @example "gpt-live-1.2"
+   */
+  model: ModelIdsLive;
+  safetyIdentifier?: SafetyIdentifier;
+  instructions?: Instructions | null;
+  /**
+   * How readily the model starts speaking during a pause. Defaults to `medium`. With `low`, the
+   * model gives the caller more time to continue speaking. With `high`, the model may reply sooner
+   * or interrupt a caller who pauses to think. Immutable after startup.
+   */
+  speechEagerness?: LiveSpeechEagerness;
+  /**
+   * Startup audio output configuration. SIP negotiates the media format; audio.format is only accepted for primary WebSockets. Voice cannot change after startup.
+   */
+  audio?: LiveMediaSessionAudioParam;
+  /**
+   * Who handles tasks delegated by the Live model. Omitted or null selects your application; use `responses` or `decisions` to delegate to the corresponding API.
+   */
+  delegation?: DelegationRequest | null;
+  /**
+   * At most one Decisions trigger per transcript event type. Triggers run independently of
+   * delegation. On update, omit triggers to keep the current configuration, send a list to replace
+   * it, or send an empty list to disable triggers.
+   */
+  triggers?: Triggers;
+  /**
+   * Whether to store the session for later forking and recording download. Defaults to false for new sessions.
+   */
+  store?: Store;
+  /**
+   * Ordered text-only history supplied before startup. Supports developer, user, and assistant
+   * messages with one text part each; at most 128 messages and a configured rendered-token limit
+   * (8,192 by default).
+   */
+  input?: Input;
+  /**
+   * The session type. Always `live`.
+   */
+  type: "live";
 }
 
 /**

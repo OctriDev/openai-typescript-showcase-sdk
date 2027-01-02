@@ -115,5 +115,5 @@ export const sdkDownload = (
 ): SdkDownload =>
   new SdkDownload(send, {
     signal: requestOptions?.signal,
-    timeoutMs: requestOptions?.timeoutMs ?? config.timeoutMs ?? 30000,
+    timeoutMs: requestOptions?.timeoutMs ?? config.timeoutMs ?? 600000,
   });

@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -31,6 +32,10 @@ import {
   createVideoRemix,
 } from "../../dist/methods/videos.js";
 
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor(["file_id", "image_url", "input_reference"]);
+
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
 // expressions reference `config` as their first argument — a `const` inside
@@ -46,14 +51,18 @@ const CALL = {
     endpoint: "POST /videos",
     mediaType: "application/json",
     renamedKeys: ["created_at", "completed_at", "expires_at", "remixed_from_video_id"],
-    invoke: (bag) => createVideo(config, { body: bag.__body }),
+    invoke: (bag) => createVideo(config, { body: inSdkNames(bag.__body, "CreateVideoJsonBody") }),
   },
   "createVideo as multipart/form-data": {
     route: "createVideo",
     endpoint: "POST /videos",
     mediaType: "multipart/form-data",
     renamedKeys: ["created_at", "completed_at", "expires_at", "remixed_from_video_id"],
-    invoke: (bag) => createVideo(config, { body: bag.__body, contentType: "multipart/form-data" }),
+    invoke: (bag) =>
+      createVideo(config, {
+        body: inSdkNames(bag.__body, "CreateVideoMultipartBody"),
+        contentType: "multipart/form-data",
+      }),
   },
   listVideos: {
     route: "ListVideos",
@@ -152,7 +161,9 @@ const CALL = {
 
 test("videos methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -258,7 +269,7 @@ test("videos methods reach the mock server and decode its responses", async (t) 
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -269,7 +280,7 @@ test("videos methods reach the mock server and decode its responses", async (t) 
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

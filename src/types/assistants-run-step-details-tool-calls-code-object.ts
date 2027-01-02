@@ -4,16 +4,16 @@
 import type { FileSearchRanker } from "./assistants-file";
 
 import type {
+  RunObject,
   RunStepCompletionUsage,
   RunStepDeltaObject,
   RunStepDetailsMessageCreationObject,
 } from "./assistants-run-shared";
 
-import type { Metadata } from "./shared-http-error";
+import type { Metadata } from "./shared-mcp-protocol-error";
 
 import {
   type ResponseCheck,
-  checkEnum,
   checkField,
   checkFirstFit,
   checkItems,
@@ -23,6 +23,7 @@ import {
 } from "../response-checks";
 
 import {
+  checkRunObject,
   checkRunStepCompletionUsage,
   checkRunStepDeltaObject,
   checkRunStepDetailsMessageCreationObject,
@@ -62,7 +63,6 @@ export interface RunStepDetailsToolCallsCodeObject {
 /** Checks a {@link RunStepDetailsToolCallsCodeObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsCodeObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "code_interpreter"]);
-  checkEnum(value, path, "type", ["code_interpreter"]);
   checkField(value, path, "code_interpreter", (value, path) => {
     requireFields(value, path, ["input", "outputs"]);
     checkItems(
@@ -103,16 +103,13 @@ export const checkRunStepDetailsToolCallsCodeObjectCodeInterpreterOutputsItem: R
 };
 
 /**
- * Typed representation of the `RunStepDetailsToolCallsCodeOutputImageObject` API schema.
+ * Code Interpreter image output
  */
 export interface RunStepDetailsToolCallsCodeOutputImageObject {
   /**
    * Always `image`.
    */
   type: "image";
-  /**
-   * Required object value serialized in the `image` wire field.
-   */
   image: {
     /**
      * The [file](https://developers.openai.com/api/reference/resources/files) ID of the image.
@@ -126,7 +123,6 @@ export interface RunStepDetailsToolCallsCodeOutputImageObject {
 /** Checks a {@link RunStepDetailsToolCallsCodeOutputImageObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsCodeOutputImageObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "image"]);
-  checkEnum(value, path, "type", ["image"]);
   checkField(value, path, "image", (value, path) => {
     requireFields(value, path, ["file_id"]);
   });
@@ -150,11 +146,10 @@ export interface RunStepDetailsToolCallsCodeOutputLogsObject {
 /** Checks a {@link RunStepDetailsToolCallsCodeOutputLogsObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsCodeOutputLogsObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "logs"]);
-  checkEnum(value, path, "type", ["logs"]);
 };
 
 /**
- * Typed representation of the `RunStepDetailsToolCallsFileSearchObject` API schema.
+ * File search tool call
  */
 export interface RunStepDetailsToolCallsFileSearchObject {
   /**
@@ -185,7 +180,6 @@ export interface RunStepDetailsToolCallsFileSearchObject {
 /** Checks a {@link RunStepDetailsToolCallsFileSearchObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsFileSearchObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "file_search"]);
-  checkEnum(value, path, "type", ["file_search"]);
   checkField(value, path, "file_search", (value, path) => {
     checkField(
       value,
@@ -243,7 +237,7 @@ export interface RunStepDetailsToolCallsFileSearchResultObject {
     /**
      * The type of the content.
      */
-    type?: "text" | (string & {});
+    type?: "text";
     /**
      * The text content of the file.
      */
@@ -259,7 +253,7 @@ export const checkRunStepDetailsToolCallsFileSearchResultObject: ResponseCheck =
 };
 
 /**
- * Typed representation of the `RunStepDetailsToolCallsFunctionObject` API schema.
+ * Function tool call
  */
 export interface RunStepDetailsToolCallsFunctionObject {
   /**
@@ -282,9 +276,6 @@ export interface RunStepDetailsToolCallsFunctionObject {
      * The arguments passed to the function.
      */
     arguments: string;
-    /**
-     * Required `string` value serialized in the `output` wire field.
-     */
     output: string | null;
     [key: string]: any;
   };
@@ -294,7 +285,6 @@ export interface RunStepDetailsToolCallsFunctionObject {
 /** Checks a {@link RunStepDetailsToolCallsFunctionObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsFunctionObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type", "function"]);
-  checkEnum(value, path, "type", ["function"]);
   checkField(value, path, "function", (value, path) => {
     requireFields(value, path, ["name", "arguments"]);
     nullWhenMissing(value, ["output"]);
@@ -319,7 +309,6 @@ export interface RunStepDetailsToolCallsObject {
 /** Checks a {@link RunStepDetailsToolCallsObject} as the API sent it. */
 export const checkRunStepDetailsToolCallsObject: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "tool_calls"]);
-  checkEnum(value, path, "type", ["tool_calls"]);
   checkItems(value, path, "tool_calls", checkRunStepDetailsToolCallsObjectToolCallsItem);
 };
 
@@ -361,7 +350,7 @@ export interface RunStepObject {
   /**
    * The object type, which is always `thread.run.step`.
    */
-  object: "thread.run.step" | (string & {});
+  object: "thread.run.step";
   /**
    * The Unix timestamp (in seconds) for when the run step was created.
    */
@@ -404,26 +393,14 @@ export interface RunStepObject {
     message: string;
     [key: string]: any;
   } | null;
-  /**
-   * Required API value serialized in the `expired_at` wire field.
-   */
   expiredAt: number | null;
-  /**
-   * Required API value serialized in the `cancelled_at` wire field.
-   */
   cancelledAt: number | null;
-  /**
-   * Required API value serialized in the `failed_at` wire field.
-   */
   failedAt: number | null;
-  /**
-   * Required API value serialized in the `completed_at` wire field.
-   */
   completedAt: number | null;
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
@@ -554,38 +531,161 @@ export const checkRunStepStreamEvent: ResponseCheck = (value, path) => {
     checkFirstFit(value, path, [
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.created"]);
         checkField(value, path, "data", checkRunStepObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.in_progress"]);
         checkField(value, path, "data", checkRunStepObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.delta"]);
         checkField(value, path, "data", checkRunStepDeltaObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.completed"]);
         checkField(value, path, "data", checkRunStepObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.failed"]);
         checkField(value, path, "data", checkRunStepObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.cancelled"]);
         checkField(value, path, "data", checkRunStepObject);
       },
       (value, path) => {
         requireFields(value, path, ["event", "data"]);
-        checkEnum(value, path, "event", ["thread.run.step.expired"]);
         checkField(value, path, "data", checkRunStepObject);
+      },
+    ]);
+  }
+};
+
+export type RunStreamEvent =
+  | {
+      event: "thread.run.created";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.queued";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.in_progress";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.requires_action";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.completed";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.incomplete";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.failed";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.cancelling";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.cancelled";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    }
+  | {
+      event: "thread.run.expired";
+      /**
+       * Represents an execution run on a [thread](https://developers.openai.com/api/docs/assistants/migration).
+       */
+      data: RunObject;
+      [key: string]: any;
+    };
+
+/** Checks a {@link RunStreamEvent} as the API sent it. */
+export const checkRunStreamEvent: ResponseCheck = (value, path) => {
+  if (typeof value === "object") {
+    checkFirstFit(value, path, [
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
+      },
+      (value, path) => {
+        requireFields(value, path, ["event", "data"]);
+        checkField(value, path, "data", checkRunObject);
       },
     ]);
   }

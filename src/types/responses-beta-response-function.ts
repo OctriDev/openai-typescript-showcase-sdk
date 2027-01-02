@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -42,7 +42,6 @@ export interface BetaResponseFunctionCallArgumentsDeltaEvent {
 export const checkBetaResponseFunctionCallArgumentsDeltaEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "item_id", "output_index", "delta", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.function_call_arguments.delta"]);
 };
 
 /**
@@ -53,9 +52,6 @@ export interface BetaResponseFunctionCallArgumentsDoneEvent {
    * The agent that owns this multi-agent streaming event.
    */
   agent?: BetaAgentTag | null;
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "response.function_call_arguments.done";
   /**
    * The ID of the item.
@@ -80,5 +76,4 @@ export interface BetaResponseFunctionCallArgumentsDoneEvent {
 export const checkBetaResponseFunctionCallArgumentsDoneEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "item_id", "output_index", "arguments", "sequence_number"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.function_call_arguments.done"]);
 };

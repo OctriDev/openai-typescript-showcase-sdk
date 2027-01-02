@@ -24,9 +24,9 @@ export interface CancelResponseParams {
 }
 
 /**
- * Cancels a model response that is running in the background. Use this operation when you need to
- * stop background generation before it completes. Only responses created with `background` set to
- * `true` can be cancelled.
+ * Cancels a model response that is running in the background. Use this operation only for responses
+ * created with the `background` parameter set to `true`. The response object returned includes the
+ * response's current state after the cancellation request.
  *
  * Cancels a model response with the given ID. Only responses created with the `background`
  * parameter set to `true` can be cancelled. [Learn
@@ -45,18 +45,18 @@ export function cancelResponse(
         method: "POST",
         path: `/responses/${encodePathSegment(responseId, "response_id")}/cancel`,
         operationId: "cancelResponse",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkResponseModel), "Response") as Response,
+          response,
+          () => fromWire(checkResponse(response.data, checkResponseModel), "Response") as Response,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -69,9 +69,9 @@ export interface BetaCancelResponseParams {
 }
 
 /**
- * Cancels a background model response by its identifier. Use this operation only for responses
- * created with `background` set to true; responses created without background processing cannot be
- * cancelled. The response includes the model response object and its current status.
+ * Cancels a model response identified by its response ID. Use this operation only for responses
+ * created with `background` set to true. The result contains the response object after the
+ * cancellation request.
  *
  * Cancels a model response with the given ID. Only responses created with the `background`
  * parameter set to `true` can be cancelled. [Learn
@@ -97,14 +97,17 @@ export function betaCancelResponse(
         headers: { ...serializeHeaders({ "openai-beta": openaiBeta }), ...requestOptions?.headers },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkBetaResponse), "BetaResponse") as BetaResponse,
+            fromWire(
+              checkResponse(response.data, checkBetaResponse),
+              "BetaResponse",
+            ) as BetaResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

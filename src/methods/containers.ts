@@ -23,6 +23,7 @@ import type { ClientConfig, RequestOptions, SdkPromise, SdkResource } from "../c
 import {
   encodePathSegment,
   fromWire,
+  holdsFile,
   queryValue,
   sdkDecode,
   SdkPage,
@@ -52,7 +53,7 @@ function _listContainers(
         method: "GET",
         path: `/containers`,
         operationId: "listContainers",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -63,25 +64,25 @@ function _listContainers(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerListResource),
+              checkResponse(response.data, checkContainerListResource),
               "ContainerListResource",
             ) as ContainerListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists containers available to the authenticated user. Filter the results by `name` and use
- * `after` to continue from a container ID returned in a previous page. Results are ordered by
- * creation time, descending by default.
+ * Lists containers, with optional filtering by name and sorting by creation time. Use `after` to
+ * continue from a container ID and `limit` to control the page size. The response includes
+ * pagination cursors and indicates whether more containers are available.
  *
  * List Containers
  *
@@ -108,8 +109,8 @@ export async function* listContainers(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -124,10 +125,10 @@ export async function* listContainersPages(
     const _page = await _listContainers(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -137,16 +138,16 @@ export type CreateContainerError = ErrorResponse;
 export type CreateContainerParams = CreateContainerBody;
 
 /**
- * Creates a container with the specified name and optional configuration. Use `file_ids` to copy
- * files into the container and configure expiration, memory, network access, or skills as needed.
- * The memory limit defaults to `1g` when omitted.
+ * Creates a container with the supplied name and optional configuration. Set `memory_limit`,
+ * `expires_after`, `network_policy`, or attach files and skills as needed. The response contains
+ * the new container's identifier, status, and configuration.
  *
  * Create Container
  *
  * @param name - Name of the container to create.
  * @param fileIds - IDs of files to copy to the container.
- * @param expiresAfter - Container expiration time in seconds relative to the
- *   'anchor' time.
+ * @param expiresAfter - The container expires after the specified number of
+ *   minutes of inactivity.
  * @param skills - An optional list of skills referenced by id or inline data.
  * @param memoryLimit - Optional memory limit for the container. Defaults to
  *   "1g".
@@ -171,7 +172,7 @@ export function createContainer(
         method: "POST",
         path: `/containers`,
         operationId: "createContainer",
-        errors: { "400": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -185,17 +186,17 @@ export function createContainer(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerResource),
+              checkResponse(response.data, checkContainerResource),
               "ContainerResource",
             ) as ContainerResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -207,8 +208,8 @@ export interface RetrieveContainerParams {
 }
 
 /**
- * Retrieves a container by its unique identifier. Use this operation to inspect the container's
- * status and configuration, including its expiration, memory limit, and network policy.
+ * Retrieves a container by its identifier. Use `container_id` to select the container whose details
+ * you need. The response includes its name, status, timestamps, and configured settings.
  *
  * Retrieve Container
  */
@@ -223,22 +224,22 @@ export function retrieveContainer(
         method: "GET",
         path: `/containers/${encodePathSegment(containerId, "container_id")}`,
         operationId: "retrieveContainer",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerResource),
+              checkResponse(response.data, checkContainerResource),
               "ContainerResource",
             ) as ContainerResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -250,7 +251,7 @@ export interface DeleteContainerParams {
 }
 
 /**
- * Deletes a container by its unique identifier. Use this operation when the container is no longer needed; the response confirms whether the container was deleted.
+ * Deletes a container by its identifier. Use `container_id` to select the container to remove. The response confirms deletion and includes the container ID.
  *
  * Delete Container
  *
@@ -277,14 +278,14 @@ export function deleteContainer(
         method: "DELETE",
         path: `/containers/${encodePathSegment(containerId, "container_id")}`,
         operationId: "deleteContainer",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
-      sdkDecode(_resp, () =>
-        checkResponse(_resp.data, (value, path) => {
+    (response) =>
+      sdkDecode(response, () =>
+        checkResponse(response.data, (value, path) => {
           requireFields(value, path, ["object", "deleted", "id"]);
         }),
       ),
@@ -299,16 +300,16 @@ export type CreateContainerFileParams = CreateContainerFileBody & {
 };
 
 /**
- * Creates a file in a container from raw multipart file content or a file ID supplied in a JSON
- * request. Choose the request format based on whether you are uploading file content or referencing
- * a file, and use `container_id` to identify the destination container.
+ * Creates a file in a container using raw file content or a file ID. Send the raw file as multipart
+ * form data, or send a JSON request with `file_id`. A successful response returns the created
+ * container file object.
  *
  * Create a Container File You can send either a multipart/form-data request with the raw file content, or a JSON request with a file ID.
  *
  * @param fileId - Name of the file to create.
  * @param file - The File object (not file name) to be uploaded.
  * @param contentType - Media type the body is sent as; defaults to
- *   `application/json`.
+ *   `multipart/form-data` with a file in it, and to `application/json` without.
  */
 export function createContainerFile(
   config: ClientConfig,
@@ -321,7 +322,7 @@ export function createContainerFile(
         method: "POST",
         path: `/containers/${encodePathSegment(containerId, "container_id")}/files`,
         operationId: "createContainerFile",
-        errors: { "400": "ErrorResponse", "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -329,20 +330,20 @@ export function createContainerFile(
           file_id: fileId,
           file,
         },
-        contentType: contentType ?? "application/json",
+        contentType: contentType ?? (holdsFile(file) ? "multipart/form-data" : "application/json"),
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerFileResource),
+              checkResponse(response.data, checkContainerFileResource),
               "ContainerFileResource",
             ) as ContainerFileResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -367,7 +368,7 @@ function _listContainerFiles(
         method: "GET",
         path: `/containers/${encodePathSegment(containerId, "container_id")}/files`,
         operationId: "listContainerFiles",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         query: {
@@ -377,25 +378,25 @@ function _listContainerFiles(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerFileListResource),
+              checkResponse(response.data, checkContainerFileListResource),
               "ContainerFileListResource",
             ) as ContainerFileListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists files associated with a container. Use `after` to continue from a file ID returned in a
- * previous page, and `limit` and `order` to control the result page. The container must exist and
- * must not have expired.
+ * Lists files stored in a container. Use `limit` to control the number of results and `order` to
+ * sort by creation time. Use `after` with the ID of the last file from the previous response to
+ * retrieve the next page.
  *
  * List Container files
  *
@@ -421,8 +422,8 @@ export async function* listContainerFiles(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -437,10 +438,10 @@ export async function* listContainerFilesPages(
     const _page = await _listContainerFiles(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -453,7 +454,7 @@ export interface RetrieveContainerFileParams {
 }
 
 /**
- * Retrieves a file's metadata from a container. Use `container_id` and `file_id` to identify the container and file whose details you need.
+ * Retrieves metadata for a file in a container. Use `container_id` and `file_id` to identify the file. The response includes the file's size, path, source, and creation timestamp.
  *
  * Retrieve Container File
  */
@@ -468,22 +469,22 @@ export function retrieveContainerFile(
         method: "GET",
         path: `/containers/${encodePathSegment(containerId, "container_id")}/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "retrieveContainerFile",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkContainerFileResource),
+              checkResponse(response.data, checkContainerFileResource),
               "ContainerFileResource",
             ) as ContainerFileResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -496,7 +497,7 @@ export interface DeleteContainerFileParams {
 }
 
 /**
- * Deletes a file from a container. Use `container_id` and `file_id` to identify the file to remove.
+ * Deletes a file from a container. Use `container_id` and `file_id` to identify the container-file pair to remove. The response confirms whether the file was deleted.
  *
  * Delete Container File
  */
@@ -521,14 +522,14 @@ export function deleteContainerFile(
         method: "DELETE",
         path: `/containers/${encodePathSegment(containerId, "container_id")}/files/${encodePathSegment(fileId, "file_id")}`,
         operationId: "deleteContainerFile",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         config,
       }),
-    (_resp) =>
-      sdkDecode(_resp, () =>
-        checkResponse(_resp.data, (value, path) => {
+    (response) =>
+      sdkDecode(response, () =>
+        checkResponse(response.data, (value, path) => {
           requireFields(value, path, ["object", "deleted", "id"]);
         }),
       ),
@@ -543,7 +544,8 @@ export interface RetrieveContainerFileContentParams {
 }
 
 /**
- * Retrieves the raw content of a file in a container. Use `container_id` and `file_id` to identify the file whose content you want to download.
+ * Retrieves the raw content of a file stored in a container. Use `container_id` and `file_id` to
+ * identify the file whose contents you need. The response contains the file data as binary content.
  *
  * Retrieve Container File Content
  */
@@ -558,7 +560,7 @@ export function retrieveContainerFileContent(
         method: "GET",
         path: `/containers/${encodePathSegment(containerId, "container_id")}/files/${encodePathSegment(fileId, "file_id")}/content`,
         operationId: "retrieveContainerFileContent",
-        errors: { "404": "ErrorResponse", "429": "ErrorResponse" },
+        errors: "ErrorResponse",
         responseDecoder,
         ...requestOptions,
         config,
@@ -572,9 +574,9 @@ export class ContainersNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists containers available to the authenticated user. Filter the results by `name` and use
-   * `after` to continue from a container ID returned in a previous page. Results are ordered by
-   * creation time, descending by default.
+   * Lists containers, with optional filtering by name and sorting by creation time. Use `after` to
+   * continue from a container ID and `limit` to control the page size. The response includes
+   * pagination cursors and indicates whether more containers are available.
    *
    * List Containers
    */
@@ -591,9 +593,9 @@ export class ContainersNamespace {
     return listContainersPages(this._config, params, requestOptions);
   }
   /**
-   * Creates a container with the specified name and optional configuration. Use `file_ids` to copy
-   * files into the container and configure expiration, memory, network access, or skills as needed.
-   * The memory limit defaults to `1g` when omitted.
+   * Creates a container with the supplied name and optional configuration. Set `memory_limit`,
+   * `expires_after`, `network_policy`, or attach files and skills as needed. The response contains
+   * the new container's identifier, status, and configuration.
    *
    * Create Container
    */
@@ -604,8 +606,8 @@ export class ContainersNamespace {
     return createContainer(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a container by its unique identifier. Use this operation to inspect the container's
-   * status and configuration, including its expiration, memory limit, and network policy.
+   * Retrieves a container by its identifier. Use `container_id` to select the container whose details
+   * you need. The response includes its name, status, timestamps, and configured settings.
    *
    * Retrieve Container
    */
@@ -616,7 +618,7 @@ export class ContainersNamespace {
     return retrieveContainer(this._config, params, requestOptions);
   }
   /**
-   * Deletes a container by its unique identifier. Use this operation when the container is no longer needed; the response confirms whether the container was deleted.
+   * Deletes a container by its identifier. Use `container_id` to select the container to remove. The response confirms deletion and includes the container ID.
    *
    * Delete Container
    */
@@ -627,9 +629,9 @@ export class ContainersNamespace {
     return deleteContainer(this._config, params, requestOptions);
   }
   /**
-   * Creates a file in a container from raw multipart file content or a file ID supplied in a JSON
-   * request. Choose the request format based on whether you are uploading file content or referencing
-   * a file, and use `container_id` to identify the destination container.
+   * Creates a file in a container using raw file content or a file ID. Send the raw file as multipart
+   * form data, or send a JSON request with `file_id`. A successful response returns the created
+   * container file object.
    *
    * Create a Container File You can send either a multipart/form-data request with the raw file content, or a JSON request with a file ID.
    */
@@ -640,9 +642,9 @@ export class ContainersNamespace {
     return createContainerFile(this._config, params, requestOptions);
   }
   /**
-   * Lists files associated with a container. Use `after` to continue from a file ID returned in a
-   * previous page, and `limit` and `order` to control the result page. The container must exist and
-   * must not have expired.
+   * Lists files stored in a container. Use `limit` to control the number of results and `order` to
+   * sort by creation time. Use `after` with the ID of the last file from the previous response to
+   * retrieve the next page.
    *
    * List Container files
    */
@@ -659,7 +661,7 @@ export class ContainersNamespace {
     return listContainerFilesPages(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a file's metadata from a container. Use `container_id` and `file_id` to identify the container and file whose details you need.
+   * Retrieves metadata for a file in a container. Use `container_id` and `file_id` to identify the file. The response includes the file's size, path, source, and creation timestamp.
    *
    * Retrieve Container File
    */
@@ -670,7 +672,7 @@ export class ContainersNamespace {
     return retrieveContainerFile(this._config, params, requestOptions);
   }
   /**
-   * Deletes a file from a container. Use `container_id` and `file_id` to identify the file to remove.
+   * Deletes a file from a container. Use `container_id` and `file_id` to identify the container-file pair to remove. The response confirms whether the file was deleted.
    *
    * Delete Container File
    */
@@ -681,7 +683,8 @@ export class ContainersNamespace {
     return deleteContainerFile(this._config, params, requestOptions);
   }
   /**
-   * Retrieves the raw content of a file in a container. Use `container_id` and `file_id` to identify the file whose content you want to download.
+   * Retrieves the raw content of a file stored in a container. Use `container_id` and `file_id` to
+   * identify the file whose contents you need. The response contains the file data as binary content.
    *
    * Retrieve Container File Content
    */

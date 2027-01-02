@@ -50,9 +50,10 @@ export class UsageNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Retrieves cost data for the organization over a specified time range. Set `start_time` and
-   * optionally use project, API key, line item, or grouping filters to narrow the results; use the
-   * returned cursor to fetch additional pages.
+   * Lists organization costs in time buckets for a requested Unix-time range. Use `start_time` and
+   * optionally `end_time` to set the range, then use the available filters and grouping fields to
+   * scope or break down the costs. Pass the response's `next_page` value as `page` to retrieve the
+   * next page.
    *
    * Get costs details for the organization.
    */
@@ -156,9 +157,9 @@ export class UsageNamespace {
     return usageFileSearchCallsPages(this._config, params, requestOptions);
   }
   /**
-   * Lists image usage for the organization in time buckets. Use `start_time` to set the inclusive
-   * start of the range, and filter by sources, image sizes, projects, users, API keys, or models as
-   * needed. Use the `next_page` value to retrieve the next page of results.
+   * Lists image usage for an organization in time buckets. Use `start_time` and `end_time` to set the
+   * query range, and apply source, size, project, user, API key, or model filters as needed. Use the
+   * `next_page` value to retrieve another page when `has_more` is true.
    *
    * Get images usage details for the organization.
    */

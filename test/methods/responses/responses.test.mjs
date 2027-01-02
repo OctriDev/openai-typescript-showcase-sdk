@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -31,6 +32,124 @@ import {
   betaDeleteResponse,
 } from "../../../dist/methods/responses/responses.js";
 
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor([
+  "access_programs",
+  "acknowledged_safety_checks",
+  "agent_name",
+  "allowed_callers",
+  "allowed_domains",
+  "allowed_tools",
+  "approval_request_id",
+  "audio_url",
+  "background_options",
+  "call_id",
+  "caller_id",
+  "compact_threshold",
+  "comparison_response_id",
+  "completion_window",
+  "connector_id",
+  "container_id",
+  "context_compression",
+  "context_management",
+  "continuation_id",
+  "current_time",
+  "defer_loading",
+  "display_height",
+  "display_width",
+  "domain_secrets",
+  "duration_seconds",
+  "embedding_weight",
+  "encrypted_content",
+  "end_index",
+  "end_seconds",
+  "exit_code",
+  "external_web_access",
+  "file_data",
+  "file_id",
+  "file_ids",
+  "file_url",
+  "frame_count",
+  "frame_duration_ms",
+  "generate_summary",
+  "has_audio",
+  "hybrid_search",
+  "image_height",
+  "image_settings",
+  "image_url",
+  "image_width",
+  "include_obfuscation",
+  "input_fidelity",
+  "input_image_mask",
+  "input_schema",
+  "input_tokens",
+  "max_concurrent_subagents",
+  "max_num_results",
+  "max_output_length",
+  "max_output_tokens",
+  "max_results",
+  "max_tool_calls",
+  "media_type",
+  "memory_limit",
+  "moderation_details",
+  "moderation_stage",
+  "multi_agent",
+  "network_policy",
+  "output_compression",
+  "output_format",
+  "output_schema",
+  "output_tokens",
+  "parallel_tool_calls",
+  "partial_images",
+  "pending_safety_checks",
+  "previous_response_id",
+  "prompt_cache_breakpoint",
+  "prompt_cache_key",
+  "prompt_cache_options",
+  "prompt_cache_retention",
+  "ranking_options",
+  "read_only",
+  "reasoning_tokens",
+  "require_approval",
+  "revised_prompt",
+  "routing_key",
+  "safety_identifier",
+  "sample_rate",
+  "score_threshold",
+  "scroll_x",
+  "scroll_y",
+  "search_content_types",
+  "search_context_size",
+  "server_description",
+  "server_label",
+  "server_url",
+  "service_tier",
+  "skill_id",
+  "source_fps",
+  "source_website_url",
+  "start_index",
+  "start_seconds",
+  "storage_routing",
+  "stream_options",
+  "svg_usage",
+  "text_weight",
+  "thumbnail_height",
+  "thumbnail_url",
+  "thumbnail_width",
+  "timeout_ms",
+  "timestamp_seconds",
+  "tool_choice",
+  "tool_names",
+  "top_logprobs",
+  "top_p",
+  "total_tokens",
+  "tunnel_id",
+  "user_location",
+  "vector_store_ids",
+  "video_id",
+]);
+
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
 // expressions reference `config` as their first argument — a `const` inside
@@ -45,13 +164,14 @@ const CALL = {
     route: "createResponse",
     endpoint: "POST /responses",
     mediaType: "application/json",
-    invoke: (bag) => createResponse(config, bag.__body),
+    invoke: (bag) => createResponse(config, inSdkNames(bag.__body, "CreateResponseRequest")),
   },
   createResponseStream: {
     route: "createResponse",
     endpoint: "POST /responses",
     mediaType: "application/json",
-    invoke: (bag) => createResponseStream(config, { body: bag.__body }),
+    invoke: (bag) =>
+      createResponseStream(config, { ...inSdkNames(bag.__body, "CreateResponseRequest") }),
   },
   getResponse: {
     route: "getResponse",
@@ -89,14 +209,21 @@ const CALL = {
     route: "beta_createResponse",
     endpoint: "POST /responses?beta=true",
     mediaType: "application/json",
-    invoke: (bag) => betaCreateResponse(config, { ...bag.__body, openaiBeta: bag["openai-beta"] }),
+    invoke: (bag) =>
+      betaCreateResponse(config, {
+        ...inSdkNames(bag.__body, "BetaCreateResponseRequest"),
+        openaiBeta: bag["openai-beta"],
+      }),
   },
   betaCreateResponseStream: {
     route: "beta_createResponse",
     endpoint: "POST /responses?beta=true",
     mediaType: "application/json",
     invoke: (bag) =>
-      betaCreateResponseStream(config, { body: bag.__body, openaiBeta: bag["openai-beta"] }),
+      betaCreateResponseStream(config, {
+        ...inSdkNames(bag.__body, "BetaCreateResponseRequest"),
+        openaiBeta: bag["openai-beta"],
+      }),
   },
   betaGetResponse: {
     route: "beta_getResponse",
@@ -140,7 +267,9 @@ const CALL = {
 
 test("responses/responses methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -246,7 +375,7 @@ test("responses/responses methods reach the mock server and decode its responses
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -257,7 +386,7 @@ test("responses/responses methods reach the mock server and decode its responses
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

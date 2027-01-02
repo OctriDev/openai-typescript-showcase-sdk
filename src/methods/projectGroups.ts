@@ -42,7 +42,7 @@ function _listProjectGroups(
 ): SdkPromise<SdkResource<ProjectGroupListResource>> {
   return sdkPromise(
     async () => {
-      if (limit != null) {
+      if (limit !== undefined) {
         validateRange("limit", limit, { min: 0, max: 100 });
       }
 
@@ -66,24 +66,25 @@ function _listProjectGroups(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectGroupListResource),
+              checkResponse(response.data, checkProjectGroupListResource),
               "ProjectGroupListResource",
             ) as ProjectGroupListResource,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists the groups that have access to a project. Use `after` to continue from the last group in a
- * previous response, and set `limit` and `order` to control the page size and sort order.
+ * Lists the groups that have access to a project. Use `after` to fetch the next page and `limit` to
+ * control the number of group memberships returned; set `order` to choose the sort direction. Each
+ * result includes the group and project identifiers and membership details.
  *
  * Lists the groups that have access to a project.
  *
@@ -107,8 +108,8 @@ export async function* listProjectGroups(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.next;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.next ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -123,10 +124,10 @@ export async function* listProjectGroupsPages(
     const _page = await _listProjectGroups(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.next;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.next ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -138,7 +139,9 @@ export type AddProjectGroupParams = InviteProjectGroupBody & {
 };
 
 /**
- * Grants a group access to a project with a specified project role. Supply the group ID and role identifier to create the group’s project membership.
+ * Grants a group access to a project with a specified project role. Supply `group_id` and `role` to
+ * identify the group and the role to grant. The response includes the group’s project membership
+ * details.
  *
  * Grants a group access to a project.
  *
@@ -173,14 +176,17 @@ export function addProjectGroup(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkProjectGroup), "ProjectGroup") as ProjectGroup,
+            fromWire(
+              checkResponse(response.data, checkProjectGroup),
+              "ProjectGroup",
+            ) as ProjectGroup,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -194,9 +200,7 @@ export interface RetrieveProjectGroupParams {
 }
 
 /**
- * Retrieves a group's membership details for a project. Use `project_id` and `group_id` to identify
- * the project and group, and `group_type` to select a group type; it defaults to `group` when
- * omitted.
+ * Retrieves a group’s membership details for a project. Use `group_type` to specify whether to retrieve a standard group or a tenant group; it defaults to `group` when omitted.
  *
  * Retrieves a project's group.
  *
@@ -228,14 +232,17 @@ export function retrieveProjectGroup(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
-            fromWire(checkResponse(_resp.data, checkProjectGroup), "ProjectGroup") as ProjectGroup,
+            fromWire(
+              checkResponse(response.data, checkProjectGroup),
+              "ProjectGroup",
+            ) as ProjectGroup,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -248,7 +255,7 @@ export interface RemoveProjectGroupParams {
 }
 
 /**
- * Removes a group's access to a project. Use `project_id` and `group_id` to identify the project membership to revoke. The response confirms whether the membership was removed.
+ * Revokes a group’s access to a project. Use `project_id` and `group_id` to identify the project membership to remove. The response confirms whether the membership was deleted.
  *
  * Revokes a group's access to a project.
  *
@@ -276,10 +283,10 @@ export function removeProjectGroup(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkProjectGroupDeletedResource)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkProjectGroupDeletedResource)),
+        response.data,
       ),
   );
 }
@@ -288,8 +295,9 @@ export class ProjectGroupsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists the groups that have access to a project. Use `after` to continue from the last group in a
-   * previous response, and set `limit` and `order` to control the page size and sort order.
+   * Lists the groups that have access to a project. Use `after` to fetch the next page and `limit` to
+   * control the number of group memberships returned; set `order` to choose the sort direction. Each
+   * result includes the group and project identifiers and membership details.
    *
    * Lists the groups that have access to a project.
    */
@@ -306,7 +314,9 @@ export class ProjectGroupsNamespace {
     return listProjectGroupsPages(this._config, params, requestOptions);
   }
   /**
-   * Grants a group access to a project with a specified project role. Supply the group ID and role identifier to create the group’s project membership.
+   * Grants a group access to a project with a specified project role. Supply `group_id` and `role` to
+   * identify the group and the role to grant. The response includes the group’s project membership
+   * details.
    *
    * Grants a group access to a project.
    */
@@ -317,9 +327,7 @@ export class ProjectGroupsNamespace {
     return addProjectGroup(this._config, params, requestOptions);
   }
   /**
-   * Retrieves a group's membership details for a project. Use `project_id` and `group_id` to identify
-   * the project and group, and `group_type` to select a group type; it defaults to `group` when
-   * omitted.
+   * Retrieves a group’s membership details for a project. Use `group_type` to specify whether to retrieve a standard group or a tenant group; it defaults to `group` when omitted.
    *
    * Retrieves a project's group.
    */
@@ -330,7 +338,7 @@ export class ProjectGroupsNamespace {
     return retrieveProjectGroup(this._config, params, requestOptions);
   }
   /**
-   * Removes a group's access to a project. Use `project_id` and `group_id` to identify the project membership to revoke. The response confirms whether the membership was removed.
+   * Revokes a group’s access to a project. Use `project_id` and `group_id` to identify the project membership to remove. The response confirms whether the membership was deleted.
    *
    * Revokes a group's access to a project.
    */

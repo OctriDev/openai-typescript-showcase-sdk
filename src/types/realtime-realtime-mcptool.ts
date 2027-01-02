@@ -27,17 +27,8 @@ export interface RealtimeMCPToolCall {
    * A JSON string of the arguments passed to the tool.
    */
   arguments: string;
-  /**
-   * Optional `string` value serialized in the `approval_request_id` wire field.
-   */
   approvalRequestId?: string | null;
-  /**
-   * Optional `string` value serialized in the `output` wire field.
-   */
   output?: string | null;
-  /**
-   * Optional API value serialized in the `error` wire field.
-   */
   error?: RealtimeMCPToolCallError;
   [key: string]: any;
 }
@@ -58,16 +49,10 @@ export type RealtimeMCPToolCallError =
   | UnknownRealtimeMCPToolCallError;
 
 /**
- * Typed representation of the `RealtimeMCPToolExecutionError` API schema.
+ * Realtime MCP tool execution error
  */
 export interface RealtimeMCPToolExecutionError {
-  /**
-   * Required enumerated value serialized in the `type` wire field.
-   */
   type: "tool_execution_error";
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
   message: string;
   [key: string]: any;
 }

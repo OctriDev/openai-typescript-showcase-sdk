@@ -10,7 +10,7 @@ export interface Invite {
   /**
    * The object type, which is always `organization.invite`
    */
-  object: "organization.invite" | (string & {});
+  object: "organization.invite";
   /**
    * The identifier, which can be referenced in API endpoints
    */
@@ -64,21 +64,12 @@ export const checkInvite: ResponseCheck = (value, path) => {
   });
 };
 
-/**
- * Typed representation of the `InviteDeleteResponse` API schema.
- */
 export interface InviteDeleteResponse {
   /**
    * The object type, which is always `organization.invite.deleted`
    */
-  object: "organization.invite.deleted" | (string & {});
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
+  object: "organization.invite.deleted";
   id: string;
-  /**
-   * Required `boolean` value serialized in the `deleted` wire field.
-   */
   deleted: boolean;
   [key: string]: any;
 }
@@ -88,17 +79,11 @@ export const checkInviteDeleteResponse: ResponseCheck = (value, path) => {
   requireFields(value, path, ["object", "id", "deleted"]);
 };
 
-/**
- * Typed representation of the `InviteListResponse` API schema.
- */
 export interface InviteListResponse {
   /**
    * The object type, which is always `list`
    */
-  object: "list" | (string & {});
-  /**
-   * Required array value serialized in the `data` wire field.
-   */
+  object: "list";
   data: Invite[];
   /**
    * The first `invite_id` in the retrieved `list`
@@ -121,9 +106,6 @@ export const checkInviteListResponse: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkInvite);
 };
 
-/**
- * Typed representation of the `InviteRequest` API schema.
- */
 export interface InviteRequest {
   /**
    * Send an email to this address

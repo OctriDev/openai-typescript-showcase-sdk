@@ -5,14 +5,14 @@ import type { LiveErrorEvent, LiveInfoEvent } from "./live-live";
 
 import type { LiveCommentaryAppendParam, LiveCommentaryAppended } from "./live-live-commentary";
 
+import type { LiveDecisionCreateParam, LiveDecisionEvent } from "./live-live-decision";
+
 import type {
-  LiveDecisionCreateParam,
-  LiveDecisionEvent,
   LiveDecisionItemCreateParam,
   LiveDecisionItemCreated,
   LiveDecisionItemDeleteParam,
   LiveDecisionItemDeleted,
-} from "./live-live-decision";
+} from "./live-live-decision-item";
 
 import type { LiveDelegationCreated } from "./live-live-delegation";
 
@@ -45,16 +45,22 @@ import type {
 import type {
   LiveSessionCloseParam,
   LiveSessionClosed,
+  LiveSessionPaused,
+  LiveSessionResumed,
   LiveSessionStarted,
   LiveSessionUpdateParam,
   LiveSessionUpdated,
-  LiveSessionUsageUpdated,
 } from "./live-live-session-shared";
+
+import type { LiveSessionUsageUpdated } from "./live-live-session-usage-updated";
 
 import type { LiveThinkingAppendParam, LiveThinkingAppended } from "./live-live-thinking";
 
 import type {
   LiveTransportAnswered,
+  LiveTransportDTMFReceived,
+  LiveTransportDTMFSendParam,
+  LiveTransportDTMFSent,
   LiveTransportFailed,
   LiveTransportRinging,
 } from "./live-live-transport";
@@ -72,6 +78,7 @@ export type LiveSidebandClientEvent =
   | LiveInputAudioMuteParam
   | LiveInputAudioUnmuteParam
   | LiveOutputAudioFixturePlayParam
+  | LiveTransportDTMFSendParam
   | LiveInstructionsAppendParam
   | LiveThinkingAppendParam
   | LiveCommentaryAppendParam
@@ -116,8 +123,12 @@ export type LiveSidebandServerEvent =
   | LiveTransportRinging
   | LiveTransportAnswered
   | LiveTransportFailed
+  | LiveTransportDTMFReceived
+  | LiveTransportDTMFSent
   | LiveSessionStarted
   | LiveSessionUpdated
+  | LiveSessionResumed
+  | LiveSessionPaused
   | LiveInputAudioMuted
   | LiveInputAudioUnmuted
   | LiveOutputAudioFixturePlaying

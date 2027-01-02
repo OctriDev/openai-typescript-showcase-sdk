@@ -58,25 +58,23 @@ function _listProjects(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkProjectListResponse),
+              checkResponse(response.data, checkProjectListResponse),
               "ProjectListResponse",
             ) as ProjectListResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists projects in the organization. Use `include_archived` to include archived projects and
- * `limit` and `after` to control and continue through the results. The response includes a
- * `has_more` flag and cursor IDs for pagination.
+ * Lists projects in the organization. Use `after` to paginate through results, `limit` to set the page size, and `include_archived` to include archived projects.
  *
  * Returns a list of projects.
  *
@@ -102,8 +100,8 @@ export async function* listProjects(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -118,10 +116,10 @@ export async function* listProjectsPages(
     const _page = await _listProjects(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -137,16 +135,14 @@ export type CreateProjectParams = ProjectCreateRequest;
  * @param geography - Create the project with the specified data residency
  *   region. Your organization must have access to Data residency functionality in
  *   order to use. See [data residency
- *   controls](https://developers.openai.com/api/docs/guides/your-data#data-residen
- *   cy-controls) to review the functionality and limitations of setting this
- *   field. Deprecated: use `residency` instead. Do not provide both `geography`
- *   and `residency`.
+ *   controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
+ *   to review the functionality and limitations of setting this field. Deprecated:
+ *   use `residency` instead. Do not provide both `geography` and `residency`.
  * @param residency - Create the project with the specified residency
  *   configuration. Your organization must have access to the requested residency
  *   configuration in order to use it. See [data residency
- *   controls](https://developers.openai.com/api/docs/guides/your-data#data-residen
- *   cy-controls) to review the functionality and limitations of setting this
- *   field.
+ *   controls](https://developers.openai.com/api/docs/guides/your-data#data-residency-controls)
+ *   to review the functionality and limitations of setting this field.
  * @param externalKeyId - External key ID to associate with the project.
  */
 export function createProject(
@@ -176,13 +172,13 @@ export function createProject(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProject), "Project") as Project,
+          response,
+          () => fromWire(checkResponse(response.data, checkProject), "Project") as Project,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -194,7 +190,7 @@ export interface RetrieveProjectParams {
 }
 
 /**
- * Retrieves a project in the organization by its identifier. Use `project_id` to select the project whose name, status, and residency configuration you need to inspect.
+ * Retrieves a project in the organization. Use `project_id` to identify the project whose configuration and status you need.
  *
  * Retrieves a project.
  *
@@ -220,13 +216,13 @@ export function retrieveProject(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProject), "Project") as Project,
+          response,
+          () => fromWire(checkResponse(response.data, checkProject), "Project") as Project,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -238,14 +234,16 @@ export type ModifyProjectParams = ProjectUpdateRequest & {
 };
 
 /**
- * Updates a project in the organization. Supply any of `name`, `external_key_id`, or `geography` to
- * change the corresponding project value; omitted fields are not specified for update. The
- * `geography` field is retained for backward compatibility, while data residency is configured with
- * `residency` when creating a project.
+ * Updates a project in the organization. Supply the fields you want to change; omit
+ * `access_programs` to keep its current settings, and update `external_key_id` in a separate
+ * request.
  *
  * Modifies a project in the organization.
  *
  * @param projectId - The ID of the project.
+ * @param accessPrograms - Access settings for an existing project. Omit this
+ *   field to keep the current settings. Send changes to `external_key_id` in a
+ *   separate request.
  * @param name - The updated name of the project, this name appears in reports.
  * @param externalKeyId - External key ID to associate with the project.
  * @param geography - Geography for the project. Deprecated: use `residency` when
@@ -254,7 +252,14 @@ export type ModifyProjectParams = ProjectUpdateRequest & {
  */
 export function modifyProject(
   config: ClientConfig,
-  { projectId, name, externalKeyId, geography, ..._bodyExtras }: ModifyProjectParams,
+  {
+    projectId,
+    accessPrograms,
+    name,
+    externalKeyId,
+    geography,
+    ..._bodyExtras
+  }: ModifyProjectParams,
   requestOptions?: RequestOptions,
 ): SdkPromise<SdkResource<Project>> {
   return sdkPromise(
@@ -273,19 +278,20 @@ export function modifyProject(
         ...requestOptions,
         body: {
           ..._bodyExtras,
+          access_programs: accessPrograms,
           name,
           external_key_id: externalKeyId,
           geography,
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkProject), "Project") as Project,
+          response,
+          () => fromWire(checkResponse(response.data, checkProject), "Project") as Project,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }

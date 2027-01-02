@@ -5,7 +5,7 @@ import type { ShellCallOutputDelta } from "./responses";
 
 import type { FunctionShellCallOutputContent } from "./shared-function-shared";
 
-import { type ResponseCheck, checkEnum, checkItems, requireFields } from "../response-checks";
+import { type ResponseCheck, checkItems, requireFields } from "../response-checks";
 
 import { checkFunctionShellCallOutputContent } from "./shared-function-shared";
 
@@ -45,7 +45,6 @@ export const checkResponseShellCallCommandAddedStreamingEvent: ResponseCheck = (
     "command_index",
     "command",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_command.added"]);
 };
 
 /**
@@ -82,7 +81,6 @@ export interface ResponseShellCallCommandDeltaStreamingEvent {
 /** Checks a {@link ResponseShellCallCommandDeltaStreamingEvent} as the API sent it. */
 export const checkResponseShellCallCommandDeltaStreamingEvent: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type", "sequence_number", "output_index", "command_index", "delta"]);
-  checkEnum(value, path, "type", ["response.shell_call_command.delta"]);
 };
 
 /**
@@ -121,7 +119,6 @@ export const checkResponseShellCallCommandDoneStreamingEvent: ResponseCheck = (v
     "command_index",
     "command",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_command.done"]);
 };
 
 /**
@@ -168,7 +165,6 @@ export const checkResponseShellCallOutputContentDeltaStreamingEvent: ResponseChe
     "command_index",
     "delta",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_output_content.delta"]);
 };
 
 /**
@@ -215,6 +211,5 @@ export const checkResponseShellCallOutputContentDoneStreamingEvent: ResponseChec
     "command_index",
     "output",
   ]);
-  checkEnum(value, path, "type", ["response.shell_call_output_content.done"]);
   checkItems(value, path, "output", checkFunctionShellCallOutputContent);
 };

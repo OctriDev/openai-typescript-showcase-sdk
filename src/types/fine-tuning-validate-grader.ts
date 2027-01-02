@@ -22,7 +22,7 @@ import {
 } from "./shared-grader";
 
 /**
- * Typed representation of the `ValidateGraderRequest` API schema.
+ * ValidateGraderRequest
  */
 export interface ValidateGraderRequest {
   /**
@@ -49,7 +49,7 @@ export type ValidateGraderRequestGrader =
   | UnknownValidateGraderRequestGrader;
 
 /**
- * Typed representation of the `ValidateGraderResponse` API schema.
+ * ValidateGraderResponse
  */
 export interface ValidateGraderResponse {
   /**

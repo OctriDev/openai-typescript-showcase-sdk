@@ -4,6 +4,13 @@
 import type { WireSchema, WireType } from "../client";
 
 export const wireSharedTool: Record<string, WireSchema | WireType> = {
+  ToolAudioContent: {
+    ["type"]: { wire: "type", is: "input_audio" },
+    audioUrl: { wire: "audio_url" },
+    fileId: { wire: "file_id" },
+    format: { wire: "format", type: "ReturnedInputAudioFormat" },
+    promptCacheBreakpoint: { wire: "prompt_cache_breakpoint" },
+  },
   ToolSearchCall: {
     ["type"]: { wire: "type", is: "tool_search_call" },
     callId: { wire: "call_id" },
@@ -12,8 +19,14 @@ export const wireSharedTool: Record<string, WireSchema | WireType> = {
   ToolSearchOutput: {
     ["type"]: { wire: "type", is: "tool_search_output" },
     callId: { wire: "call_id" },
-    tools: { wire: "tools", type: "Tool" },
+    tools: { wire: "tools", type: "ReplayTool" },
     createdBy: { wire: "created_by" },
+  },
+  ToolDefinitionEntryParam: {
+    definition: { wire: "definition", type: "ConfigurationToolDefinition" },
+  },
+  ToolReferenceEntryParam: {
+    reference: { wire: "reference", type: "ConfigurationToolRef" },
   },
   ToolChoiceMCP: {
     ["type"]: { wire: "type", is: "mcp" },
@@ -22,11 +35,6 @@ export const wireSharedTool: Record<string, WireSchema | WireType> = {
   ToolSearchCallItemParam: {
     callId: { wire: "call_id" },
     ["type"]: { wire: "type", is: "tool_search_call" },
-  },
-  ToolSearchOutputItemParam: {
-    callId: { wire: "call_id" },
-    ["type"]: { wire: "type", is: "tool_search_output" },
-    tools: { wire: "tools", type: "ToolSearchOutputTool" },
   },
   ToolSearchOutputNamespaceToolParam: {
     ["type"]: { wire: "type", is: "namespace" },
@@ -37,6 +45,11 @@ export const wireSharedTool: Record<string, WireSchema | WireType> = {
     outputSchema: { wire: "output_schema" },
     deferLoading: { wire: "defer_loading" },
     allowedCallers: { wire: "allowed_callers" },
+  },
+  ToolSearchOutputItemParamRequest: {
+    callId: { wire: "call_id" },
+    ["type"]: { wire: "type", is: "tool_search_output" },
+    tools: { wire: "tools", type: "ToolSearchOutputToolRequest" },
   },
   Tool: [
     "FunctionTool",
@@ -52,7 +65,13 @@ export const wireSharedTool: Record<string, WireSchema | WireType> = {
     "WebSearchPreviewTool",
     "ApplyPatchToolParam",
   ],
-  ToolSearchOutputTool: [
+  ToolCallCaller: "ProgramToolCallCaller",
+  ToolCallCallerParam: "ProgramToolCallCallerParam",
+  ToolSearchOutputNamespaceToolParamToolsItem: [
+    "ToolSearchOutputFunctionToolParam",
+    "CustomToolParam",
+  ],
+  ToolSearchOutputToolRequest: [
     "FunctionTool",
     "FileSearchTool",
     "ComputerUsePreviewTool",
@@ -63,13 +82,21 @@ export const wireSharedTool: Record<string, WireSchema | WireType> = {
     "FunctionShellToolParam",
     "CustomToolParam",
     "ToolSearchOutputNamespaceToolParam",
-    "WebSearchPreviewTool",
+    "WebSearchPreviewToolRequest",
     "ApplyPatchToolParam",
   ],
-  ToolCallCaller: "ProgramToolCallCaller",
-  ToolCallCallerParam: "ProgramToolCallCallerParam",
-  ToolSearchOutputNamespaceToolParamToolsItem: [
-    "ToolSearchOutputFunctionToolParam",
+  ToolRequest: [
+    "FunctionTool",
+    "FileSearchTool",
+    "ComputerUsePreviewTool",
+    "WebSearchTool",
+    "MCPTool",
+    "CodeInterpreterTool",
+    "ImageGenTool",
+    "FunctionShellToolParam",
     "CustomToolParam",
+    "NamespaceToolParam",
+    "WebSearchPreviewToolRequest",
+    "ApplyPatchToolParam",
   ],
 };

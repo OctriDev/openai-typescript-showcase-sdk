@@ -7,29 +7,11 @@ import { type ResponseCheck, checkField, nullWhenMissing, requireFields } from "
 
 import { checkBetaMisalignmentErrorDetailsResource } from "./responses-beta-misalignment";
 
-/**
- * Typed representation of the `BetaError` API schema.
- */
 export interface BetaError {
-  /**
-   * Required `string` value serialized in the `code` wire field.
-   */
   code: string | null;
-  /**
-   * Required `string` value serialized in the `message` wire field.
-   */
   message: string;
-  /**
-   * Required `string` value serialized in the `param` wire field.
-   */
   param: string | null;
-  /**
-   * Required `string` value serialized in the `type` wire field.
-   */
   type: string;
-  /**
-   * Optional object value serialized in the `misalignment` wire field.
-   */
   misalignment?: BetaMisalignmentErrorDetailsResource;
   [key: string]: any;
 }
@@ -41,13 +23,7 @@ export const checkBetaError: ResponseCheck = (value, path) => {
   checkField(value, path, "misalignment", checkBetaMisalignmentErrorDetailsResource);
 };
 
-/**
- * Typed representation of the `BetaErrorResponse` API schema.
- */
 export interface BetaErrorResponse {
-  /**
-   * Required object value serialized in the `error` wire field.
-   */
   error: BetaError;
   [key: string]: any;
 }

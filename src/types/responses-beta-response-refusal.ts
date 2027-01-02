@@ -3,7 +3,7 @@
 
 import type { BetaAgentTag } from "./responses-beta-agent";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import { type ResponseCheck, checkField, requireFields } from "../response-checks";
 
 import { checkBetaAgentTag } from "./responses-beta-agent";
 
@@ -53,7 +53,6 @@ export const checkBetaResponseRefusalDeltaEvent: ResponseCheck = (value, path) =
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.refusal.delta"]);
 };
 
 /**
@@ -102,5 +101,4 @@ export const checkBetaResponseRefusalDoneEvent: ResponseCheck = (value, path) =>
     "sequence_number",
   ]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["response.refusal.done"]);
 };

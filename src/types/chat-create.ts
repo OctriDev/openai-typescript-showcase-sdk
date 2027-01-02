@@ -20,20 +20,24 @@ import type { CustomToolChatCompletions } from "./chat-custom";
 
 import type { WebSearchContextSize, WebSearchLocation } from "./chat-web";
 
-import type { CompletionUsage, CreateModelResponseProperties } from "./shared-annotation";
+import type { CompletionUsage } from "./shared-annotation";
 
 import type { ChatCompletionStreamOptions, ChatCompletionTool } from "./shared-chat";
+
+import type { CreateModelResponseProperties } from "./shared-create";
 
 import type {
   Metadata,
   ParallelToolCalls,
   StopConfiguration,
   Verbosity,
-} from "./shared-http-error";
+} from "./shared-mcp-protocol-error";
 
 import type { ModelIdsShared } from "./shared-model";
 
 import type { ModerationParam } from "./shared-moderation";
+
+import type { PromptCacheOptionsParam } from "./shared-prompt";
 
 import type { ReasoningEffort } from "./shared-reasoning";
 
@@ -65,6 +69,17 @@ import { checkCompletionUsage } from "./shared-annotation";
 
 export type CreateChatCompletionRequest = CreateModelResponseProperties & {
   /**
+   * Options for prompt caching. Supported for `gpt-5.6` and later models. By default, OpenAI
+   * automatically chooses one implicit cache breakpoint. You can add explicit breakpoints to
+   * content blocks with `prompt_cache_breakpoint`. Each request can write up to four breakpoints.
+   * For cache matching, OpenAI considers up to the latest 80 breakpoints in the conversation,
+   * without a content-block lookback limit. Set `mode` to `explicit` to disable the implicit
+   * breakpoint. The `ttl` defaults to `30m`. Supported lifetimes depend on the API. See the [prompt
+   * caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) for current
+   * details.
+   */
+  promptCacheOptions?: PromptCacheOptionsParam;
+  /**
    * A list of messages comprising the conversation so far. Depending on the
    * [model](https://developers.openai.com/api/docs/models) you use, different message types (modalities) are
    * supported, like [text](https://developers.openai.com/api/docs/guides/text),
@@ -72,12 +87,14 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
    */
   messages: ChatCompletionRequestMessage[];
   /**
-   * Model ID used to generate the response, like `gpt-6-astra` or `o3`. OpenAI
+   * Model ID used to generate the response, like `gpt-6.3-astra`. OpenAI
    * offers a wide range of models with different capabilities, performance
    * characteristics, and price points. Refer to the [model guide](https://developers.openai.com/api/docs/models)
    * to browse and compare available models.
    *
-   * @example "gpt-6-astra"
+   * For [audio input or output](https://developers.openai.com/api/docs/guides/audio), use `gpt-audio-1.5` with Chat Completions.
+   *
+   * @example "gpt-6.3-astra"
    */
   model: ModelIdsShared;
   serviceTier?: ServiceTier;
@@ -87,7 +104,7 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
    *
    * `["text"]`
    *
-   * The `gpt-4o-audio-preview` model can also be used to
+   * The `gpt-audio-1.5` model can also be used to
    * [generate audio](https://developers.openai.com/api/docs/guides/audio). To request that this model generate
    * both text and audio responses, you can use:
    *
@@ -126,7 +143,7 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
       /**
        * The type of location approximation. Always `approximate`.
        */
-      type: "approximate" | (string & {});
+      type: "approximate";
       /**
        * Approximate location parameters for the search.
        */
@@ -171,7 +188,8 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
      * `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`,
      * `sage`, `shimmer`, `marin`, and `cedar`. You may also provide a
      * custom voice object with an `id`, for example `{ "id": "voice_1234" }`.
-     * Custom voices must be created from audio samples.
+     * Custom voices must be created from audio samples. Voices created from text
+     * prompts are supported only in Live.
      */
     voice: VoiceIdsOrCustomVoice;
     /**
@@ -182,9 +200,16 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
     [key: string]: any;
   } | null;
   /**
-   * Whether or not to store the output of this chat completion request for
-   * use in our [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model) or
-   * [evals](https://developers.openai.com/api/docs/guides/evals) products.
+   * Whether to store this chat completion for later retrieval,
+   * [model distillation](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#distilling-from-a-larger-model),
+   * or [evals](https://developers.openai.com/api/docs/guides/evals).
+   *
+   * If you omit `store`, the API uses your project's
+   * [API call logging setting](https://developers.openai.com/api/docs/guides/your-data#v1chatcompletions).
+   * New organizations start with **Enabled per call**, so omitting `store`
+   * has the same effect as setting it to `false`. If logging is enabled by
+   * default for your project, omitting `store` has the same effect as setting
+   * it to `true`. Set `store` to `false` to opt out for this request.
    *
    * Supports text and image inputs. Note: image inputs over 8MB will be dropped.
    */
@@ -199,7 +224,8 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
    */
   stream?: boolean | null;
   /**
-   * Not supported with latest reasoning models `o3` and `o4-mini`.
+   * Omit `stop` for models that do not support stop sequences, including
+   * `gpt-6.3-astra` and `gpt-6-luna`.
    *
    * Up to 4 sequences where the API will stop generating further tokens. The
    * returned text will not contain the stop sequence.
@@ -227,14 +253,16 @@ export type CreateChatCompletionRequest = CreateModelResponseProperties & {
    * chat completion. This value can be used to control
    * [costs](https://openai.com/api/pricing/) for text generated via API.
    *
-   * This value is now deprecated in favor of `max_completion_tokens`, and is
-   * not compatible with [o-series models](https://developers.openai.com/api/docs/guides/reasoning).
+   * `max_tokens` is deprecated. [O-series models](https://developers.openai.com/api/docs/guides/reasoning)
+   * and some other reasoning models reject it. To set a limit, remove
+   * `max_tokens` and set `max_completion_tokens` to a positive integer.
+   * The limit includes both visible output and reasoning tokens.
    */
   maxTokens?: number | null;
   /**
-   * How many chat completion choices to generate for each input message. Note that you will be
-   * charged based on the number of generated tokens across all of the choices. Keep `n` as `1` to
-   * minimize costs.
+   * How many chat completion choices to generate for each input message. Omit `n` to generate one
+   * choice. Newer models reject an explicit `n`, even `n=1`. When requesting multiple choices, you
+   * are billed for generated tokens across all choices.
    *
    * @example 1
    */
@@ -364,15 +392,12 @@ export interface CreateChatCompletionResponse {
   /**
    * Set of 16 key-value pairs that can be attached to an object. This can be
    * useful for storing additional information about the object in a structured
-   * format, and querying for objects via API or the dashboard.
+   * format.
    *
    * Keys are strings with a maximum length of 64 characters. Values are strings
    * with a maximum length of 512 characters.
    */
   metadata?: Metadata | null;
-  /**
-   * Optional API value serialized in the `service_tier` wire field.
-   */
   serviceTier?: ServiceTier;
   /**
    * This fingerprint represents the backend configuration that the model runs with.
@@ -383,14 +408,11 @@ export interface CreateChatCompletionResponse {
   /**
    * The object type, which is always `chat.completion`.
    */
-  object: "chat.completion" | (string & {});
+  object: "chat.completion";
   /**
    * Usage statistics for the completion request.
    */
   usage?: CompletionUsage;
-  /**
-   * Optional API value serialized in the `moderation` wire field.
-   */
   moderation?: ChatCompletionModeration | null;
   [key: string]: any;
 }
@@ -482,9 +504,6 @@ export interface CreateChatCompletionStreamResponse {
    * default and omitted when `stream_options.include_obfuscation` is `false`.
    */
   obfuscation?: string;
-  /**
-   * Optional API value serialized in the `service_tier` wire field.
-   */
   serviceTier?: ServiceTier;
   /**
    * This fingerprint represents the backend configuration that the model runs with.
@@ -494,7 +513,7 @@ export interface CreateChatCompletionStreamResponse {
   /**
    * The object type, which is always `chat.completion.chunk`.
    */
-  object: "chat.completion.chunk" | (string & {});
+  object: "chat.completion.chunk";
   /**
    * An optional field that will only be present when you set
    * `stream_options: {"include_usage": true}` in your request. When present, it
@@ -506,9 +525,6 @@ export interface CreateChatCompletionStreamResponse {
    * the request.
    */
   usage?: CompletionUsage | null;
-  /**
-   * Optional API value serialized in the `moderation` wire field.
-   */
   moderation?: ChatCompletionModeration | null;
   [key: string]: any;
 }

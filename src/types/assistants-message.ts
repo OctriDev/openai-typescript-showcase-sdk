@@ -2,4 +2,4 @@
 // This file is machine-generated from your OpenAPI spec.
 
 export * from "./assistants-message-shared";
-export * from "./assistants-message-object";
+export * from "./assistants-message-request-content-text-object";

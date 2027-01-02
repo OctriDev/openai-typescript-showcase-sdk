@@ -54,21 +54,21 @@ function _listAdminApiKeys(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkApiKeyList), "ApiKeyList") as ApiKeyList,
+          response,
+          () => fromWire(checkResponse(response.data, checkApiKeyList), "ApiKeyList") as ApiKeyList,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists organization API keys, including keys associated with projects. Use `after` to continue
- * from a key ID and `order` to control creation-time sorting. The response includes pagination
- * metadata to help you determine whether more keys are available.
+ * Lists organization API keys, including their identifiers, owners, and redacted values. Use
+ * `after` to continue from a key ID and `order` to sort by creation time; the response includes
+ * pagination cursors and a `has_more` indicator.
  *
  * List organization API keys
  */
@@ -85,8 +85,8 @@ export async function* listAdminApiKeys(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -101,10 +101,10 @@ export async function* listAdminApiKeysPages(
     const _page = await _listAdminApiKeys(config, { ...params, after: _cursor }, requestOptions);
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -118,9 +118,9 @@ export interface CreateAdminApiKeysParams {
 }
 
 /**
- * Creates an organization admin API key. Provide a `name` and, optionally, `expires_in_seconds` to
- * set the key's lifetime. The response includes the key value, which is returned only once when the
- * key is created.
+ * Creates an admin API key for an organization. Supply a `name` and optionally set
+ * `expires_in_seconds` to control when the key expires; the response includes the key value, which
+ * is returned only at creation.
  *
  * Create an organization admin API key
  *
@@ -134,7 +134,7 @@ export function createAdminApiKeys(
 ): SdkPromise<SdkResource<AdminApiKeyCreateResponse>> {
   return sdkPromise(
     async () => {
-      if (expiresInSeconds != null) {
+      if (expiresInSeconds !== undefined) {
         validateRange("expires_in_seconds", expiresInSeconds, { min: 1, max: 31536000 });
       }
 
@@ -157,17 +157,17 @@ export function createAdminApiKeys(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkAdminApiKeyCreateResponse),
+              checkResponse(response.data, checkAdminApiKeyCreateResponse),
               "AdminApiKeyCreateResponse",
             ) as AdminApiKeyCreateResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -179,9 +179,7 @@ export interface RetrieveAdminApiKeysParams {
 }
 
 /**
- * Retrieves details for an organization API key. Use `key_id` to identify the key whose metadata
- * you need. The response includes the redacted key value, creation and expiration timestamps,
- * last-use time, and owner details.
+ * Retrieves details for a single organization API key, including its owner, creation time, expiration, and redacted value. Supply `key_id` to select the key.
  *
  * Retrieve a single organization API key
  */
@@ -201,13 +199,14 @@ export function retrieveAdminApiKeys(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkAdminApiKey), "AdminApiKey") as AdminApiKey,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkAdminApiKey), "AdminApiKey") as AdminApiKey,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -219,7 +218,7 @@ export interface DeleteAdminApiKeysParams {
 }
 
 /**
- * Deletes an organization admin API key. Use `key_id` to identify the key to remove. The response confirms deletion with the key identifier and a `deleted` flag.
+ * Deletes an organization admin API key. Use `key_id` to identify the key to remove; the authenticated user must have permission to perform this operation.
  *
  * Delete an organization admin API key
  */
@@ -229,17 +228,14 @@ export function deleteAdminApiKeys(
   requestOptions?: RequestOptions,
 ): SdkPromise<{
   /**
-   *
    * @example "key_abc"
    */
   id: string;
   /**
-   *
    * @example "organization.admin_api_key.deleted"
    */
-  object: "organization.admin_api_key.deleted" | (string & {});
+  object: "organization.admin_api_key.deleted";
   /**
-   *
    * @example true
    */
   deleted: boolean;
@@ -249,17 +245,14 @@ export function deleteAdminApiKeys(
     () =>
       sdkRequest<{
         /**
-         *
          * @example "key_abc"
          */
         id: string;
         /**
-         *
          * @example "organization.admin_api_key.deleted"
          */
-        object: "organization.admin_api_key.deleted" | (string & {});
+        object: "organization.admin_api_key.deleted";
         /**
-         *
          * @example true
          */
         deleted: boolean;
@@ -273,9 +266,9 @@ export function deleteAdminApiKeys(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
-      sdkDecode(_resp, () =>
-        checkResponse(_resp.data, (value, path) => {
+    (response) =>
+      sdkDecode(response, () =>
+        checkResponse(response.data, (value, path) => {
           requireFields(value, path, ["id", "object", "deleted"]);
         }),
       ),
@@ -286,9 +279,9 @@ export class AdminApiKeysNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists organization API keys, including keys associated with projects. Use `after` to continue
-   * from a key ID and `order` to control creation-time sorting. The response includes pagination
-   * metadata to help you determine whether more keys are available.
+   * Lists organization API keys, including their identifiers, owners, and redacted values. Use
+   * `after` to continue from a key ID and `order` to sort by creation time; the response includes
+   * pagination cursors and a `has_more` indicator.
    *
    * List organization API keys
    */
@@ -305,9 +298,9 @@ export class AdminApiKeysNamespace {
     return listAdminApiKeysPages(this._config, params, requestOptions);
   }
   /**
-   * Creates an organization admin API key. Provide a `name` and, optionally, `expires_in_seconds` to
-   * set the key's lifetime. The response includes the key value, which is returned only once when the
-   * key is created.
+   * Creates an admin API key for an organization. Supply a `name` and optionally set
+   * `expires_in_seconds` to control when the key expires; the response includes the key value, which
+   * is returned only at creation.
    *
    * Create an organization admin API key
    */
@@ -318,9 +311,7 @@ export class AdminApiKeysNamespace {
     return createAdminApiKeys(this._config, params, requestOptions);
   }
   /**
-   * Retrieves details for an organization API key. Use `key_id` to identify the key whose metadata
-   * you need. The response includes the redacted key value, creation and expiration timestamps,
-   * last-use time, and owner details.
+   * Retrieves details for a single organization API key, including its owner, creation time, expiration, and redacted value. Supply `key_id` to select the key.
    *
    * Retrieve a single organization API key
    */
@@ -331,7 +322,7 @@ export class AdminApiKeysNamespace {
     return retrieveAdminApiKeys(this._config, params, requestOptions);
   }
   /**
-   * Deletes an organization admin API key. Use `key_id` to identify the key to remove. The response confirms deletion with the key identifier and a `deleted` flag.
+   * Deletes an organization admin API key. Use `key_id` to identify the key to remove; the authenticated user must have permission to perform this operation.
    *
    * Delete an organization admin API key
    */

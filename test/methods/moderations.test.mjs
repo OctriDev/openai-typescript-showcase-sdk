@@ -12,6 +12,7 @@ import {
   matchesBytes,
   matchesExpected,
   matchesPagedExpected,
+  namesFor,
   refusesStrictEnum,
   routeFor,
   startMockServer,
@@ -19,6 +20,10 @@ import {
 import { configureClient } from "../../dist/client.js";
 import { SdkHttpError, SdkNetworkError, SdkResponseDecodeError } from "../../dist/errors.js";
 import { createModeration } from "../../dist/methods/moderations.js";
+
+// An argument as a caller writes it: the example with the SDK's names for the fields
+// the API spells otherwise.
+const inSdkNames = namesFor(["image_url"]);
 
 // Assigned once the mock server has a port. Declared at module scope because
 // the call map below is built here too, and a config-first SDK's call
@@ -35,13 +40,18 @@ const CALL = {
     endpoint: "POST /moderations",
     mediaType: "application/json",
     invoke: (bag) =>
-      createModeration(config, { input: bag.__body?.["input"], model: bag.__body?.["model"] }),
+      createModeration(config, {
+        input: inSdkNames(bag.__body?.["input"], "CreateModerationRequestInputItemImageUrl"),
+        model: bag.__body?.["model"],
+      }),
   },
 };
 
 test("moderations methods reach the mock server and decode its responses", async (t) => {
   const mock = await startMockServer();
-  config = configureClient({ baseUrl: mock.baseUrl });
+  // Here the server takes only what the example of the operation says.
+  const baseUrl = `${mock.baseUrl}/__example`;
+  config = configureClient({ baseUrl });
   void config;
   try {
     for (const [methodName, entry] of Object.entries(CALL)) {
@@ -147,7 +157,7 @@ test("moderations methods reach the mock server and decode its responses", async
       await t.test(
         `${methodName} answers ${declared.status} with its declared error body`,
         async () => {
-          config = configureClient({ baseUrl: `${mock.baseUrl}/__mockStatus/${declared.status}` });
+          config = configureClient({ baseUrl: `${baseUrl}/__mockStatus/${declared.status}` });
           try {
             const invoked = entry.invoke(argumentsFor(route, entry.mediaType));
             await assert.rejects(
@@ -158,7 +168,7 @@ test("moderations methods reach the mock server and decode its responses", async
                 matchesExpected(error.data, declared.expected),
             );
           } finally {
-            config = configureClient({ baseUrl: mock.baseUrl });
+            config = configureClient({ baseUrl });
           }
         },
       );

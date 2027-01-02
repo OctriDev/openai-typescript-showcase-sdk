@@ -10,7 +10,7 @@ import type {
   WaitForSubagentsCallItemResource,
 } from "./agents";
 
-import type { AgentMessageItemResource } from "./agents-agent";
+import type { AgentMessageItemResource } from "./agents-agent-shared";
 
 import type { BrowserAuthenticationRequestItemResource } from "./agents-browser";
 
@@ -42,7 +42,7 @@ import {
   requireFields,
 } from "../response-checks";
 
-import { checkAgentMessageItemResource } from "./agents-agent";
+import { checkAgentMessageItemResource } from "./agents-agent-shared";
 
 import { checkBrowserAuthenticationRequestItemResource } from "./agents-browser";
 
@@ -79,8 +79,10 @@ import { checkWebSearchCallItemResource } from "./agents-web";
 
 export type SessionTurnErrorCodeResource =
   | "context_length_exceeded"
+  | "max_output_tokens"
   | "session_budget_exceeded"
   | "usage_limit_exceeded"
+  | "api_key_spend_limit_exceeded"
   | "project_spend_limit_exceeded"
   | "organization_spend_limit_exceeded"
   | "organization_usage_limit_exceeded"
@@ -91,6 +93,7 @@ export type SessionTurnErrorCodeResource =
   | "server_overloaded"
   | "cyber_policy"
   | "misalignment_policy_violation"
+  | "audio_input_unavailable"
   | "connection_failed"
   | "server_error"
   | "authentication_error"
@@ -204,7 +207,7 @@ export interface SessionTurnListResource {
   /**
    * The object type, which is always `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * The resources returned in this page, in the requested sort order.
    */
@@ -230,9 +233,6 @@ export const checkSessionTurnListResource: ResponseCheck = (value, path) => {
   checkItems(value, path, "data", checkTurnResource);
 };
 
-/**
- * Typed representation of the `SessionTurnTraceResource` API schema.
- */
 export interface SessionTurnTraceResource {
   /**
    * The root turn ID. Use this ID as the pagination anchor.
@@ -241,7 +241,7 @@ export interface SessionTurnTraceResource {
   /**
    * The object type, which is always `agent.session.trace`.
    */
-  object: "agent.session.trace" | (string & {});
+  object: "agent.session.trace";
   /**
    * The session that owns this trace.
    */

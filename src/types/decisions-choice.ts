@@ -3,31 +3,19 @@
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `ChoiceOptionParam` API schema.
- */
 export interface ChoiceOptionParam {
   /**
    * Choice values are typed: a string and a boolean with the same text are distinct.
    */
   value: ChoiceValueParam;
-  /**
-   * Optional `string` value serialized in the `description` wire field.
-   */
   description?: string;
 }
 
-/**
- * Typed representation of the `ChoiceProbabilityResource` API schema.
- */
 export interface ChoiceProbabilityResource {
   /**
    * Choice values are typed: a string and a boolean with the same text are distinct.
    */
   value: ChoiceValueResource;
-  /**
-   * Required `number` value serialized in the `probability` wire field.
-   */
   probability: number;
 }
 

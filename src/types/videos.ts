@@ -47,9 +47,6 @@ export interface CreateVideoEditJsonBody {
  * Parameters for editing an existing generated video.
  */
 export interface CreateVideoEditMultipartBody {
-  /**
-   * Required API value serialized in the `video` wire field.
-   */
   video: Blob | File | VideoReferenceInputParam;
   /**
    * Text prompt that describes how to edit the source video.
@@ -81,9 +78,6 @@ export interface CreateVideoExtendJsonBody {
  * Multipart parameters for extending an existing generated video.
  */
 export interface CreateVideoExtendMultipartBody {
-  /**
-   * Required API value serialized in the `video` wire field.
-   */
   video: VideoReferenceInputParam | Blob | File;
   /**
    * Updated text prompt that directs the extension generation.
@@ -135,9 +129,6 @@ export interface CreateVideoMultipartBody {
    * Text prompt that describes the video to generate.
    */
   prompt: string;
-  /**
-   * Optional API value serialized in the `input_reference` wire field.
-   */
   inputReference?: Blob | File | ImageRefParam2;
   /**
    * Clip duration in seconds (allowed values: 4, 8, 12). Defaults to 4 seconds.
@@ -168,7 +159,7 @@ export interface DeletedVideoResource {
   /**
    * The object type that signals the deletion response.
    */
-  object: "video.deleted" | (string & {});
+  object: "video.deleted";
   /**
    * Indicates that the video resource was deleted.
    */
@@ -193,25 +184,16 @@ export interface Error2 {
    * A machine-readable error code that was returned.
    */
   code: string;
-  /**
-   * Optional `string` value serialized in the `type` wire field.
-   */
   type?: string | null;
-  /**
-   * Optional `string` value serialized in the `param` wire field.
-   */
   param?: string | null;
   /**
    * A human-readable description of the error that was returned.
    */
   message: string;
   /**
-   * The Retry-After and Retry-After-Ms headers returned with the original error, if any.
+   * Headers returned with the original error. These can include Retry-After, Retry-After-Ms, and, on opted-in deployments, x-openai-inference-capacity-reason.
    */
   headers?: { [key: string]: string };
-  /**
-   * Optional object value serialized in the `misalignment` wire field.
-   */
   misalignment?: MisalignmentErrorDetailsResource;
   [key: string]: any;
 }
@@ -222,34 +204,20 @@ export const checkError2: ResponseCheck = (value, path) => {
   checkField(value, path, "misalignment", checkMisalignmentErrorDetailsResource);
 };
 
-/**
- * Typed representation of the `ImageRefParam2` API schema.
- */
 export interface ImageRefParam2 {
   /**
    * A fully qualified URL or base64-encoded data URL.
    */
   imageUrl?: string;
   /**
-   * Optional `string` value serialized in the `file_id` wire field.
-   *
    * @example "file-123"
    */
   fileId?: string;
   [key: string]: any;
 }
 
-/**
- * Typed representation of the `VideoCharacterResource` API schema.
- */
 export interface VideoCharacterResource {
-  /**
-   * Required `string` value serialized in the `id` wire field.
-   */
   id: string | null;
-  /**
-   * Required `string` value serialized in the `name` wire field.
-   */
   name: string | null;
   /**
    * Unix timestamp (in seconds) when the character was created.
@@ -266,25 +234,16 @@ export const checkVideoCharacterResource: ResponseCheck = (value, path) => {
 
 export type VideoContentVariant = "video" | "thumbnail" | "spritesheet" | (string & {});
 
-/**
- * Typed representation of the `VideoListResource` API schema.
- */
 export interface VideoListResource {
   /**
    * The type of object returned, must be `list`.
    */
-  object: "list" | (string & {});
+  object: "list";
   /**
    * A list of items
    */
   data: VideoResource[];
-  /**
-   * Required `string` value serialized in the `first_id` wire field.
-   */
   firstId: string | null;
-  /**
-   * Required `string` value serialized in the `last_id` wire field.
-   */
   lastId: string | null;
   /**
    * Whether there are more items available.
@@ -326,7 +285,7 @@ export interface VideoResource {
   /**
    * The object type, which is always `video`.
    */
-  object: "video" | (string & {});
+  object: "video";
   /**
    * The video generation model that produced the job.
    */
@@ -343,17 +302,8 @@ export interface VideoResource {
    * Unix timestamp (seconds) for when the job was created.
    */
   createdAt: number;
-  /**
-   * Required API value serialized in the `completed_at` wire field.
-   */
   completedAt: number | null;
-  /**
-   * Required API value serialized in the `expires_at` wire field.
-   */
   expiresAt: number | null;
-  /**
-   * Required `string` value serialized in the `prompt` wire field.
-   */
   prompt: string | null;
   /**
    * The resolution of the generated video.
@@ -363,13 +313,7 @@ export interface VideoResource {
    * Duration of the generated clip in seconds. For extensions, this is the stitched total duration.
    */
   seconds: string;
-  /**
-   * Required `string` value serialized in the `remixed_from_video_id` wire field.
-   */
   remixedFromVideoId: string | null;
-  /**
-   * Required API value serialized in the `error` wire field.
-   */
   error: Error2 | null;
   [key: string]: any;
 }

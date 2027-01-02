@@ -5,9 +5,6 @@ import type { CyberAccessProgramEnum } from "./responses";
 
 import { type ResponseCheck, requireFields } from "../response-checks";
 
-/**
- * Typed representation of the `AccessProgramsBody` API schema.
- */
 export interface AccessProgramsBody {
   /**
    * The effective Cyber access program used for this response.

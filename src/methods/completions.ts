@@ -35,17 +35,20 @@ export type CreateCompletionParams = CreateCompletionRequest & {
 };
 
 /**
- * Creates a completion from a prompt using the specified model and generation parameters. Supply
- * `model` and `prompt`; use `stream` to receive partial results as server-sent events instead of a
- * single response. The response contains generated text choices and usage statistics.
+ * Generates a text completion from a prompt using a legacy completion model. This operation is
+ * closing down and will be removed on September 28, 2026. Migrate new text-generation requests to
+ * `POST /v1/responses`; the legacy `suffix` parameter has no direct equivalent.
  *
- * Creates a completion for the provided prompt and parameters. Returns a completion object, or a sequence of completion objects if the request is streamed.
+ * All listed base models for this legacy endpoint shut down on September 28, 2026. [Migrate to
+ * Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses). For short text
+ * tasks, send `input` instead of `prompt` to `POST /v1/responses` with `gpt-6-luna`. Read
+ * `output_text` in the SDK or handle `response.output_text.delta` events when streaming. The legacy
+ * `suffix` parameter has no direct equivalent.
  *
- * @param model - ID of the model to use. You can use the [List
- *   models](https://developers.openai.com/api/reference/resources/models/methods/l
- *   ist) API to see all of your available models, or see our [Model
- *   overview](https://developers.openai.com/api/docs/models) for descriptions of
- *   them.
+ * @param model - The named base models for this legacy endpoint have shut down.
+ *   Use the [Responses
+ *   API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for
+ *   new requests.
  * @param prompt - The prompt(s) to generate completions for, encoded as a
  *   string, array of strings, array of tokens, or array of token arrays. Note that
  *   <|endoftext|> is the document separator that the model sees during training,
@@ -85,10 +88,10 @@ export type CreateCompletionParams = CreateCompletionRequest & {
  *   model's context length. [Example Python
  *   code](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken)
  *   for counting tokens.
- * @param n - How many completions to generate for each prompt. **Note:** Because
- *   this parameter generates many completions, it can quickly consume your token
- *   quota. Use carefully and ensure that you have reasonable settings for
- *   `max_tokens` and `stop`.
+ * @param n - How many completions to generate for each prompt. Omit `n` to
+ *   generate one completion per prompt. **Note:** Because this parameter generates
+ *   many completions, it can quickly consume your token quota. Use carefully and
+ *   ensure that you have reasonable settings for `max_tokens` and `stop`.
  * @param presencePenalty - Number between -2.0 and 2.0. Positive values penalize
  *   new tokens based on whether they appear in the text so far, increasing the
  *   model's likelihood to talk about new topics. [See more information about
@@ -99,14 +102,15 @@ export type CreateCompletionParams = CreateCompletionRequest & {
  *   parameters should return the same result. Determinism is not guaranteed, and
  *   you should refer to the `system_fingerprint` response parameter to monitor
  *   changes in the backend.
- * @param stop - Not supported with latest reasoning models `o3` and `o4-mini`.
- *   Up to 4 sequences where the API will stop generating further tokens. The
- *   returned text will not contain the stop sequence.
+ * @param stop - Omit `stop` for models that do not support stop sequences,
+ *   including `gpt-6.3-astra` and `gpt-6-luna`. Up to 4 sequences where the API
+ *   will stop generating further tokens. The returned text will not contain the
+ *   stop sequence.
  * @param stream - Whether to stream back partial progress. If set, tokens will
  *   be sent as data-only [server-sent
- *   events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Us
- *   ing_server-sent_events#Event_stream_format) as they become available, with the
- *   stream terminated by a `data: [DONE]` message. [Example Python
+ *   events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events#Event_stream_format)
+ *   as they become available, with the stream terminated by a `data: [DONE]`
+ *   message. [Example Python
  *   code](https://cookbook.openai.com/examples/how_to_stream_completions).
  * @param streamOptions - Options for streaming response. Only set this when you
  *   set `stream: true`.
@@ -123,8 +127,9 @@ export type CreateCompletionParams = CreateCompletionRequest & {
  *   `temperature` but not both.
  * @param user - A unique identifier representing your end-user, which can help
  *   OpenAI to monitor and detect abuse. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export function createCompletion(
   config: ClientConfig,
@@ -153,35 +158,35 @@ export function createCompletion(
 ): SdkPromise<SdkResource<CreateCompletionResponse>> {
   return sdkPromise(
     async () => {
-      if (bestOf != null) {
+      if (bestOf !== undefined && bestOf !== null) {
         validateRange("best_of", bestOf, { min: 0, max: 20 });
       }
 
-      if (frequencyPenalty != null) {
+      if (frequencyPenalty !== undefined && frequencyPenalty !== null) {
         validateRange("frequency_penalty", frequencyPenalty, { min: -2, max: 2 });
       }
 
-      if (logprobs != null) {
+      if (logprobs !== undefined && logprobs !== null) {
         validateRange("logprobs", logprobs, { min: 0, max: 5 });
       }
 
-      if (maxTokens != null) {
+      if (maxTokens !== undefined && maxTokens !== null) {
         validateRange("max_tokens", maxTokens, { min: 0 });
       }
 
-      if (n != null) {
+      if (n !== undefined && n !== null) {
         validateRange("n", n, { min: 1, max: 128 });
       }
 
-      if (presencePenalty != null) {
+      if (presencePenalty !== undefined && presencePenalty !== null) {
         validateRange("presence_penalty", presencePenalty, { min: -2, max: 2 });
       }
 
-      if (temperature != null) {
+      if (temperature !== undefined && temperature !== null) {
         validateRange("temperature", temperature, { min: 0, max: 2 });
       }
 
-      if (topP != null) {
+      if (topP !== undefined && topP !== null) {
         validateRange("top_p", topP, { min: 0, max: 1 });
       }
 
@@ -189,14 +194,7 @@ export function createCompletion(
         method: "POST",
         path: `/completions`,
         operationId: "createCompletion",
-        errors: {
-          "400": "ErrorResponse",
-          "401": "ErrorResponse",
-          "404": "ErrorResponse",
-          "429": "ErrorResponse",
-          "500": "ErrorResponse",
-          "503": "ErrorResponse",
-        },
+        errors: "ErrorResponse",
         responseDecoder: "json",
         ...requestOptions,
         body: {
@@ -223,17 +221,17 @@ export function createCompletion(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkCreateCompletionResponse),
+              checkResponse(response.data, checkCreateCompletionResponse),
               "CreateCompletionResponse",
             ) as CreateCompletionResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -263,17 +261,20 @@ export interface CreateCompletionStreamParams {
 }
 
 /**
- * Creates a completion from a prompt using the specified model and generation parameters. Supply
- * `model` and `prompt`; use `stream` to receive partial results as server-sent events instead of a
- * single response. The response contains generated text choices and usage statistics.
+ * Generates a text completion from a prompt using a legacy completion model. This operation is
+ * closing down and will be removed on September 28, 2026. Migrate new text-generation requests to
+ * `POST /v1/responses`; the legacy `suffix` parameter has no direct equivalent.
  *
- * Creates a completion for the provided prompt and parameters. Returns a completion object, or a sequence of completion objects if the request is streamed.
+ * All listed base models for this legacy endpoint shut down on September 28, 2026. [Migrate to
+ * Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses). For short text
+ * tasks, send `input` instead of `prompt` to `POST /v1/responses` with `gpt-6-luna`. Read
+ * `output_text` in the SDK or handle `response.output_text.delta` events when streaming. The legacy
+ * `suffix` parameter has no direct equivalent.
  *
- * @param model - ID of the model to use. You can use the [List
- *   models](https://developers.openai.com/api/reference/resources/models/methods/l
- *   ist) API to see all of your available models, or see our [Model
- *   overview](https://developers.openai.com/api/docs/models) for descriptions of
- *   them.
+ * @param model - The named base models for this legacy endpoint have shut down.
+ *   Use the [Responses
+ *   API](https://developers.openai.com/api/docs/guides/migrate-to-responses) for
+ *   new requests.
  * @param prompt - The prompt(s) to generate completions for, encoded as a
  *   string, array of strings, array of tokens, or array of token arrays. Note that
  *   <|endoftext|> is the document separator that the model sees during training,
@@ -313,10 +314,10 @@ export interface CreateCompletionStreamParams {
  *   model's context length. [Example Python
  *   code](https://cookbook.openai.com/examples/how_to_count_tokens_with_tiktoken)
  *   for counting tokens.
- * @param n - How many completions to generate for each prompt. **Note:** Because
- *   this parameter generates many completions, it can quickly consume your token
- *   quota. Use carefully and ensure that you have reasonable settings for
- *   `max_tokens` and `stop`.
+ * @param n - How many completions to generate for each prompt. Omit `n` to
+ *   generate one completion per prompt. **Note:** Because this parameter generates
+ *   many completions, it can quickly consume your token quota. Use carefully and
+ *   ensure that you have reasonable settings for `max_tokens` and `stop`.
  * @param presencePenalty - Number between -2.0 and 2.0. Positive values penalize
  *   new tokens based on whether they appear in the text so far, increasing the
  *   model's likelihood to talk about new topics. [See more information about
@@ -327,9 +328,10 @@ export interface CreateCompletionStreamParams {
  *   parameters should return the same result. Determinism is not guaranteed, and
  *   you should refer to the `system_fingerprint` response parameter to monitor
  *   changes in the backend.
- * @param stop - Not supported with latest reasoning models `o3` and `o4-mini`.
- *   Up to 4 sequences where the API will stop generating further tokens. The
- *   returned text will not contain the stop sequence.
+ * @param stop - Omit `stop` for models that do not support stop sequences,
+ *   including `gpt-6.3-astra` and `gpt-6-luna`. Up to 4 sequences where the API
+ *   will stop generating further tokens. The returned text will not contain the
+ *   stop sequence.
  * @param streamOptions - Options for streaming response. Only set this when you
  *   set `stream: true`.
  * @param suffix - The suffix that comes after a completion of inserted text.
@@ -345,8 +347,9 @@ export interface CreateCompletionStreamParams {
  *   `temperature` but not both.
  * @param user - A unique identifier representing your end-user, which can help
  *   OpenAI to monitor and detect abuse. [Learn
- *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#impl
- *   ement-safety-identifiers).
+ *   more](https://developers.openai.com/api/docs/guides/safety-best-practices#implement-safety-identifiers).
+ * @deprecated This operation is deprecated and may be removed in a future
+ *   release.
  */
 export async function* createCompletionStream(
   config: ClientConfig,
@@ -377,14 +380,7 @@ export async function* createCompletionStream(
     method: "POST",
     path: `/completions`,
     operationId: "createCompletionStream",
-    errors: {
-      "400": "ErrorResponse",
-      "401": "ErrorResponse",
-      "404": "ErrorResponse",
-      "429": "ErrorResponse",
-      "500": "ErrorResponse",
-      "503": "ErrorResponse",
-    },
+    errors: "ErrorResponse",
     ...requestOptions,
     body: {
       ..._bodyExtras,
@@ -408,6 +404,7 @@ export async function* createCompletionStream(
       stream: true,
     },
     config,
+    errorFrames: true,
     accept: "text/event-stream",
   })) {
     if ((_ev.data as unknown) === "[DONE]") return;
@@ -426,11 +423,18 @@ export class CompletionsNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Creates a completion from a prompt using the specified model and generation parameters. Supply
-   * `model` and `prompt`; use `stream` to receive partial results as server-sent events instead of a
-   * single response. The response contains generated text choices and usage statistics.
+   * Generates a text completion from a prompt using a legacy completion model. This operation is
+   * closing down and will be removed on September 28, 2026. Migrate new text-generation requests to
+   * `POST /v1/responses`; the legacy `suffix` parameter has no direct equivalent.
    *
-   * Creates a completion for the provided prompt and parameters. Returns a completion object, or a sequence of completion objects if the request is streamed.
+   * All listed base models for this legacy endpoint shut down on September 28, 2026. [Migrate to
+   * Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses). For short text
+   * tasks, send `input` instead of `prompt` to `POST /v1/responses` with `gpt-6-luna`. Read
+   * `output_text` in the SDK or handle `response.output_text.delta` events when streaming. The legacy
+   * `suffix` parameter has no direct equivalent.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   create(
     params: CreateCompletionParams,
@@ -439,11 +443,18 @@ export class CompletionsNamespace {
     return createCompletion(this._config, params, requestOptions);
   }
   /**
-   * Creates a completion from a prompt using the specified model and generation parameters. Supply
-   * `model` and `prompt`; use `stream` to receive partial results as server-sent events instead of a
-   * single response. The response contains generated text choices and usage statistics.
+   * Generates a text completion from a prompt using a legacy completion model. This operation is
+   * closing down and will be removed on September 28, 2026. Migrate new text-generation requests to
+   * `POST /v1/responses`; the legacy `suffix` parameter has no direct equivalent.
    *
-   * Creates a completion for the provided prompt and parameters. Returns a completion object, or a sequence of completion objects if the request is streamed.
+   * All listed base models for this legacy endpoint shut down on September 28, 2026. [Migrate to
+   * Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses). For short text
+   * tasks, send `input` instead of `prompt` to `POST /v1/responses` with `gpt-6-luna`. Read
+   * `output_text` in the SDK or handle `response.output_text.delta` events when streaming. The legacy
+   * `suffix` parameter has no direct equivalent.
+   *
+   * @deprecated This operation is deprecated and may be removed in a future
+   *   release.
    */
   createStream(
     params: CreateCompletionStreamParams,

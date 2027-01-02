@@ -26,9 +26,6 @@ export interface LiveInputAudioAppend {
  * @example {"type":"session.input_audio.append","audio":"AACAAIAAAIAAAP9/AIAAgA=="}
  */
 export interface LiveInputAudioAppendEvent {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.input_audio.append`.
@@ -72,9 +69,6 @@ export interface LiveInputAudioMuted {
  * @example {"type":"session.input_audio.mute","event_id":"evt_mute_001"}
  */
 export interface LiveInputAudioMuteParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.input_audio.mute`.
@@ -118,9 +112,6 @@ export interface LiveInputAudioUnmuted {
  * @example {"type":"session.input_audio.unmute","event_id":"evt_unmute_001"}
  */
 export interface LiveInputAudioUnmuteParam {
-  /**
-   * Optional API value serialized in the `event_id` wire field.
-   */
   eventId?: string | null;
   /**
    * The Live client event type. Always `session.input_audio.unmute`.

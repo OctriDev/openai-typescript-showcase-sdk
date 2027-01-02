@@ -73,25 +73,25 @@ function _listCertificatesForOrganization(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListCertificatesResponse),
+              checkResponse(response.data, checkListCertificatesResponse),
               "ListCertificatesResponse",
             ) as ListCertificatesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists certificates uploaded for the organization. Use `after` to continue from a certificate ID,
- * and set `order` to sort by creation time. The response includes pagination metadata and whether
- * more certificates are available.
+ * Lists certificates uploaded for your organization. Use `limit` to control the page size, `after`
+ * to continue from a certificate ID, and `order` to sort by creation time; the response includes
+ * pagination cursors and a `has_more` indicator.
  *
  * List uploaded certificates for this organization.
  *
@@ -121,8 +121,8 @@ export async function* listCertificatesForOrganization(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -141,10 +141,10 @@ export async function* listCertificatesForOrganizationPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -184,13 +184,14 @@ export function uploadCertificate(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkCertificate), "Certificate") as Certificate,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkCertificate), "Certificate") as Certificate,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -200,14 +201,11 @@ export type ActivateCertificatesForOrganizationError = ErrorResponse | Permissio
 export type ActivateCertificatesForOrganizationParams = ToggleCertificatesRequest;
 
 /**
- * Activates certificates at the organization level. Provide the certificate IDs in
- * `certificate_ids`; the operation activates them atomically and idempotently. You can activate up
- * to 10 certificates in a single request.
+ * Activates certificates configured at the organization level. Supply `certificate_ids` to activate
+ * between 1 and 10 certificates in a single atomic, idempotent operation. The response includes the
+ * activation result and the affected certificate records.
  *
  * Activate certificates at the organization level. You can atomically and idempotently activate up to 10 certificates at a time.
- *
- * @param certificateIds - Required array value serialized in the
- *   `certificate_ids` wire field.
  */
 export function activateCertificatesForOrganization(
   config: ClientConfig,
@@ -238,17 +236,17 @@ export function activateCertificatesForOrganization(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationCertificateActivationResponse),
+              checkResponse(response.data, checkOrganizationCertificateActivationResponse),
               "OrganizationCertificateActivationResponse",
             ) as OrganizationCertificateActivationResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -258,12 +256,11 @@ export type DeactivateCertificatesForOrganizationError = ErrorResponse | Permiss
 export type DeactivateCertificatesForOrganizationParams = ToggleCertificatesRequest;
 
 /**
- * Deactivates organization-level certificates in a single request. Supply between 1 and 10 certificate IDs; the operation is atomic and idempotent.
+ * Deactivates certificates configured at the organization level. Supply `certificate_ids` to
+ * deactivate between 1 and 10 certificates in a single atomic, idempotent operation. The response
+ * includes the deactivation result and the affected certificate records.
  *
  * Deactivate certificates at the organization level. You can atomically and idempotently deactivate up to 10 certificates at a time.
- *
- * @param certificateIds - Required array value serialized in the
- *   `certificate_ids` wire field.
  */
 export function deactivateCertificatesForOrganization(
   config: ClientConfig,
@@ -294,17 +291,17 @@ export function deactivateCertificatesForOrganization(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationCertificateDeactivationResponse),
+              checkResponse(response.data, checkOrganizationCertificateDeactivationResponse),
               "OrganizationCertificateDeactivationResponse",
             ) as OrganizationCertificateDeactivationResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -348,13 +345,14 @@ export function getCertificate(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkCertificate), "Certificate") as Certificate,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkCertificate), "Certificate") as Certificate,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -397,13 +395,14 @@ export function modifyCertificate(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
-          () => fromWire(checkResponse(_resp.data, checkCertificate), "Certificate") as Certificate,
+          response,
+          () =>
+            fromWire(checkResponse(response.data, checkCertificate), "Certificate") as Certificate,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -440,10 +439,10 @@ export function deleteCertificate(
         ...requestOptions,
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
-        sdkDecode(_resp, () => checkResponse(_resp.data, checkDeleteCertificateResponse)),
-        _resp.data,
+        sdkDecode(response, () => checkResponse(response.data, checkDeleteCertificateResponse)),
+        response.data,
       ),
   );
 }
@@ -482,24 +481,25 @@ function _listCertificatesForProject(
         },
         config,
       }),
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkListProjectCertificatesResponse),
+              checkResponse(response.data, checkListProjectCertificatesResponse),
               "ListProjectCertificatesResponse",
             ) as ListProjectCertificatesResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
 
 /**
- * Lists certificates configured for a project. Use `after` to continue from a certificate ID in a
- * previous response, and set `limit` and `order` to control the page size and sort direction.
+ * Lists certificates configured for a project. Use `limit` to control the number of certificates
+ * returned and `after` to continue from a certificate ID; set `order` to sort by creation time. The
+ * response includes pagination cursors and indicates whether more results are available.
  *
  * List certificates for this project.
  *
@@ -530,8 +530,8 @@ export async function* listCertificatesForProject(
     for (const item of _items) yield item;
     if (!_page.hasMore) break;
 
-    const _next = _page.lastId;
-    if (_next == null || _next === "" || _next === _cursor) break;
+    const _next = _page.lastId ?? null;
+    if (_next === null || _next === "" || _next === _cursor) break;
     _cursor = _next;
   }
 }
@@ -550,10 +550,10 @@ export async function* listCertificatesForProjectPages(
     );
     const _items = _page.data ?? [];
     if (_items.length === 0) break;
-    const _next = _page.lastId;
-    const _hasMore = !(!_page.hasMore || _next == null || _next === "" || _next === _cursor);
+    const _next = _page.lastId ?? null;
+    const _hasMore = !(!_page.hasMore || _next === null || _next === "" || _next === _cursor);
     yield new SdkPage(_page, _items, _hasMore);
-    if (!_hasMore || _next == null) break;
+    if (!_hasMore || _next === null) break;
     _cursor = _next;
   }
 }
@@ -565,15 +565,13 @@ export type ActivateCertificatesForProjectParams = ToggleCertificatesRequest & {
 };
 
 /**
- * Activates certificates for a project. Supply between 1 and 10 certificate IDs; the operation is
- * atomic and idempotent. The response contains the certificates with their updated activation
- * state.
+ * Activates certificates for a project. Provide the certificate IDs in `certificate_ids`; you can
+ * activate up to 10 certificates atomically and idempotently in one request. The response contains
+ * the activation result and the certificates processed.
  *
  * Activate certificates at the project level. You can atomically and idempotently activate up to 10 certificates at a time.
  *
  * @param projectId - The ID of the project.
- * @param certificateIds - Required array value serialized in the
- *   `certificate_ids` wire field.
  */
 export function activateCertificatesForProject(
   config: ClientConfig,
@@ -604,17 +602,17 @@ export function activateCertificatesForProject(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationProjectCertificateActivationResponse),
+              checkResponse(response.data, checkOrganizationProjectCertificateActivationResponse),
               "OrganizationProjectCertificateActivationResponse",
             ) as OrganizationProjectCertificateActivationResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -626,15 +624,13 @@ export type DeactivateCertificatesForProjectParams = ToggleCertificatesRequest &
 };
 
 /**
- * Deactivates certificates for a project. Supply between 1 and 10 certificate IDs; the operation is
- * atomic and idempotent. The response contains the certificates with their updated activation
- * state.
+ * Deactivates certificates for a project. Provide the certificate IDs in `certificate_ids`; you can
+ * deactivate up to 10 certificates atomically and idempotently in one request. The response
+ * contains the deactivation result and the certificates processed.
  *
  * Deactivate certificates at the project level. You can atomically and idempotently deactivate up to 10 certificates at a time.
  *
  * @param projectId - The ID of the project.
- * @param certificateIds - Required array value serialized in the
- *   `certificate_ids` wire field.
  */
 export function deactivateCertificatesForProject(
   config: ClientConfig,
@@ -665,17 +661,17 @@ export function deactivateCertificatesForProject(
         config,
       });
     },
-    (_resp) =>
+    (response) =>
       sdkResource(
         sdkDecode(
-          _resp,
+          response,
           () =>
             fromWire(
-              checkResponse(_resp.data, checkOrganizationProjectCertificateDeactivationResponse),
+              checkResponse(response.data, checkOrganizationProjectCertificateDeactivationResponse),
               "OrganizationProjectCertificateDeactivationResponse",
             ) as OrganizationProjectCertificateDeactivationResponse,
         ),
-        _resp.data,
+        response.data,
       ),
   );
 }
@@ -684,9 +680,9 @@ export class CertificatesNamespace {
   constructor(private readonly _config: ClientConfig) {}
 
   /**
-   * Lists certificates uploaded for the organization. Use `after` to continue from a certificate ID,
-   * and set `order` to sort by creation time. The response includes pagination metadata and whether
-   * more certificates are available.
+   * Lists certificates uploaded for your organization. Use `limit` to control the page size, `after`
+   * to continue from a certificate ID, and `order` to sort by creation time; the response includes
+   * pagination cursors and a `has_more` indicator.
    *
    * List uploaded certificates for this organization.
    */
@@ -712,9 +708,9 @@ export class CertificatesNamespace {
     return uploadCertificate(this._config, params, requestOptions);
   }
   /**
-   * Activates certificates at the organization level. Provide the certificate IDs in
-   * `certificate_ids`; the operation activates them atomically and idempotently. You can activate up
-   * to 10 certificates in a single request.
+   * Activates certificates configured at the organization level. Supply `certificate_ids` to activate
+   * between 1 and 10 certificates in a single atomic, idempotent operation. The response includes the
+   * activation result and the affected certificate records.
    *
    * Activate certificates at the organization level. You can atomically and idempotently activate up to 10 certificates at a time.
    */
@@ -725,7 +721,9 @@ export class CertificatesNamespace {
     return activateCertificatesForOrganization(this._config, params, requestOptions);
   }
   /**
-   * Deactivates organization-level certificates in a single request. Supply between 1 and 10 certificate IDs; the operation is atomic and idempotent.
+   * Deactivates certificates configured at the organization level. Supply `certificate_ids` to
+   * deactivate between 1 and 10 certificates in a single atomic, idempotent operation. The response
+   * includes the deactivation result and the affected certificate records.
    *
    * Deactivate certificates at the organization level. You can atomically and idempotently deactivate up to 10 certificates at a time.
    */
@@ -763,8 +761,9 @@ export class CertificatesNamespace {
     return deleteCertificate(this._config, params, requestOptions);
   }
   /**
-   * Lists certificates configured for a project. Use `after` to continue from a certificate ID in a
-   * previous response, and set `limit` and `order` to control the page size and sort direction.
+   * Lists certificates configured for a project. Use `limit` to control the number of certificates
+   * returned and `after` to continue from a certificate ID; set `order` to sort by creation time. The
+   * response includes pagination cursors and indicates whether more results are available.
    *
    * List certificates for this project.
    */
@@ -781,9 +780,9 @@ export class CertificatesNamespace {
     return listCertificatesForProjectPages(this._config, params, requestOptions);
   }
   /**
-   * Activates certificates for a project. Supply between 1 and 10 certificate IDs; the operation is
-   * atomic and idempotent. The response contains the certificates with their updated activation
-   * state.
+   * Activates certificates for a project. Provide the certificate IDs in `certificate_ids`; you can
+   * activate up to 10 certificates atomically and idempotently in one request. The response contains
+   * the activation result and the certificates processed.
    *
    * Activate certificates at the project level. You can atomically and idempotently activate up to 10 certificates at a time.
    */
@@ -794,9 +793,9 @@ export class CertificatesNamespace {
     return activateCertificatesForProject(this._config, params, requestOptions);
   }
   /**
-   * Deactivates certificates for a project. Supply between 1 and 10 certificate IDs; the operation is
-   * atomic and idempotent. The response contains the certificates with their updated activation
-   * state.
+   * Deactivates certificates for a project. Provide the certificate IDs in `certificate_ids`; you can
+   * deactivate up to 10 certificates atomically and idempotently in one request. The response
+   * contains the deactivation result and the certificates processed.
    *
    * Deactivate certificates at the project level. You can atomically and idempotently deactivate up to 10 certificates at a time.
    */

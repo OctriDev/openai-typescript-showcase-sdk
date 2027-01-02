@@ -3,15 +3,43 @@
 
 import type { BetaAgentTag, Beta_AgentTagParam } from "./responses-beta-agent";
 
+import type { BetaConfigurationToolUpdate } from "./responses-beta-configuration";
+
+import type {
+  BetaExperimentalReasoning,
+  BetaExperimentalReasoningParam,
+} from "./responses-beta-experimental";
+
 import type { BetaReasoningEffort } from "./responses-beta-reasoning";
 
-import { type ResponseCheck, checkEnum, checkField, requireFields } from "../response-checks";
+import type { BetaResponseFormatText } from "./responses-beta-response-format";
+
+import type { BetaTextResponseFormatJsonSchema } from "./responses-beta-text";
+
+import {
+  type ResponseCheck,
+  checkField,
+  checkFirstFit,
+  hasUnknownTag,
+  requireFields,
+} from "../response-checks";
 
 import { checkBetaAgentTag, checkBeta_AgentTagParam } from "./responses-beta-agent";
 
+import { checkBetaConfigurationToolUpdate } from "./responses-beta-configuration";
+
+import {
+  checkBetaExperimentalReasoning,
+  checkBetaExperimentalReasoningParam,
+} from "./responses-beta-experimental";
+
+import { checkBetaResponseFormatText } from "./responses-beta-response-format";
+
+import { checkBetaTextResponseFormatJsonSchema } from "./responses-beta-text";
+
 /**
- * A configuration update that applies to subsequent responses until it is
- * replaced by another configuration update.
+ * A configuration update for subsequent responses. Each setting stays in effect
+ * until a later update changes it.
  */
 export interface BetaResponseConfigurationUpdate {
   /**
@@ -32,6 +60,7 @@ export interface BetaResponseConfigurationUpdate {
    * The reasoning configuration applied by this update.
    */
   reasoning?: {
+    experimental?: BetaExperimentalReasoning;
     /**
      * The reasoning effort used for subsequent responses until another
      * configuration update replaces it.
@@ -39,6 +68,20 @@ export interface BetaResponseConfigurationUpdate {
     effort?: BetaReasoningEffort;
     [key: string]: any;
   };
+  /**
+   * The text output configuration for subsequent responses.
+   */
+  text?: {
+    /**
+     * Use a JSON schema for structured output or text to return to plain text.
+     */
+    format: BetaResponseConfigurationUpdateTextFormat;
+    [key: string]: any;
+  };
+  /**
+   * The tool changes made by this update.
+   */
+  tools?: BetaConfigurationToolUpdate;
   [key: string]: any;
 }
 
@@ -46,31 +89,33 @@ export interface BetaResponseConfigurationUpdate {
 export const checkBetaResponseConfigurationUpdate: ResponseCheck = (value, path) => {
   requireFields(value, path, ["id", "type"]);
   checkField(value, path, "agent", checkBetaAgentTag);
-  checkEnum(value, path, "type", ["configuration_update"]);
+  checkField(value, path, "reasoning", (value, path) => {
+    checkField(value, path, "experimental", checkBetaExperimentalReasoning);
+  });
+  checkField(value, path, "text", (value, path) => {
+    requireFields(value, path, ["format"]);
+    checkField(value, path, "format", checkBetaResponseConfigurationUpdateTextFormat);
+  });
+  checkField(value, path, "tools", checkBetaConfigurationToolUpdate);
 };
 
 /**
- * An update to the conversation's response configuration. The configuration
- * remains in effect for subsequent responses until it is replaced by another
- * configuration update.
+ * An update to the conversation's response configuration. Supply one or more of
+ * `reasoning`, `text`, and `tools`. Each setting stays in effect until a later
+ * update changes it.
  */
 export interface BetaResponseConfigurationUpdateItemParam {
-  /**
-   * Optional API value serialized in the `agent` wire field.
-   */
   agent?: Beta_AgentTagParam | null;
-  /**
-   * Optional `string` value serialized in the `id` wire field.
-   */
   id?: string | null;
   /**
    * The item type. Always `configuration_update`.
    */
   type: "configuration_update";
   /**
-   * Updates to reasoning configuration. Only effort is supported.
+   * Update the reasoning settings.
    */
   reasoning?: {
+    experimental?: BetaExperimentalReasoningParam;
     /**
      * The reasoning effort to use for subsequent responses until another
      * configuration update replaces it.
@@ -78,6 +123,26 @@ export interface BetaResponseConfigurationUpdateItemParam {
     effort?: BetaReasoningEffort;
     [key: string]: any;
   };
+  /**
+   * The text output configuration for subsequent responses.
+   */
+  text?: {
+    /**
+     * Use a JSON schema for structured output or text to return to plain text.
+     */
+    format: BetaResponseConfigurationUpdateItemParamTextFormat;
+    [key: string]: any;
+  };
+  /**
+   * On supported models, change which tools are available from this point in
+   * the conversation.
+   * Use `add` or `remove`, or both for different tools. Use `replace` on its own.
+   * For an existing MCP server, use references to enable or disable methods.
+   * To change the server configuration, declare a new `server_label`.
+   * Keep the top-level `tools` and earlier input items unchanged so the API
+   * can reuse the cached prompt prefix.
+   */
+  tools?: BetaConfigurationToolUpdate;
   [key: string]: any;
 }
 
@@ -85,5 +150,65 @@ export interface BetaResponseConfigurationUpdateItemParam {
 export const checkBetaResponseConfigurationUpdateItemParam: ResponseCheck = (value, path) => {
   requireFields(value, path, ["type"]);
   checkField(value, path, "agent", checkBeta_AgentTagParam);
-  checkEnum(value, path, "type", ["configuration_update"]);
+  checkField(value, path, "reasoning", (value, path) => {
+    checkField(value, path, "experimental", checkBetaExperimentalReasoningParam);
+  });
+  checkField(value, path, "text", (value, path) => {
+    requireFields(value, path, ["format"]);
+    checkField(value, path, "format", checkBetaResponseConfigurationUpdateItemParamTextFormat);
+  });
+  checkField(value, path, "tools", checkBetaConfigurationToolUpdate);
+};
+
+/**
+ * A `BetaResponseConfigurationUpdateItemParamTextFormat` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaResponseConfigurationUpdateItemParamTextFormat {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaResponseConfigurationUpdateItemParamTextFormat =
+  | BetaResponseFormatText
+  | BetaTextResponseFormatJsonSchema
+  | UnknownBetaResponseConfigurationUpdateItemParamTextFormat;
+
+/** Checks a {@link BetaResponseConfigurationUpdateItemParamTextFormat} as the API sent it. */
+export const checkBetaResponseConfigurationUpdateItemParamTextFormat: ResponseCheck = (
+  value,
+  path,
+) => {
+  if (!hasUnknownTag(value, "type", ["text", "json_schema"])) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        checkBetaResponseFormatText,
+        checkBetaTextResponseFormatJsonSchema,
+      ]);
+    }
+  }
+};
+
+/**
+ * A `BetaResponseConfigurationUpdateTextFormat` of a kind this SDK does not know, kept as received.
+ */
+export interface UnknownBetaResponseConfigurationUpdateTextFormat {
+  ["type"]: string & {};
+  [key: string]: any;
+}
+
+export type BetaResponseConfigurationUpdateTextFormat =
+  | BetaResponseFormatText
+  | BetaTextResponseFormatJsonSchema
+  | UnknownBetaResponseConfigurationUpdateTextFormat;
+
+/** Checks a {@link BetaResponseConfigurationUpdateTextFormat} as the API sent it. */
+export const checkBetaResponseConfigurationUpdateTextFormat: ResponseCheck = (value, path) => {
+  if (!hasUnknownTag(value, "type", ["text", "json_schema"])) {
+    if (typeof value === "object") {
+      checkFirstFit(value, path, [
+        checkBetaResponseFormatText,
+        checkBetaTextResponseFormatJsonSchema,
+      ]);
+    }
+  }
 };
